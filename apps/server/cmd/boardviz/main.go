@@ -10,10 +10,10 @@ import (
 	_ "embed"
 	"encoding/json"
 	"flag"
-	"path/filepath"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/prod-chess/server/internal/rules/poly"
