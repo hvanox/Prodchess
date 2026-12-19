@@ -24,7 +24,7 @@ func perft(p *chess.Position, depth int) int {
 // Reference counts: https://www.chessprogramming.org/Perft_Results
 func TestPerft(t *testing.T) {
 	cases := []struct {
-		name, fen string
+		name, fen    string
 		depth, nodes int
 	}{
 		{"start d1", startFEN, 1, 20},
