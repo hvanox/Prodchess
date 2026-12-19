@@ -1,0 +1,59 @@
+{
+  "t": "game.snapshot",
+  "d": {
+    "gameId": "g_1v1",
+    "mode": "1v1",
+    "n": 2,
+    "timeControl": {
+      "initialSec": 300,
+      "incrementSec": 0
+    },
+    "seats": [
+      {
+        "seat": 0,
+        "user": {
+          "id": "u0",
+          "username": "hqyoto",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#f4f4f5",
+        "status": "alive",
+        "points": 0,
+        "clockMs": 180000
+      },
+      {
+        "seat": 1,
+        "user": {
+          "id": "u1",
+          "username": "misshanya",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#18181b",
+        "status": "alive",
+        "points": 3,
+        "clockMs": 176000
+      }
+    ],
+    "pieces": [
+      {
+        "cell": "e1",
+        "type": "K",
+        "seat": 0,
+        "dead": false
+      },
+      {
+        "cell": "e8",
+        "type": "K",
+        "seat": 1,
+        "dead": false
+      }
+    ],
+    "turnSeat": 1,
+    "ply": 1,
+    "round": 1,
+    "legalMoves": [],
+    "yourSeat": null
+  }
+}

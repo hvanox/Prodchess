@@ -1,0 +1,67 @@
+{
+  "t": "game.moved",
+  "d": {
+    "gameId": "g_ffa8",
+    "ply": 42,
+    "move": {
+      "seat": 0,
+      "from": "s0r3c5",
+      "to": "s0r4c5"
+    },
+    "clocksMs": [
+      176000,
+      176000,
+      172000,
+      168000,
+      164000,
+      160000,
+      156000,
+      152000
+    ],
+    "turnSeat": 1,
+    "round": 6,
+    "legalMoves": [
+      {
+        "from": "s1r4c4",
+        "to": "s1r5c4"
+      }
+    ],
+    "events": [
+      {
+        "k": "check",
+        "seat": 3,
+        "by": [
+          0,
+          6
+        ]
+      },
+      {
+        "k": "capture",
+        "seat": 0,
+        "victim": 4,
+        "piece": "N",
+        "points": 3
+      },
+      {
+        "k": "out",
+        "seat": 5,
+        "reason": "mate",
+        "by": 0,
+        "points": 20
+      },
+      {
+        "k": "out",
+        "seat": 7,
+        "reason": "flag",
+        "by": null,
+        "points": 0
+      },
+      {
+        "k": "promote",
+        "seat": 0,
+        "cell": "z3",
+        "piece": "Q"
+      }
+    ]
+  }
+}

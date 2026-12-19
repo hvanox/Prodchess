@@ -1,0 +1,12 @@
+{
+  "t": "queue.join",
+  "d": {
+    "mode": "ffa",
+    "n": "any",
+    "timeControl": {
+      "initialSec": 180,
+      "incrementSec": 5
+    }
+  },
+  "rid": "r1"
+}

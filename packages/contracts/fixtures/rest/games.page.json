@@ -1,0 +1,63 @@
+{
+  "items": [
+    {
+      "id": "g_ffa8",
+      "mode": "ffa",
+      "n": 8,
+      "rated": true,
+      "status": "finished",
+      "startedAt": "2026-12-20T18:00:00Z",
+      "players": [
+        {
+          "seat": 0,
+          "username": "hqyoto",
+          "team": null,
+          "place": 1
+        },
+        {
+          "seat": 1,
+          "username": "misshanya",
+          "team": null,
+          "place": 2
+        },
+        {
+          "seat": 2,
+          "username": "brownie",
+          "team": null,
+          "place": 3
+        },
+        {
+          "seat": 3,
+          "username": "shiro",
+          "team": null,
+          "place": 4
+        },
+        {
+          "seat": 4,
+          "username": "li_qinguao",
+          "team": null,
+          "place": 5
+        },
+        {
+          "seat": 5,
+          "username": "mihanik",
+          "team": null,
+          "place": 6
+        },
+        {
+          "seat": 6,
+          "username": "basster1",
+          "team": null,
+          "place": 7
+        },
+        {
+          "seat": 7,
+          "username": "VAI_PROG",
+          "team": null,
+          "place": 8
+        }
+      ]
+    }
+  ],
+  "nextCursor": "c_2"
+}

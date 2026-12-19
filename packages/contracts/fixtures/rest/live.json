@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "id": "g_2v2",
+      "mode": "2v2",
+      "n": 4,
+      "rated": true,
+      "status": "live",
+      "startedAt": "2026-12-20T18:00:00Z",
+      "players": [
+        {
+          "seat": 0,
+          "username": "hqyoto",
+          "team": 0,
+          "place": null
+        },
+        {
+          "seat": 1,
+          "username": "misshanya",
+          "team": 1,
+          "place": null
+        },
+        {
+          "seat": 2,
+          "username": "brownie",
+          "team": 0,
+          "place": null
+        },
+        {
+          "seat": 3,
+          "username": "shiro",
+          "team": 1,
+          "place": null
+        }
+      ]
+    }
+  ]
+}

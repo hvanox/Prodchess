@@ -1,0 +1,66 @@
+{
+  "id": "l_1",
+  "code": "K7Q2ZP",
+  "mode": "4v4",
+  "n": 8,
+  "timeControl": {
+    "initialSec": 180,
+    "incrementSec": 5
+  },
+  "rated": false,
+  "hostId": "u0",
+  "seats": [
+    {
+      "seat": 0,
+      "user": {
+        "id": "u0",
+        "username": "hqyoto",
+        "createdAt": "2026-12-01T10:00:00Z"
+      },
+      "team": 0
+    },
+    {
+      "seat": 1,
+      "user": {
+        "id": "u1",
+        "username": "misshanya",
+        "createdAt": "2026-12-01T10:00:00Z"
+      },
+      "team": 1
+    },
+    {
+      "seat": 2,
+      "user": {
+        "id": "u2",
+        "username": "brownie",
+        "createdAt": "2026-12-01T10:00:00Z"
+      },
+      "team": 0
+    },
+    {
+      "seat": 3,
+      "user": null,
+      "team": null
+    },
+    {
+      "seat": 4,
+      "user": null,
+      "team": null
+    },
+    {
+      "seat": 5,
+      "user": null,
+      "team": null
+    },
+    {
+      "seat": 6,
+      "user": null,
+      "team": null
+    },
+    {
+      "seat": 7,
+      "user": null,
+      "team": null
+    }
+  ]
+}

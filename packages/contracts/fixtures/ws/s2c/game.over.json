@@ -1,0 +1,56 @@
+{
+  "t": "game.over",
+  "d": {
+    "gameId": "g_ffa8",
+    "results": [
+      {
+        "seat": 0,
+        "place": 1,
+        "points": 60,
+        "ratingDelta": 12
+      },
+      {
+        "seat": 1,
+        "place": 2,
+        "points": 53,
+        "ratingDelta": 9
+      },
+      {
+        "seat": 2,
+        "place": 3,
+        "points": 46,
+        "ratingDelta": 6
+      },
+      {
+        "seat": 3,
+        "place": 4,
+        "points": 39,
+        "ratingDelta": 3
+      },
+      {
+        "seat": 4,
+        "place": 5,
+        "points": 32,
+        "ratingDelta": 0
+      },
+      {
+        "seat": 5,
+        "place": 6,
+        "points": 25,
+        "ratingDelta": -3
+      },
+      {
+        "seat": 6,
+        "place": 7,
+        "points": 18,
+        "ratingDelta": -6
+      },
+      {
+        "seat": 7,
+        "place": 8,
+        "points": 11,
+        "ratingDelta": -9
+      }
+    ]
+  }
+}

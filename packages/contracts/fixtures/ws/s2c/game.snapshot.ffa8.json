@@ -1,0 +1,158 @@
+{
+  "t": "game.snapshot",
+  "d": {
+    "gameId": "g_ffa8",
+    "mode": "ffa",
+    "n": 8,
+    "timeControl": {
+      "initialSec": 180,
+      "incrementSec": 5
+    },
+    "seats": [
+      {
+        "seat": 0,
+        "user": {
+          "id": "u0",
+          "username": "hqyoto",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#e74c3c",
+        "status": "alive",
+        "points": 0,
+        "clockMs": 180000
+      },
+      {
+        "seat": 1,
+        "user": {
+          "id": "u1",
+          "username": "misshanya",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#3498db",
+        "status": "alive",
+        "points": 3,
+        "clockMs": 176000
+      },
+      {
+        "seat": 2,
+        "user": {
+          "id": "u2",
+          "username": "brownie",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#2ecc71",
+        "status": "alive",
+        "points": 0,
+        "clockMs": 172000
+      },
+      {
+        "seat": 3,
+        "user": {
+          "id": "u3",
+          "username": "shiro",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#f1c40f",
+        "status": "alive",
+        "points": 9,
+        "clockMs": 168000
+      },
+      {
+        "seat": 4,
+        "user": {
+          "id": "u4",
+          "username": "li_qinguao",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#9b59b6",
+        "status": "alive",
+        "points": 1,
+        "clockMs": 164000
+      },
+      {
+        "seat": 5,
+        "user": {
+          "id": "u5",
+          "username": "mihanik",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#e67e22",
+        "status": "out",
+        "points": 0,
+        "clockMs": 160000
+      },
+      {
+        "seat": 6,
+        "user": {
+          "id": "u6",
+          "username": "basster1",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#1abc9c",
+        "status": "alive",
+        "points": 20,
+        "clockMs": 156000
+      },
+      {
+        "seat": 7,
+        "user": {
+          "id": "u7",
+          "username": "VAI_PROG",
+          "createdAt": "2026-12-01T10:00:00Z"
+        },
+        "team": null,
+        "color": "#ec407a",
+        "status": "alive",
+        "points": 0,
+        "clockMs": 152000
+      }
+    ],
+    "pieces": [
+      {
+        "cell": "s0r1c6",
+        "type": "K",
+        "seat": 0,
+        "dead": false
+      },
+      {
+        "cell": "s0r3c5",
+        "type": "P",
+        "seat": 0,
+        "dead": false
+      },
+      {
+        "cell": "s5r1c3",
+        "type": "R",
+        "seat": 5,
+        "dead": true
+      },
+      {
+        "cell": "z0",
+        "type": "Q",
+        "seat": 3,
+        "dead": false
+      }
+    ],
+    "turnSeat": 0,
+    "ply": 41,
+    "round": 6,
+    "legalMoves": [
+      {
+        "from": "s0r3c5",
+        "to": "s0r4c5"
+      },
+      {
+        "from": "s0r1c6",
+        "to": "s0r1c7"
+      }
+    ],
+    "yourSeat": 0
+  }
+}

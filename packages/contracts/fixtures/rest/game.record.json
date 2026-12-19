@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "id": "g_ffa8",
+    "mode": "ffa",
+    "n": 8,
+    "rated": true,
+    "status": "finished",
+    "startedAt": "2026-12-20T18:00:00Z",
+    "players": [
+      {
+        "seat": 0,
+        "username": "hqyoto",
+        "team": null,
+        "place": 1
+      },
+      {
+        "seat": 1,
+        "username": "misshanya",
+        "team": null,
+        "place": 2
+      },
+      {
+        "seat": 2,
+        "username": "brownie",
+        "team": null,
+        "place": 3
+      },
+      {
+        "seat": 3,
+        "username": "shiro",
+        "team": null,
+        "place": 4
+      },
+      {
+        "seat": 4,
+        "username": "li_qinguao",
+        "team": null,
+        "place": 5
+      },
+      {
+        "seat": 5,
+        "username": "mihanik",
+        "team": null,
+        "place": 6
+      },
+      {
+        "seat": 6,
+        "username": "basster1",
+        "team": null,
+        "place": 7
+      },
+      {
+        "seat": 7,
+        "username": "VAI_PROG",
+        "team": null,
+        "place": 8
+      }
+    ]
+  },
+  "timeControl": {
+    "initialSec": 180,
+    "incrementSec": 5
+  },
+  "moves": [
+    {
+      "ply": 0,
+      "seat": 0,
+      "from": "s0r2c5",
+      "to": "s0r3c5",
+      "atMs": 1200
+    },
+    {
+      "ply": 1,
+      "seat": 1,
+      "from": "s1r2c4",
+      "to": "s1r4c4",
+      "atMs": 3400
+    },
+    {
+      "ply": 2,
+      "seat": 2,
+      "from": "s2r2c9",
+      "to": "s2r3c9",
+      "promo": "Q",
+      "atMs": 5000
+    }
+  ],
+  "results": [
+    {
+      "seat": 0,
+      "place": 1,
+      "points": 60,
+      "ratingDelta": 12
+    },
+    {
+      "seat": 1,
+      "place": 2,
+      "points": 53,
+      "ratingDelta": 9
+    },
+    {
+      "seat": 2,
+      "place": 3,
+      "points": 46,
+      "ratingDelta": 6
+    },
+    {
+      "seat": 3,
+      "place": 4,
+      "points": 39,
+      "ratingDelta": 3
+    },
+    {
+      "seat": 4,
+      "place": 5,
+      "points": 32,
+      "ratingDelta": 0
+    },
+    {
+      "seat": 5,
+      "place": 6,
+      "points": 25,
+      "ratingDelta": -3
+    },
+    {
+      "seat": 6,
+      "place": 7,
+      "points": 18,
+      "ratingDelta": -6
+    },
+    {
+      "seat": 7,
+      "place": 8,
+      "points": 11,
+      "ratingDelta": -9
+    }
+  ]
+}

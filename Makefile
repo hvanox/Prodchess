@@ -6,7 +6,8 @@ dev: ## run server and web locally without docker
 	cd apps/server && go run ./cmd/server & pnpm dev
 
 test: ## everything CI runs
-	cd apps/server && go vet ./... && go test ./...
+	# -count=1: contract fixtures live outside the Go module, so Go's test cache cannot see them change
+	cd apps/server && go vet ./... && go test -count=1 ./...
 	pnpm -r --if-present test
 
 lint:

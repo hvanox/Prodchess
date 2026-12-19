@@ -1,0 +1,32 @@
+{
+  "mode": "ffa",
+  "items": [
+    {
+      "rank": 1,
+      "user": {
+        "id": "u0",
+        "username": "hqyoto",
+        "createdAt": "2026-12-01T10:00:00Z"
+      },
+      "rating": 1750
+    },
+    {
+      "rank": 2,
+      "user": {
+        "id": "u1",
+        "username": "misshanya",
+        "createdAt": "2026-12-01T10:00:00Z"
+      },
+      "rating": 1690
+    },
+    {
+      "rank": 3,
+      "user": {
+        "id": "u2",
+        "username": "brownie",
+        "createdAt": "2026-12-01T10:00:00Z"
+      },
+      "rating": 1630
+    }
+  ]
+}

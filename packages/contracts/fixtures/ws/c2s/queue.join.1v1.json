@@ -1,0 +1,10 @@
+{
+  "t": "queue.join",
+  "d": {
+    "mode": "1v1",
+    "timeControl": {
+      "initialSec": 300,
+      "incrementSec": 0
+    }
+  }
+}

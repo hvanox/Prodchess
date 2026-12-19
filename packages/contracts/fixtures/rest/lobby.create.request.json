@@ -1,0 +1,8 @@
+{
+  "mode": "4v4",
+  "timeControl": {
+    "initialSec": 180,
+    "incrementSec": 5
+  },
+  "rated": false
+}

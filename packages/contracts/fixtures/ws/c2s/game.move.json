@@ -1,0 +1,10 @@
+{
+  "t": "game.move",
+  "d": {
+    "gameId": "g_ffa8",
+    "from": "s0r2c5",
+    "to": "s0r3c5",
+    "ply": 0
+  },
+  "rid": "r2"
+}
