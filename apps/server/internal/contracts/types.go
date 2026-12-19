@@ -26,7 +26,7 @@ const (
 var ErrorCodes = []ErrorCode{
 	"bad_message", "unauthorized", "not_your_turn", "player_out", "illegal_move", "stale_ply",
 	"game_not_found", "username_taken", "invalid_username", "weak_password", "bad_credentials",
-	"lobby_full", "lobby_not_found", "rate_limited",
+	"lobby_full", "lobby_not_found", "rate_limited", "user_not_found",
 }
 
 // ---- board ----

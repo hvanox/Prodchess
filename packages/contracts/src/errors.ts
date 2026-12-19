@@ -16,6 +16,7 @@ export const ERROR_CODES = [
   "lobby_full",
   "lobby_not_found",
   "rate_limited",
+  "user_not_found",
 ] as const;
 
 export const ErrorCode = z.enum(ERROR_CODES);
