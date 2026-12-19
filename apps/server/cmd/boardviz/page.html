@@ -38,7 +38,7 @@
 <body>
 <header>
   <h1>PROD<span>chess</span> · ходы на многоугольной доске</h1>
-  <div class="sub">Черновик правил на утверждение (веха B1). Таблицы ходов сгенерированы тем же Go-кодом, что работает на сервере.</div>
+  <div class="sub">Правила утверждены 2026-12-20 (веха B1). Таблицы ходов сгенерированы тем же Go-кодом, что работает на сервере.</div>
 </header>
 <main>
   <section class="card">
@@ -65,7 +65,7 @@
     <div id="info">Клик по пустой клетке — поставить выбранную фигуру и показать её ходы. Клик по фигуре — показать её ходы. <kbd>ПКМ</kbd> — убрать фигуру.</div>
   </section>
   <aside class="card rules">
-    <h2>Предлагаемые правила ходов</h2>
+    <h2>Правила ходов (утверждены)</h2>
     <h3>Доска</h3>
     <ul>
       <li>Ряды — это кольца вокруг всей доски. Ряд продолжается в соседний сектор без разрыва: ладья может пройти по кольцу хоть вокруг всей доски.</li>
@@ -78,13 +78,13 @@
       <li>Ход внутрь из ряда 6 продолжается из диаметрально противоположной клетки ряда 6 и дальше идёт наружу. Это один шаг: король тоже может «перешагнуть» центр.</li>
       <li>Ладья, ферзь и слон проходят центр насквозь, конь его перепрыгивает (по тем же правилам: «2+1» через портал).</li>
       <li>Для нечётного N напротив сектора стоит угол, поэтому столбец уходит в один из двух противоположных секторов — схема это показывает.</li>
-      <li>Особенность: при чётном N слон после прохода через центр меняет цвет клеток (на такой доске иначе нельзя). Альтернатива — диагонали обрываются у центра.</li>
+      <li>Особенность: при чётном N слон после прохода через центр меняет цвет клеток (на такой доске иначе нельзя).</li>
     </ul>
     <h3>Пешка</h3>
     <ul>
-      <li>Ходит только к центру, бьёт по диагонали к центру. С ряда 2 можно пойти на 2 клетки.</li>
-      <li><b>Превращение — когда пешка проходит через центр</b> (ходом или взятием) — в ферзя, ладью, слона или коня на выбор. Это ~5 ходов от старта, как в обычных шахматах и как в 4-player на Chess.com (превращение в середине доски).</li>
-      <li>Превращённая фигура при взятии даёт 1 очко (как на Chess.com), чтобы не «фармить» ферзей.</li>
+      <li>Сначала ходит к центру и бьёт по диагонали к центру. С ряда 2 можно пойти на 2 клетки.</li>
+      <li>Пройдя через центр (ходом или взятием), пешка дальше идёт <b>наружу</b> и бьёт по диагонали наружу.</li>
+      <li><b>Превращение — на дальнем краю доски</b>: когда пешка, прошедшая центр, встаёт на ряд 1 — в ферзя, ладью, слона или коня на выбор. Это около 10 ходов, превращения будут редкими.</li>
       <li>Взятия на проходе нет.</li>
     </ul>
     <h3>Рокировка</h3>
@@ -101,8 +101,8 @@
 const BOARDS = JSON.parse(document.getElementById('boards').textContent);
 const IN = 0, OUT = 1, CW = 2, CCW = 3, INCW = 4, INCCW = 5, OUTCW = 6, OUTCCW = 7;
 const ORTH = [IN, OUT, CW, CCW], DIAG = [INCW, INCCW, OUTCW, OUTCCW];
-const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
-const NAMES = { K: 'Король', Q: 'Ферзь', R: 'Ладья', B: 'Слон', N: 'Конь', P: 'Пешка' };
+const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟', X: '♟' };
+const NAMES = { K: 'Король', Q: 'Ферзь', R: 'Ладья', B: 'Слон', N: 'Конь', P: 'Пешка', X: 'Пешка за центром' };
 const COLORS = ['#ddf23a', '#d9d4ff', '#7ee0c3', '#ffb38a', '#7cc7ff', '#ff8fb8', '#f4e1a6', '#b0f07a'];
 const BACK = { 2: 'R', 3: 'N', 4: 'B', 5: 'K', 6: 'Q', 7: 'B', 8: 'N', 9: 'R' };
 let n = 4, type = 'Q', seat = 0, pieces = new Map(), selected = null;
@@ -137,11 +137,18 @@ function moves(c) {
     case 'P': {
       const s1 = step(c, IN);
       if (s1 && !pieces.has(s1.to)) {
-        out.push({ to: s1.to, cross: s1.cross, promo: !!s1.cross });
+        out.push({ to: s1.to, cross: s1.cross });
         const s2 = B().cells[c].row === 2 && step(s1.to, s1.dir);
-        if (s2 && !pieces.has(s2.to)) out.push({ to: s2.to, cross: s2.cross, promo: !!s2.cross });
+        if (s2 && !pieces.has(s2.to)) out.push({ to: s2.to, cross: s2.cross });
       }
-      for (const d of [INCW, INCCW]) { const s = step(c, d); const q = s && pieces.get(s.to); if (q && q.seat !== p.seat) out.push({ to: s.to, cross: s.cross, cap: true, promo: !!s.cross }); }
+      for (const d of [INCW, INCCW]) { const s = step(c, d); const q = s && pieces.get(s.to); if (q && q.seat !== p.seat) out.push({ to: s.to, cross: s.cross, cap: true }); }
+      break;
+    }
+    case 'X': { // a pawn that has crossed the centre: moves outward, promotes on row 1
+      const promo = (to) => B().cells[to].row === 1;
+      const s1 = step(c, OUT);
+      if (s1 && !pieces.has(s1.to)) out.push({ to: s1.to, promo: promo(s1.to) });
+      for (const d of [OUTCW, OUTCCW]) { const s = step(c, d); const q = s && pieces.get(s.to); if (q && q.seat !== p.seat) out.push({ to: s.to, cap: true, promo: promo(s.to) }); }
       break;
     }
   }
@@ -200,7 +207,7 @@ function buttons(id, items, get, set) {
   render();
 }
 buttons('ns', [3, 4, 5, 6, 7, 8].map((v) => [v, v]), () => n, (v) => { n = +v; pieces = new Map(); selected = null; buildSeats(); draw(); });
-buttons('types', Object.keys(GLYPH).map((k) => [k, GLYPH[k] + ' ' + NAMES[k]]), () => type, (v) => { type = v; });
+buttons('types', Object.keys(GLYPH).map((k) => [k, GLYPH[k] + ' ' + (k === 'X' ? 'Пешка за центром' : NAMES[k])]), () => type, (v) => { type = v; });
 function buildSeats() { const g = $('seats'); g.querySelectorAll('button').forEach((b) => b.remove()); if (seat >= n) seat = 0; buttons('seats', Array.from({ length: n }, (_, i) => [i, i + 1, COLORS[i]]), () => seat, (v) => { seat = +v; }); }
 buildSeats();
 $('start').onclick = startPosition;
