@@ -1,0 +1,67 @@
+# Local development stack: `make up` → http://localhost:3000
+name: prod-chess
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: prodchess
+      POSTGRES_DB: prodchess
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prodchess -d prodchess"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  server:
+    build: { context: .., dockerfile: deploy/server.Dockerfile, target: dev }
+    environment:
+      ADDR: ":8080"
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      SESSION_SECRET: ${SESSION_SECRET}
+      WS_ORIGINS: "localhost:3000"
+    ports: ["8080:8080"]
+    volumes:
+      - ../apps/server:/repo/apps/server
+      - ../packages:/repo/packages:ro
+      - gomod:/go/pkg/mod
+      - gocache:/root/.cache/go-build
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  web:
+    build: { context: .., dockerfile: deploy/web.Dockerfile, target: dev }
+    environment:
+      SERVER_URL: "http://server:8080"
+      WATCHPACK_POLLING: "true"
+    ports: ["3000:3000"]
+    volumes:
+      - ..:/repo
+      - node_modules_root:/repo/node_modules
+      - node_modules_web:/repo/apps/web/node_modules
+      - node_modules_contracts:/repo/packages/contracts/node_modules
+      - next_cache:/repo/apps/web/.next
+    depends_on: [server]
+
+volumes:
+  pgdata:
+  gomod:
+  gocache:
+  node_modules_root:
+  node_modules_web:
+  node_modules_contracts:
+  next_cache:

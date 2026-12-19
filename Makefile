@@ -14,6 +14,7 @@ lint:
 	pnpm -r --if-present lint
 
 up: ## full local stack in docker
+	@test -f .env || cp .env.example .env
 	$(COMPOSE) up -d --build
 
 down:
