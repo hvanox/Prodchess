@@ -133,3 +133,31 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
+/* Entrance pre-states: only with JS on and motion allowed; a fallback reveals after 2.5s. */
+[data-mask] {
+  display: inline-block;
+  vertical-align: top;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+[data-enter="line"] {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js-motion:not(.motion-ready) [data-enter="line"] {
+    transform: translateY(110%);
+    animation: enter-fallback 0s 2.5s forwards;
+  }
+  .js-motion:not(.motion-ready) :is([data-enter="up"], [data-enter="card"], [data-enter="pop"]) {
+    opacity: 0;
+    animation: enter-fallback 0s 2.5s forwards;
+  }
+}
+@keyframes enter-fallback {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

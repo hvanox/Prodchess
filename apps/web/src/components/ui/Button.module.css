@@ -1,0 +1,71 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+.btn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+  transform: none;
+}
+
+.lime {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.lime:hover {
+  background: #e6f75c;
+}
+
+.lavender {
+  background: var(--lavender);
+  color: var(--lavender-ink);
+}
+
+.dark {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.dark:hover {
+  background: var(--surface-hover);
+}
+.dark svg {
+  color: var(--lime);
+}
+
+.ghost {
+  padding: 0 8px;
+  background: none;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.ghost:hover {
+  color: var(--ink);
+  transform: none;
+}
+.trail {
+  transition: transform var(--dur) var(--ease-out);
+}
+.ghost:hover .trail {
+  transform: translate(2px, -2px);
+}
