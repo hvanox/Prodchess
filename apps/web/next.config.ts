@@ -1,0 +1,18 @@
+import type { NextConfig } from "next";
+
+const serverUrl = process.env.SERVER_URL ?? "http://localhost:8080";
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  // Same origin for the browser: REST and WebSocket are proxied to the Go server,
+  // so session cookies work without CORS.
+  async rewrites() {
+    return [
+      { source: "/api/:path*", destination: `${serverUrl}/api/:path*` },
+      { source: "/ws", destination: `${serverUrl}/ws` },
+    ];
+  },
+};
+
+export default nextConfig;
