@@ -173,3 +173,14 @@ func TestKnightAcrossCentre(t *testing.T) {
 		t.Errorf("want 8 knight moves, got %v", ids)
 	}
 }
+
+func TestKnightJumpsMarkCentreCrossing(t *testing.T) {
+	b := mustBoard(t, 4)
+	cross := map[string]bool{}
+	for _, j := range b.KnightJumps(idx(t, b, "s0r6c5")) {
+		cross[b.Cells[j.To].ID] = j.Cross
+	}
+	if !cross["s2r6c7"] || !cross["s2r5c4"] || cross["s0r4c4"] || len(cross) != 8 {
+		t.Fatalf("got %v", cross)
+	}
+}

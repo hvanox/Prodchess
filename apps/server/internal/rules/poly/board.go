@@ -72,6 +72,13 @@ type Board struct {
 	index  map[string]int
 	step   [][8]link
 	knight [][]int
+	jumps  [][]Jump
+}
+
+// Jump is a knight target; Cross is true when the jump goes through the centre.
+type Jump struct {
+	To    int
+	Cross bool
 }
 
 var (
@@ -116,6 +123,7 @@ func build(n int) *Board {
 	}
 	b.step = make([][8]link, len(b.Cells))
 	b.knight = make([][]int, len(b.Cells))
+	b.jumps = make([][]Jump, len(b.Cells))
 	for i := range b.Cells {
 		for d := range Dir(8) {
 			to, cross := b.offset(i, dirDelta[d][0], dirDelta[d][1])
@@ -126,8 +134,9 @@ func build(n int) *Board {
 			b.step[i][d] = link{to: to, dir: nd, cross: cross}
 		}
 		for _, o := range [8][2]int{{1, 2}, {1, -2}, {-1, 2}, {-1, -2}, {2, 1}, {2, -1}, {-2, 1}, {-2, -1}} {
-			if to, _ := b.offset(i, o[0], o[1]); to != noCell {
+			if to, cross := b.offset(i, o[0], o[1]); to != noCell {
 				b.knight[i] = append(b.knight[i], to)
+				b.jumps[i] = append(b.jumps[i], Jump{To: to, Cross: cross})
 			}
 		}
 	}
@@ -194,3 +203,6 @@ func (b *Board) Ray(c int, d Dir) []int {
 
 // Knight lists knight targets from c (walls excluded, centre crossing included).
 func (b *Board) Knight(c int) []int { return b.knight[c] }
+
+// KnightJumps is Knight with centre-crossing flags.
+func (b *Board) KnightJumps(c int) []Jump { return b.jumps[c] }
