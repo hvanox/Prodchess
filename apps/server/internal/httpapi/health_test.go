@@ -6,10 +6,12 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/prod-chess/server/internal/ws"
 )
 
 func TestHealth(t *testing.T) {
-	srv := httptest.NewServer(NewRouter("test"))
+	srv := httptest.NewServer(NewRouter("test", ws.NewHub()))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/api/v1/health")
