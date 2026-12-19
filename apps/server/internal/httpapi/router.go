@@ -11,6 +11,8 @@ import (
 func NewRouter(version string, hub *ws.Hub) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /api/v1/health", healthHandler(version))
+	mux.HandleFunc("GET /api/v1/boards/classic", classicBoardHandler)
+	mux.HandleFunc("GET /api/v1/boards/poly", polyBoardHandler)
 	mux.Handle("GET /ws", ws.Handler(hub))
 	return mux
 }
