@@ -1,0 +1,25 @@
+.soon {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 16px 48px;
+  min-height: calc(100dvh - var(--header-h) - 96px);
+  padding-block: 72px 48px;
+}
+.title {
+  font-size: var(--fs-h1);
+  grid-column: 1;
+}
+.text {
+  grid-column: 1;
+  max-width: 40ch;
+  color: var(--ink-2);
+  font-size: 1.125rem;
+}
+.lotti {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: clamp(120px, 16vw, 200px);
+  height: auto;
+  opacity: 0.9;
+}

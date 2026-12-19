@@ -1,0 +1,13 @@
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: calc(var(--size) * 0.34);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  user-select: none;
+}

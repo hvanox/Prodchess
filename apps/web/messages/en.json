@@ -1,0 +1,53 @@
+{
+  "Meta": {
+    "title": "PRODchess — chess for two, four and eight",
+    "description": "Free online chess: classic 1v1, team 2v2 and 4v4, and free-for-all with up to 8 players on a polygon board."
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "play": "Play",
+    "players": "Players",
+    "live": "Live",
+    "rating": "Rating",
+    "home": "PRODchess — home",
+    "skip": "Skip to content"
+  },
+  "Header": {
+    "language": "Language",
+    "switchTo": "Switch to {lang}",
+    "account": "Account {username}",
+    "signIn": "Sign in"
+  },
+  "Modes": {
+    "1v1": "1 vs 1",
+    "2v2": "2 vs 2",
+    "4v4": "4 vs 4",
+    "ffa": "Free for all"
+  },
+  "Common": {
+    "soon": "This page is on its way. We are still building it.",
+    "toHome": "Back home",
+    "notFoundTitle": "No such square on the board",
+    "notFoundText": "Page not found. The link may be out of date.",
+    "offlineTitle": "Can't reach the server",
+    "offlineText": "Check your connection — we'll try again."
+  },
+  "Errors": {
+    "bad_message": "The server didn't understand that. Refresh the page.",
+    "unauthorized": "Please sign in first.",
+    "not_your_turn": "It's not your turn.",
+    "player_out": "You're already out of this game.",
+    "illegal_move": "That move isn't legal.",
+    "stale_ply": "The position changed — your move wasn't counted.",
+    "game_not_found": "Game not found.",
+    "username_taken": "That username is taken. Try another one.",
+    "invalid_username": "Username: 3–20 characters, Latin letters, digits and “_”.",
+    "weak_password": "Password is too short — use at least 8 characters.",
+    "bad_credentials": "Wrong username or password.",
+    "lobby_full": "This lobby has no free seats.",
+    "lobby_not_found": "No lobby with that code.",
+    "rate_limited": "Too fast. Wait a couple of seconds.",
+    "network": "Can't reach the server. Try again.",
+    "unknown": "Something went wrong. Try again."
+  }
+}
