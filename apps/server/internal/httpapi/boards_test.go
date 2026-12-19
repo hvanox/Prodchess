@@ -26,7 +26,7 @@ func getJSON(t *testing.T, srv *httptest.Server, path string, v any) *http.Respo
 }
 
 func TestClassicBoard(t *testing.T) {
-	srv := httptest.NewServer(NewRouter("test", ws.NewHub()))
+	srv := httptest.NewServer(NewRouter(Deps{Version: "test", Hub: ws.NewHub()}))
 	defer srv.Close()
 	var g contracts.BoardGeometry
 	resp := getJSON(t, srv, "/api/v1/boards/classic", &g)
@@ -39,7 +39,7 @@ func TestClassicBoard(t *testing.T) {
 }
 
 func TestPolyBoard(t *testing.T) {
-	srv := httptest.NewServer(NewRouter("test", ws.NewHub()))
+	srv := httptest.NewServer(NewRouter(Deps{Version: "test", Hub: ws.NewHub()}))
 	defer srv.Close()
 	for n := 3; n <= 8; n++ {
 		var g contracts.BoardGeometry
@@ -51,7 +51,7 @@ func TestPolyBoard(t *testing.T) {
 }
 
 func TestPolyBoardBadN(t *testing.T) {
-	srv := httptest.NewServer(NewRouter("test", ws.NewHub()))
+	srv := httptest.NewServer(NewRouter(Deps{Version: "test", Hub: ws.NewHub()}))
 	defer srv.Close()
 	for _, q := range []string{"", "?n=2", "?n=9", "?n=x", "?n=4.5"} {
 		var e contracts.APIError
