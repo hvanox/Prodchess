@@ -3,7 +3,10 @@ package poly
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"math"
+	"os"
+	"reflect"
 	"testing"
 
 	"github.com/prod-chess/server/internal/contracts"
@@ -98,6 +101,23 @@ func TestNeighbourPolygonsShareEdge(t *testing.T) {
 					t.Fatalf("n=%d %s/%s share %d vertices", n, b.Cells[c].ID, b.Cells[to].ID, s)
 				}
 			}
+		}
+	}
+}
+
+// The contract fixtures are generated from this package (go run ./cmd/boardviz -fixtures ...).
+func TestFixturesMatchGenerator(t *testing.T) {
+	for _, n := range []int{4, 8} {
+		raw, err := os.ReadFile(fmt.Sprintf("../../../../../packages/contracts/fixtures/board/poly.n%d.json", n))
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, _ := json.Marshal(mustBoard(t, n).Geometry())
+		var a, b any
+		_ = json.Unmarshal(raw, &a)
+		_ = json.Unmarshal(want, &b)
+		if !reflect.DeepEqual(a, b) {
+			t.Fatalf("poly.n%d.json is stale: run `go run ./cmd/boardviz -fixtures ../../packages/contracts/fixtures/board`", n)
 		}
 	}
 }

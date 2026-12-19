@@ -3,11 +3,14 @@
 // tables the server builds (internal/rules/poly), so what it shows is what the server does.
 //
 //	go run ./cmd/boardviz > ../../docs/design/board-moves.html
+//	go run ./cmd/boardviz -fixtures ../../packages/contracts/fixtures/board   # poly.n4.json, poly.n8.json
 package main
 
 import (
 	_ "embed"
 	"encoding/json"
+	"flag"
+	"path/filepath"
 	"fmt"
 	"io"
 	"os"
@@ -80,7 +83,31 @@ func render(w io.Writer) error {
 	return err
 }
 
+// writeFixtures writes the BoardGeometry contract fixtures, indented like the other fixtures.
+func writeFixtures(dir string) error {
+	for _, n := range []int{4, 8} {
+		b, _ := poly.New(n)
+		data, err := json.MarshalIndent(b.Geometry(), "", "  ")
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("poly.n%d.json", n)), append(data, '\n'), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func main() {
+	fixtures := flag.String("fixtures", "", "write contract fixtures into this directory instead of the page")
+	flag.Parse()
+	if *fixtures != "" {
+		if err := writeFixtures(*fixtures); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := render(os.Stdout); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

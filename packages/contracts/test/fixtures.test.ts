@@ -66,7 +66,7 @@ describe("board fixtures", () => {
     expect(BoardGeometry.parse(load("board/classic.json")).cells).toHaveLength(64);
   });
   it("poly N=8 sector is 10×6 with an 8-cell camp and 2 neutral cells between neighbours", () => {
-    const g = BoardGeometry.parse(load("board/poly.n8.provisional.json"));
+    const g = BoardGeometry.parse(load("board/poly.n8.json"));
     const s0 = g.cells.filter((c) => c.sector === 0);
     expect(s0).toHaveLength(60);
     expect(s0.filter((c) => c.campOf === 0)).toHaveLength(16);
