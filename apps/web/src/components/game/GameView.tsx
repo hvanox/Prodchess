@@ -94,44 +94,46 @@ export function GameView() {
               {t(`status.${status}`)}
             </span>
           </div>
-          <p className={styles.turn} data-yours={yourTurn ? "" : undefined} aria-live="polite">
-            {state.results ? t("over.title") : spectator ? `${t("spectating")} · ${t("turnOf", { name: turnName })}` : yourTurn ? t("yourTurn") : t("turnOf", { name: turnName })}
-          </p>
+          <div className={styles.turnRow}>
+            <p className={styles.turn} data-yours={yourTurn ? "" : undefined} aria-live="polite">
+              {state.results ? t("over.title") : spectator ? `${t("spectating")} · ${t("turnOf", { name: turnName })}` : yourTurn ? t("yourTurn") : t("turnOf", { name: turnName })}
+            </p>
+            {!spectator && !state.results && g.seats[you].status === "alive" && (
+              <div className={styles.resign}>
+                {confirmResign ? (
+                  <>
+                    <span>{t("resignConfirm")}</span>
+                    <Button
+                      variant="dark"
+                      onClick={() => {
+                        setConfirmResign(false);
+                        resign();
+                      }}
+                    >
+                      {t("resignYes")}
+                    </Button>
+                    <Button variant="ghost" onClick={() => setConfirmResign(false)}>
+                      {t("resignNo")}
+                    </Button>
+                  </>
+                ) : (
+                  <Button variant="ghost" icon={<Flag size={16} aria-hidden />} onClick={() => setConfirmResign(true)}>
+                    {t("resign")}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
           <div className={styles.toast} role="alert">
             {state.error && te(state.error)}
           </div>
         </header>
 
-        <SeatList game={g} colors={colors} clock={(seat) => clockFor(state, seat, now)} />
+        <SeatList game={g} colors={colors} clock={(seat) => clockFor(state, seat, now)} finished={!!state.results} />
 
         <EventFeed log={state.log} game={g} colors={colors} />
         <Chat entries={state.chat} colors={colors} canWrite={!spectator} onSend={chat} />
 
-        {!spectator && !state.results && g.seats[you].status === "alive" && (
-          <div className={styles.resign}>
-            {confirmResign ? (
-              <>
-                <span>{t("resignConfirm")}</span>
-                <Button
-                  variant="dark"
-                  onClick={() => {
-                    setConfirmResign(false);
-                    resign();
-                  }}
-                >
-                  {t("resignYes")}
-                </Button>
-                <Button variant="ghost" onClick={() => setConfirmResign(false)}>
-                  {t("resignNo")}
-                </Button>
-              </>
-            ) : (
-              <Button variant="ghost" icon={<Flag size={16} aria-hidden />} onClick={() => setConfirmResign(true)}>
-                {t("resign")}
-              </Button>
-            )}
-          </div>
-        )}
       </aside>
     </div>
   );

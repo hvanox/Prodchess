@@ -43,4 +43,8 @@ describe("SeatList", () => {
     expect(rows[5]).toHaveTextContent("выбыл");
     expect(screen.getAllByRole("timer")[0]).toHaveTextContent("3:00");
   });
+  it("highlights nobody once the game is over", () => {
+    wrap(<SeatList game={snap} colors={PLAYER_COLORS} clock={() => 0} finished />);
+    expect(screen.getAllByRole("listitem").some((li) => li.hasAttribute("aria-current"))).toBe(false);
+  });
 });

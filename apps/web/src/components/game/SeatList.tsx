@@ -10,16 +10,19 @@ export function SeatList({
   game,
   colors,
   clock,
+  finished = false,
 }: {
   game: GameSnapshot;
   colors: readonly string[];
   clock: (seat: number) => number;
+  /** game over: nobody is to move any more */
+  finished?: boolean;
 }) {
   const t = useTranslations("Game");
   return (
     <ol className={styles.seats}>
       {game.seats.map((s: SeatState) => {
-        const active = s.status === "alive" && game.turnSeat === s.seat;
+        const active = !finished && s.status === "alive" && game.turnSeat === s.seat;
         const ms = clock(s.seat);
         const name = s.user.username;
         return (
@@ -34,7 +37,7 @@ export function SeatList({
             <span className={`num ${styles.seatNo}`} style={{ background: colors[s.seat] }}>
               {s.seat + 1}
             </span>
-            <Avatar username={name} size={32} />
+            <Avatar username={name} size={28} />
             <span className={styles.seatName}>
               <b>{name}</b>
               <span className={styles.seatMeta}>
