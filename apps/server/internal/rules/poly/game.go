@@ -45,10 +45,10 @@ type Move struct {
 
 type seatState struct {
 	alive bool
-	// outPly is the ply at which the seat went out (for tie-breaks); -1 while alive.
-	outPly  int
-	points  int
-	checker int // seat whose move last put this seat in check, -1 if none
+	// outOrder counts eliminations: 1 for the first seat out, 2 for the next… (tie-breaks).
+	outOrder int
+	points   int
+	checker  int // seat whose move last put this seat in check, -1 if none
 }
 
 // Game is one multiplayer game on the poly board. Not safe for concurrent use.
@@ -60,6 +60,7 @@ type Game struct {
 	turn   int
 	ply    int
 	round  int
+	outs   int // eliminations so far
 	over   bool
 	reason string
 }
@@ -74,7 +75,7 @@ func newEmpty(n int, teams bool) (*Game, error) {
 	}
 	g := &Game{b: b, teams: teams, sq: make([]*piece, len(b.Cells)), seats: make([]seatState, n), round: 1}
 	for i := range g.seats {
-		g.seats[i] = seatState{alive: true, outPly: -1, checker: -1}
+		g.seats[i] = seatState{alive: true, checker: -1}
 	}
 	return g, nil
 }
@@ -470,7 +471,8 @@ func (g *Game) Eliminate(seat int, reason string) []contracts.GameEvent {
 // knockOut removes seat's king, greys its other pieces and credits `by` with points.
 func (g *Game) knockOut(seat int, reason string, by *int, points int) contracts.GameEvent {
 	st := &g.seats[seat]
-	st.alive, st.outPly, st.checker = false, g.ply, -1
+	g.outs++
+	st.alive, st.outOrder, st.checker = false, g.outs, -1
 	for c, p := range g.sq {
 		if p != nil && p.seat == seat {
 			if p.typ == 'K' {
