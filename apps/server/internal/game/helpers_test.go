@@ -97,10 +97,11 @@ type memStore struct {
 	mu       sync.Mutex
 	games    map[string]*SavedGame
 	finished map[string][]contracts.SeatResult
+	aborted  map[string]bool
 }
 
 func newMemStore() *memStore {
-	return &memStore{games: map[string]*SavedGame{}, finished: map[string][]contracts.SeatResult{}}
+	return &memStore{games: map[string]*SavedGame{}, finished: map[string][]contracts.SeatResult{}, aborted: map[string]bool{}}
 }
 
 func (m *memStore) CreateGame(_ context.Context, g SavedGame) error {
@@ -122,10 +123,11 @@ func (m *memStore) Append(_ context.Context, id string, r LogRecord) error {
 	return nil
 }
 
-func (m *memStore) Finish(_ context.Context, id string, res []contracts.SeatResult, _ time.Time) error {
+func (m *memStore) Finish(_ context.Context, id string, res []contracts.SeatResult, _ time.Time, aborted bool) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.finished[id] = res
+	m.aborted[id] = aborted
 	return nil
 }
 

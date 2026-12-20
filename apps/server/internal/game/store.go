@@ -41,7 +41,8 @@ type SavedGame struct {
 type Store interface {
 	CreateGame(ctx context.Context, g SavedGame) error
 	Append(ctx context.Context, gameID string, r LogRecord) error
-	Finish(ctx context.Context, gameID string, results []contracts.SeatResult, endedAt time.Time) error
+	// Finish closes the game; aborted games (1v1 cancelled before the first moves) are unrated.
+	Finish(ctx context.Context, gameID string, results []contracts.SeatResult, endedAt time.Time, aborted bool) error
 	// LoadLive returns unfinished games with their journals in order.
 	LoadLive(ctx context.Context) ([]SavedGame, error)
 }
