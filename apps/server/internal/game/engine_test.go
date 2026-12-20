@@ -116,3 +116,65 @@ func TestPolyEngineByCellID(t *testing.T) {
 		t.Fatal("legal moves not in cell ids")
 	}
 }
+
+func classicFrom(t *testing.T, fen string) Engine {
+	t.Helper()
+	e, err := newClassicEngine(fen)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return e
+}
+
+// FIDE 6.9: a flag loses unless the opponent cannot mate by any series of legal moves.
+// Not mating material: bare king, king+knight, king+bishop. K+N+N can mate (helpmate).
+func TestClassicFlagInsufficientMaterial(t *testing.T) {
+	cases := []struct {
+		name    string
+		fen     string
+		flagged int
+		draw    bool
+	}{
+		{"opponent bare king", "4k3/8/8/8/8/8/8/Q3K3 b - - 0 1", 0, true},
+		{"opponent K+N", "4k3/4p3/8/8/8/8/8/1N2K3 w - - 0 1", 1, true},
+		{"opponent K+B", "4k3/4p3/8/8/8/8/8/2B1K3 w - - 0 1", 1, true},
+		{"black opponent K+B, white flags", "2b1k3/8/8/8/8/8/PPPP4/4K3 w - - 0 1", 0, true},
+		{"opponent K+N+N", "4k3/8/8/8/8/8/8/1N2KN2 w - - 0 1", 1, false},
+		{"opponent K+P", "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", 1, false},
+		{"opponent K+R", "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", 1, false},
+		{"opponent K+B+B", "4k3/8/8/8/8/8/8/2B1KB2 w - - 0 1", 1, false},
+		{"opponent K+B+N", "4k3/8/8/8/8/8/8/1NB1K3 w - - 0 1", 1, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			e := classicFrom(t, c.fen)
+			ev := e.Eliminate(c.flagged, "flag")
+			if len(ev) != 1 || ev[0].K != "out" || *ev[0].Reason != "flag" || ev[0].Seat != c.flagged {
+				t.Fatalf("events %+v", ev)
+			}
+			if !e.Over() {
+				t.Fatal("game not over")
+			}
+			r := e.Results()
+			other := 1 - c.flagged
+			if c.draw {
+				if r[0].Place != 1 || r[1].Place != 1 || !e.Alive(0) || !e.Alive(1) {
+					t.Fatalf("want draw, results %+v", r)
+				}
+			} else if r[other].Place != 1 || r[c.flagged].Place != 2 || e.Alive(c.flagged) {
+				t.Fatalf("want win for %d, results %+v", other, r)
+			}
+		})
+	}
+}
+
+// Resigning or disconnecting always loses, whatever the material.
+func TestClassicResignWithBareOpponentLoses(t *testing.T) {
+	for _, reason := range []string{"resign", "disconnect"} {
+		e := classicFrom(t, "4k3/8/8/8/8/8/8/Q3K3 b - - 0 1")
+		e.Eliminate(1, reason)
+		if r := e.Results(); r[0].Place != 1 || r[1].Place != 2 {
+			t.Fatalf("%s: results %+v", reason, r)
+		}
+	}
+}

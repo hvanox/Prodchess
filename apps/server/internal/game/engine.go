@@ -137,17 +137,21 @@ type classicEngine struct {
 	g      *classic.Game
 	ply    int
 	points [2]int
-	loser  int // seat that resigned, flagged or disconnected; -1 if none
+	loser  int  // seat that resigned, flagged or disconnected; -1 if none
+	draw   bool // flag against an opponent without mating material
 }
 
 func (e *classicEngine) Turn() int                 { return e.g.Turn() }
 func (e *classicEngine) Ply() int                  { return e.ply }
 func (e *classicEngine) Round() int                { return e.ply/2 + 1 }
-func (e *classicEngine) Over() bool                { return e.loser >= 0 || e.g.Outcome().Over }
+func (e *classicEngine) Over() bool                { return e.loser >= 0 || e.draw || e.g.Outcome().Over }
 func (e *classicEngine) Points(s int) int          { return e.points[s] }
 func (e *classicEngine) Pieces() []contracts.Piece { return e.g.Pieces() }
 
 func (e *classicEngine) winner() *int {
+	if e.draw {
+		return nil
+	}
 	if e.loser >= 0 {
 		w := 1 - e.loser
 		return &w
@@ -203,9 +207,31 @@ func (e *classicEngine) Eliminate(s int, reason string) []contracts.GameEvent {
 	if e.Over() {
 		return nil
 	}
-	e.loser = s
+	if reason == "flag" && !e.canMate(1-s) {
+		e.draw = true // FIDE 6.9
+	} else {
+		e.loser = s
+	}
 	zero := 0
 	return []contracts.GameEvent{{K: "out", Seat: s, Reason: &reason, By: seatJSON(nil), Points: &zero}}
+}
+
+// canMate reports whether seat has mating material against any defence: everything except a
+// bare king, king+knight or king+bishop (K+N+N counts: mate is possible with the
+// opponent's help, which is what FIDE 6.9 asks).
+func (e *classicEngine) canMate(seat int) bool {
+	var minors, others int
+	for _, p := range e.g.Pieces() {
+		if p.Seat != seat || p.Type == "K" {
+			continue
+		}
+		if p.Type == "N" || p.Type == "B" {
+			minors++
+		} else {
+			others++
+		}
+	}
+	return others > 0 || minors > 1
 }
 
 func (e *classicEngine) Results() []contracts.SeatResult {
@@ -217,4 +243,13 @@ func (e *classicEngine) Results() []contracts.SeatResult {
 		out[1-*w].Place = 2
 	}
 	return out
+}
+
+// newClassicEngine starts a 1v1 game from a FEN position (tests, future analysis).
+func newClassicEngine(fen string) (*classicEngine, error) {
+	g, err := classic.FromFEN(fen)
+	if err != nil {
+		return nil, err
+	}
+	return &classicEngine{g: g, loser: -1}, nil
 }

@@ -30,13 +30,15 @@ type Manager struct {
 
 	mu    sync.Mutex
 	games map[string]*actor
+	// newEngine builds the start position; tests swap it for custom positions.
+	newEngine func(contracts.Mode, int) (Engine, error)
 }
 
 func NewManager(store Store, clock Clock) *Manager {
 	if clock == nil {
 		clock = realClock{}
 	}
-	return &Manager{store: store, clock: clock, DisconnectTimeout: 60 * time.Second, FinishedTTL: 5 * time.Minute, games: map[string]*actor{}}
+	return &Manager{store: store, clock: clock, DisconnectTimeout: 60 * time.Second, FinishedTTL: 5 * time.Minute, games: map[string]*actor{}, newEngine: NewEngine}
 }
 
 func newGameID() string {
@@ -55,7 +57,7 @@ func (m *Manager) Create(ctx context.Context, spec Spec) (string, error) {
 	if len(spec.Players) != n || spec.TimeControl.InitialSec <= 0 || spec.TimeControl.IncrementSec < 0 {
 		return "", fmt.Errorf("game: bad spec (%d players for %d seats, %+v)", len(spec.Players), n, spec.TimeControl)
 	}
-	eng, err := NewEngine(spec.Mode, n)
+	eng, err := m.newEngine(spec.Mode, n)
 	if err != nil {
 		return "", err
 	}
@@ -76,7 +78,7 @@ func (m *Manager) Recover(ctx context.Context) (int, error) {
 	}
 	n := 0
 	for _, g := range saved {
-		eng, err := replay(g)
+		eng, err := m.replay(g)
 		if err != nil {
 			slog.Error("game recovery failed", "game", g.ID, "err", err)
 			continue
@@ -87,8 +89,8 @@ func (m *Manager) Recover(ctx context.Context) (int, error) {
 	return n, nil
 }
 
-func replay(g SavedGame) (Engine, error) {
-	eng, err := NewEngine(g.Spec.Mode, g.Spec.N)
+func (m *Manager) replay(g SavedGame) (Engine, error) {
+	eng, err := m.newEngine(g.Spec.Mode, g.Spec.N)
 	if err != nil {
 		return nil, err
 	}

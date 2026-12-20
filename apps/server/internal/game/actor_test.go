@@ -242,3 +242,36 @@ func waitFor(t *testing.T, cond func() bool) {
 	}
 	t.Fatal("condition not reached")
 }
+
+func TestFlagAgainstBareKingIsDraw(t *testing.T) {
+	e := &env{clock: newFakeClock(), store: newMemStore(), users: users(2)}
+	e.m = NewManager(e.store, e.clock)
+	e.m.newEngine = func(contracts.Mode, int) (Engine, error) {
+		return newClassicEngine("4k3/4p3/8/8/8/8/8/2B1K3 w - - 0 1") // white K+B cannot mate
+	}
+	id, err := e.m.Create(t.Context(), Spec{Mode: "1v1", TimeControl: contracts.TimeControl{InitialSec: 30}, Players: e.users})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.id = id
+	w, b := e.watch(t, 0), e.watch(t, 1)
+	if err := e.move(0, 0, "e1", "d1"); err != nil {
+		t.Fatal(err)
+	}
+	e.clock.Advance(31 * time.Second) // black's flag falls
+	e.watch(t, -1)
+	up := last[contracts.GameUpdate](t, w, "game.update")
+	if up.Events[0].Seat != 1 || *up.Events[0].Reason != "flag" {
+		t.Fatalf("update %+v", up)
+	}
+	over := last[contracts.GameOver](t, b, "game.over")
+	if over.Results[0].Place != 1 || over.Results[1].Place != 1 {
+		t.Fatalf("want draw, results %+v", over.Results)
+	}
+	if r := e.store.finished[e.id]; r == nil || r[1].Place != 1 {
+		t.Fatalf("stored results %+v", r)
+	}
+	if snap := last[contracts.GameSnapshot](t, e.watch(t, 1), "game.snapshot"); snap.Seats[0].Status != "alive" || snap.Seats[1].Status != "alive" {
+		t.Fatalf("draw statuses %+v", snap.Seats)
+	}
+}
