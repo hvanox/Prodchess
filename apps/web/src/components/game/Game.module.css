@@ -28,6 +28,8 @@
   gap: 12px;
   min-width: 0;
   max-height: calc(100dvh - var(--header-h) - 48px);
+  /* safety net for short viewports; no scrollbar while everything fits */
+  overflow-y: auto;
   position: sticky;
   top: calc(var(--header-h) + 24px);
 }
@@ -143,6 +145,16 @@
   min-height: 36px;
   padding-block: 2px;
 }
+/* short laptop screens: tighter rows so the chat input stays in view */
+@media (min-width: 961px) and (max-height: 760px) {
+  .side {
+    gap: 8px;
+  }
+  .seats[data-dense] .seat {
+    min-height: 30px;
+    padding-block: 0;
+  }
+}
 .seat[data-active] {
   background: var(--surface-2);
 }
@@ -219,7 +231,8 @@
   min-height: 72px;
 }
 .panel:nth-of-type(2) {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-height: 0;
 }
 .chatList {
   max-height: 96px;
@@ -273,6 +286,10 @@
     opacity: 0;
     transform: translateY(4px);
   }
+}
+/* two chat lines stay visible; on very short screens the column scrolls instead */
+.chatList:not(:empty) {
+  min-height: 48px;
 }
 .chatList li {
   padding: 3px 0;
@@ -361,11 +378,6 @@
 .resultsTitle {
   font-size: var(--fs-h2);
   outline: none;
-}
-.resultsMine {
-  margin-top: 6px;
-  color: var(--lime);
-  font-weight: 700;
 }
 .resultsTable {
   width: 100%;
