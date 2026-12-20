@@ -57,16 +57,21 @@
   isolation: isolate;
   transition: transform var(--dur) var(--ease-out);
 }
-.feature::before {
-  /* faint board grid in the lavender, like a printed sheet */
-  content: "";
+.featureBoard {
+  /* the 8-sector board itself, printed faintly into the card */
   position: absolute;
-  inset: 0;
+  right: -18%;
+  top: 50%;
   z-index: -1;
-  background:
-    linear-gradient(90deg, rgb(29 26 58 / 0.05) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(rgb(29 26 58 / 0.05) 1px, transparent 1px) 0 0 / 28px 28px;
-  mask-image: linear-gradient(110deg, transparent 30%, #000 85%);
+  width: 78%;
+  height: auto;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  transform: translateY(-50%) rotate(-10deg);
+  transition: transform 1.2s var(--ease-out);
+}
+.feature:hover .featureBoard {
+  transform: translateY(-50%) rotate(12deg);
 }
 .feature:hover {
   transform: translateY(-2px);
@@ -440,7 +445,13 @@ a.row:hover {
   }
   .featureArt {
     justify-self: end;
-    margin-top: -80px;
+    margin: 4px -8px -16px 0;
+  }
+  .featureLotti {
+    width: 160px;
+  }
+  .featureNumber {
+    font-size: 6rem;
   }
   .modeGrid {
     grid-template-columns: 1fr;

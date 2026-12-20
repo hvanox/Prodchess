@@ -4,6 +4,7 @@ import { Lotti } from "@/components/lotti/Lotti";
 import { ButtonLink } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { Greeting } from "./Greeting";
+import { ModeGlyph } from "./ModeGlyph";
 import styles from "./Home.module.css";
 
 export async function Hero() {
@@ -35,6 +36,7 @@ export async function Hero() {
       </div>
 
       <Link href="/play?mode=ffa" className={styles.feature} data-enter="card">
+        <ModeGlyph mode="4v4" className={styles.featureBoard} />
         <div className={styles.featureText}>
           <p className={styles.featureTitle}>{t("featureTitle")}</p>
           <p className={`num ${styles.featureNumber}`} aria-hidden>
