@@ -13,8 +13,8 @@ function ngon(n: number, r: number, rot = -Math.PI / 2 - Math.PI / n): [number, 
 const pts = (p: [number, number][]) => p.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
 
 /** Tiny diagram of the board a mode is played on: 8×8, or N trapezoid sectors around a centre. */
-export function ModeGlyph({ mode, className }: { mode: Mode; className?: string }) {
-  const n = SECTORS[mode];
+export function ModeGlyph({ mode, n: nProp, className }: { mode: Mode; n?: number; className?: string }) {
+  const n = nProp ?? SECTORS[mode];
   if (n === 0) {
     return (
       <svg viewBox="0 0 80 80" className={className} aria-hidden>

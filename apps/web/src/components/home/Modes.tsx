@@ -19,11 +19,10 @@ export async function Modes() {
           <li key={mode}>
             <Link href={`/play?mode=${mode}`} className={styles.modeCard}>
               <ModeGlyph mode={mode} className={styles.modeGlyph} />
-              <span className={`num ${styles.modeCode}`}>{mode === "ffa" ? "FFA" : mode}</span>
               <span className={styles.modeName}>{tm(mode)}</span>
               <span className={styles.modeDesc}>{t(`modeDesc${mode}`)}</span>
               <span className={styles.modeMeta}>
-                {mode === "ffa" ? t("playersRange") : t("players", { count: SEATS[mode] })}
+                {mode === "ffa" ? "FFA" : mode} · {mode === "ffa" ? t("playersRange") : t("players", { count: SEATS[mode] })}
               </span>
             </Link>
           </li>

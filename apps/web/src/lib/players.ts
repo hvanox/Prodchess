@@ -8,13 +8,13 @@ export const LIME = "#DDF23A";
  */
 export const PLAYER_COLORS = [
   "#FF6B5E", // coral
-  "#57B4FF", // blue
-  "#3FD991", // mint
-  "#FFAE3D", // amber
-  "#B394FF", // violet
   "#2CCFD6", // cyan
+  "#FFAE3D", // amber
+  "#A487FF", // violet (saturated, clear of the pale lavender accent)
+  "#3FD991", // mint
   "#FF7EB6", // pink
-  "#E58CF5", // orchid
+  "#57B4FF", // blue
+  "#D46BE8", // orchid
 ] as const;
 
 export function playerColor(seat: number): string {

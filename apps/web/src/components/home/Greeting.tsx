@@ -11,9 +11,7 @@ export function Greeting() {
     <p className={styles.greeting} data-enter="up">
       {s.status === "user"
         ? t.rich("hello", { username: s.user.username, b: (c) => <b>{c}</b> })
-        : s.status === "guest"
-          ? t("guestHello")
-          : " "}
+        : " "}
     </p>
   );
 }

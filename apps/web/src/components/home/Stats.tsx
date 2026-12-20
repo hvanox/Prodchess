@@ -39,28 +39,28 @@ export function Stats() {
   const p = profile.data;
   const ratings: Rating[] = p ? MODE_ORDER.map((m) => p.ratings.find((r) => r.mode === m)).filter((r) => !!r) : [];
   const best = ratings.length ? Math.max(...ratings.map((r) => r.rating)) : null;
-  const num = (v: number | null | undefined) => (v == null ? "—" : format.number(Math.round(v)));
+  const num = (v: number | null | undefined) => (v == null ? "—" : format.number(Math.round(v), { useGrouping: false }));
 
   return (
     <section className={styles.stats} aria-label={t("statsLabel")} aria-busy={!p || undefined} data-enter="up">
       <dl className={styles.statList}>
         <div className={styles.stat}>
-          <dd className={`num ${styles.statValue} ${styles.statLime}`}>
-            <CountUp value={best ?? null} />
-          </dd>
           <dt className={styles.statLabel}>{t("bestRating")}</dt>
+          <dd className={`num ${styles.statValue} ${styles.statLime}`}>
+            <CountUp value={best ?? null} grouping={false} />
+          </dd>
         </div>
         <div className={styles.stat}>
+          <dt className={styles.statLabel}>{t("played")}</dt>
           <dd className={`num ${styles.statValue}`}>
             <CountUp value={p?.stats.played ?? null} />
           </dd>
-          <dt className={styles.statLabel}>{t("played")}</dt>
         </div>
         <div className={styles.stat}>
+          <dt className={styles.statLabel}>{t("won")}</dt>
           <dd className={`num ${styles.statValue}`}>
             <CountUp value={p?.stats.won ?? null} />
           </dd>
-          <dt className={styles.statLabel}>{t("won")}</dt>
         </div>
       </dl>
       <div className={styles.ratings}>

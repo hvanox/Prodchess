@@ -171,9 +171,6 @@
   .navLink {
     padding: 0 10px;
   }
-  .logoText {
-    display: none;
-  }
 }
 
 @media (max-width: 600px) {
@@ -191,6 +188,9 @@
   }
   .end {
     grid-area: end;
+  }
+  .logoText {
+    font-size: 1.125rem;
   }
   .navWrap {
     grid-area: nav;
@@ -262,4 +262,10 @@
 }
 .menuItem svg {
   color: var(--lime);
+}
+
+@media (max-width: 340px) {
+  .logoText {
+    display: none;
+  }
 }

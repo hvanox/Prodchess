@@ -34,6 +34,11 @@
   vertical-align: top;
 }
 
+.heroNote {
+  margin-top: 20px;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
 .heroActions {
   display: flex;
   flex-wrap: wrap;
@@ -132,12 +137,14 @@
 }
 .statList {
   display: flex;
+  flex-wrap: wrap;
   gap: 56px;
   margin: 0;
 }
 .stat {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: 8px;
 }
 .statValue {
@@ -256,12 +263,8 @@
 .modeCard:hover .modeGlyph {
   transform: rotate(-8deg) scale(1.04);
 }
-.modeCode {
-  color: var(--lime);
-  font-size: var(--fs-micro);
-}
 .modeName {
-  margin: 6px 0 8px;
+  margin: 0 0 8px;
   font-size: 1.375rem;
   font-weight: 800;
   letter-spacing: -0.025em;

@@ -27,16 +27,16 @@
 
   /* players (mirrors src/lib/players.ts) */
   --p0: #ff6b5e;
-  --p1: #57b4ff;
-  --p2: #3fd991;
-  --p3: #ffae3d;
-  --p4: #b394ff;
-  --p5: #2ccfd6;
-  --p6: #ff7eb6;
-  --p7: #e58cf5;
+  --p1: #2ccfd6;
+  --p2: #ffae3d;
+  --p3: #a487ff;
+  --p4: #3fd991;
+  --p5: #ff7eb6;
+  --p6: #57b4ff;
+  --p7: #d46be8;
 
   /* board */
-  --sq-light: #313137;
+  --sq-light: #3a3a41;
   --sq-dark: #1d1d21;
   --sq-neutral: #141416;
   --sq-center: #232327;

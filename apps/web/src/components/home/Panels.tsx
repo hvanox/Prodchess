@@ -100,7 +100,7 @@ export function LeadersPanel() {
             <span className={styles.rowMain}>
               <b>{it.user.username}</b>
             </span>
-            <span className={`num ${styles.rowValue}`}>{format.number(Math.round(it.rating))}</span>
+            <span className={`num ${styles.rowValue}`}>{format.number(Math.round(it.rating), { useGrouping: false })}</span>
           </li>
         ))}
       </ol>

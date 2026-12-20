@@ -5,10 +5,11 @@ import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/motion";
 
 /** Renders the final number; with motion allowed, rolls up to it once the value first arrives. */
-export function CountUp({ value }: { value: number | null }) {
+export function CountUp({ value, grouping = true }: { value: number | null; grouping?: boolean }) {
   const format = useFormatter();
   const el = useRef<HTMLSpanElement>(null);
-  const text = value == null ? "—" : format.number(Math.round(value));
+  const fmt = (v: number) => format.number(Math.round(v), { useGrouping: grouping });
+  const text = value == null ? "—" : fmt(value);
 
   useGSAP(
     () => {
@@ -21,7 +22,7 @@ export function CountUp({ value }: { value: number | null }) {
           duration: 1.2,
           ease: "power3.out",
           onUpdate: () => {
-            if (el.current) el.current.textContent = format.number(Math.round(state.v));
+            if (el.current) el.current.textContent = fmt(state.v);
           },
           onComplete: () => {
             if (el.current) el.current.textContent = text;

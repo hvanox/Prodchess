@@ -33,10 +33,13 @@ export async function Hero() {
             {t("watch")}
           </ButtonLink>
         </div>
+        <p className={styles.heroNote} data-enter="up">
+          {t("guestHello")}
+        </p>
       </div>
 
       <Link href="/play?mode=ffa" className={styles.feature} data-enter="card">
-        <ModeGlyph mode="4v4" className={styles.featureBoard} />
+        <ModeGlyph mode="ffa" n={8} className={styles.featureBoard} />
         <div className={styles.featureText}>
           <p className={styles.featureTitle}>{t("featureTitle")}</p>
           <p className={`num ${styles.featureNumber}`} aria-hidden>

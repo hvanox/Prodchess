@@ -6505,7 +6505,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r1c2"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6513,7 +6513,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r1c3"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6521,7 +6521,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r1c4"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6529,7 +6529,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r1c5"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6537,7 +6537,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r1c6"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6545,7 +6545,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r1c7"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6553,7 +6553,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r1c8"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6561,7 +6561,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r1c9"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6581,7 +6581,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r2c2"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6589,7 +6589,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r2c3"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6597,7 +6597,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r2c4"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6605,7 +6605,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r2c5"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6613,7 +6613,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r2c6"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6621,7 +6621,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r2c7"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6629,7 +6629,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r2c8"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6637,7 +6637,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="1"
         data-cell="s1r2c9"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -6897,7 +6897,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r1c2"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6905,7 +6905,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r1c3"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6913,7 +6913,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r1c4"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6921,7 +6921,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r1c5"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6929,7 +6929,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r1c6"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6937,7 +6937,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r1c7"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6945,7 +6945,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r1c8"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6953,7 +6953,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r1c9"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6973,7 +6973,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r2c2"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6981,7 +6981,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r2c3"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6989,7 +6989,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r2c4"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -6997,7 +6997,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r2c5"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -7005,7 +7005,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r2c6"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -7013,7 +7013,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r2c7"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -7021,7 +7021,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r2c8"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -7029,7 +7029,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="2"
         data-cell="s2r2c9"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -7289,7 +7289,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r1c2"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7297,7 +7297,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r1c3"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7305,7 +7305,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r1c4"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7313,7 +7313,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r1c5"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7321,7 +7321,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r1c6"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7329,7 +7329,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r1c7"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7337,7 +7337,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r1c8"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7345,7 +7345,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r1c9"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7365,7 +7365,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r2c2"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7373,7 +7373,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r2c3"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7381,7 +7381,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r2c4"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7389,7 +7389,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r2c5"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7397,7 +7397,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r2c6"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7405,7 +7405,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r2c7"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7413,7 +7413,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r2c8"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -7421,7 +7421,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
         data-camp="3"
         data-cell="s3r2c9"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -10887,7 +10887,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r1c2"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10895,7 +10895,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r1c3"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10903,7 +10903,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r1c4"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10911,7 +10911,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r1c5"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10919,7 +10919,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r1c6"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10927,7 +10927,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r1c7"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10935,7 +10935,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r1c8"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10943,7 +10943,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r1c9"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10963,7 +10963,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r2c2"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10971,7 +10971,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r2c3"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10979,7 +10979,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r2c4"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10987,7 +10987,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r2c5"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -10995,7 +10995,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r2c6"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -11003,7 +11003,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r2c7"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -11011,7 +11011,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r2c8"
         data-shade="dark"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -11019,7 +11019,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="1"
         data-cell="s1r2c9"
         data-shade="light"
-        style="--camp: #57B4FF;"
+        style="--camp: #2CCFD6;"
       />
       <path
         class="_cell_d6db4c"
@@ -11279,7 +11279,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r1c2"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11287,7 +11287,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r1c3"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11295,7 +11295,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r1c4"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11303,7 +11303,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r1c5"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11311,7 +11311,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r1c6"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11319,7 +11319,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r1c7"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11327,7 +11327,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r1c8"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11335,7 +11335,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r1c9"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11355,7 +11355,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r2c2"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11363,7 +11363,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r2c3"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11371,7 +11371,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r2c4"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11379,7 +11379,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r2c5"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11387,7 +11387,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r2c6"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11395,7 +11395,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r2c7"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11403,7 +11403,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r2c8"
         data-shade="light"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11411,7 +11411,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="2"
         data-cell="s2r2c9"
         data-shade="dark"
-        style="--camp: #3FD991;"
+        style="--camp: #FFAE3D;"
       />
       <path
         class="_cell_d6db4c"
@@ -11671,7 +11671,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r1c2"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11679,7 +11679,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r1c3"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11687,7 +11687,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r1c4"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11695,7 +11695,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r1c5"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11703,7 +11703,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r1c6"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11711,7 +11711,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r1c7"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11719,7 +11719,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r1c8"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11727,7 +11727,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r1c9"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11747,7 +11747,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r2c2"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11755,7 +11755,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r2c3"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11763,7 +11763,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r2c4"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11771,7 +11771,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r2c5"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11779,7 +11779,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r2c6"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11787,7 +11787,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r2c7"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11795,7 +11795,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r2c8"
         data-shade="dark"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -11803,7 +11803,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="3"
         data-cell="s3r2c9"
         data-shade="light"
-        style="--camp: #FFAE3D;"
+        style="--camp: #A487FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12063,7 +12063,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r1c2"
         data-shade="dark"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12071,7 +12071,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r1c3"
         data-shade="light"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12079,7 +12079,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r1c4"
         data-shade="dark"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12087,7 +12087,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r1c5"
         data-shade="light"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12095,7 +12095,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r1c6"
         data-shade="dark"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12103,7 +12103,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r1c7"
         data-shade="light"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12111,7 +12111,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r1c8"
         data-shade="dark"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12119,7 +12119,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r1c9"
         data-shade="light"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12139,7 +12139,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r2c2"
         data-shade="light"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12147,7 +12147,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r2c3"
         data-shade="dark"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12155,7 +12155,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r2c4"
         data-shade="light"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12163,7 +12163,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r2c5"
         data-shade="dark"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12171,7 +12171,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r2c6"
         data-shade="light"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12179,7 +12179,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r2c7"
         data-shade="dark"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12187,7 +12187,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r2c8"
         data-shade="light"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12195,7 +12195,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="4"
         data-cell="s4r2c9"
         data-shade="dark"
-        style="--camp: #B394FF;"
+        style="--camp: #3FD991;"
       />
       <path
         class="_cell_d6db4c"
@@ -12455,7 +12455,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r1c2"
         data-shade="light"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12463,7 +12463,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r1c3"
         data-shade="dark"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12471,7 +12471,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r1c4"
         data-shade="light"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12479,7 +12479,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r1c5"
         data-shade="dark"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12487,7 +12487,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r1c6"
         data-shade="light"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12495,7 +12495,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r1c7"
         data-shade="dark"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12503,7 +12503,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r1c8"
         data-shade="light"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12511,7 +12511,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r1c9"
         data-shade="dark"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12531,7 +12531,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r2c2"
         data-shade="dark"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12539,7 +12539,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r2c3"
         data-shade="light"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12547,7 +12547,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r2c4"
         data-shade="dark"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12555,7 +12555,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r2c5"
         data-shade="light"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12563,7 +12563,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r2c6"
         data-shade="dark"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12571,7 +12571,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r2c7"
         data-shade="light"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12579,7 +12579,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r2c8"
         data-shade="dark"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12587,7 +12587,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="5"
         data-cell="s5r2c9"
         data-shade="light"
-        style="--camp: #2CCFD6;"
+        style="--camp: #FF7EB6;"
       />
       <path
         class="_cell_d6db4c"
@@ -12847,7 +12847,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r1c2"
         data-shade="dark"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12855,7 +12855,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r1c3"
         data-shade="light"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12863,7 +12863,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r1c4"
         data-shade="dark"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12871,7 +12871,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r1c5"
         data-shade="light"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12879,7 +12879,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r1c6"
         data-shade="dark"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12887,7 +12887,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r1c7"
         data-shade="light"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12895,7 +12895,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r1c8"
         data-shade="dark"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12903,7 +12903,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r1c9"
         data-shade="light"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12923,7 +12923,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r2c2"
         data-shade="light"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12931,7 +12931,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r2c3"
         data-shade="dark"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12939,7 +12939,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r2c4"
         data-shade="light"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12947,7 +12947,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r2c5"
         data-shade="dark"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12955,7 +12955,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r2c6"
         data-shade="light"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12963,7 +12963,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r2c7"
         data-shade="dark"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12971,7 +12971,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r2c8"
         data-shade="light"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -12979,7 +12979,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="6"
         data-cell="s6r2c9"
         data-shade="dark"
-        style="--camp: #FF7EB6;"
+        style="--camp: #57B4FF;"
       />
       <path
         class="_cell_d6db4c"
@@ -13239,7 +13239,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r1c2"
         data-shade="light"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13247,7 +13247,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r1c3"
         data-shade="dark"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13255,7 +13255,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r1c4"
         data-shade="light"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13263,7 +13263,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r1c5"
         data-shade="dark"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13271,7 +13271,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r1c6"
         data-shade="light"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13279,7 +13279,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r1c7"
         data-shade="dark"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13287,7 +13287,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r1c8"
         data-shade="light"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13295,7 +13295,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r1c9"
         data-shade="dark"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13315,7 +13315,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r2c2"
         data-shade="dark"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13323,7 +13323,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r2c3"
         data-shade="light"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13331,7 +13331,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r2c4"
         data-shade="dark"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13339,7 +13339,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r2c5"
         data-shade="light"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13347,7 +13347,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r2c6"
         data-shade="dark"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13355,7 +13355,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r2c7"
         data-shade="light"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13363,7 +13363,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r2c8"
         data-shade="dark"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13371,7 +13371,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         data-camp="7"
         data-cell="s7r2c9"
         data-shade="light"
-        style="--camp: #E58CF5;"
+        style="--camp: #D46BE8;"
       />
       <path
         class="_cell_d6db4c"
@@ -13706,7 +13706,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
           class="_piece_d6db4c"
         >
           <use
-            color="#FFAE3D"
+            color="#A487FF"
             height="31.719791970263614"
             href="#_r_2_-Q"
             width="31.719791970263614"
