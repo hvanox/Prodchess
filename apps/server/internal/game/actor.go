@@ -26,6 +26,7 @@ type actor struct {
 	aborted    bool // 1v1 cancelled: a player never made a first move
 	seq        int
 	overAt     time.Time
+	chatLog    map[string][]time.Time // recent message times per user (rate limit)
 
 	cmds chan func()
 	quit chan struct{}

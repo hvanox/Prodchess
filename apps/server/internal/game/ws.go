@@ -8,8 +8,6 @@ import (
 	"github.com/prod-chess/server/internal/ws"
 )
 
-var errBadMessage = ws.CodeError("bad_message")
-
 func decode(d json.RawMessage, v any) error {
 	dec := json.NewDecoder(bytes.NewReader(d))
 	dec.DisallowUnknownFields()
@@ -49,6 +47,13 @@ func (m *Manager) Register(h *ws.Hub) {
 			return errBadMessage
 		}
 		return m.Move(c.User(), mv)
+	})
+	h.Register("game.chat", func(c *ws.Conn, d json.RawMessage) error {
+		var msg contracts.GameChatSend
+		if err := decode(d, &msg); err != nil || msg.GameID == "" {
+			return errBadMessage
+		}
+		return m.Chat(c.User(), msg)
 	})
 	h.Register("game.resign", func(c *ws.Conn, d json.RawMessage) error {
 		id, err := ref(d)
