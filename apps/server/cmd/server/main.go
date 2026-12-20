@@ -9,11 +9,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/redis/go-redis/v9"
+
 	"github.com/prod-chess/server/internal/auth"
 	"github.com/prod-chess/server/internal/contracts"
 	"github.com/prod-chess/server/internal/db"
 	"github.com/prod-chess/server/internal/game"
 	"github.com/prod-chess/server/internal/httpapi"
+	"github.com/prod-chess/server/internal/match"
 	"github.com/prod-chess/server/internal/ws"
 )
 
@@ -57,6 +60,25 @@ func main() {
 			os.Exit(1)
 		}
 		slog.Info("live games recovered", "count", n)
+		if rurl := os.Getenv("REDIS_URL"); rurl != "" {
+			opt, err := redis.ParseURL(rurl)
+			if err != nil {
+				slog.Error("REDIS_URL", "err", err)
+				os.Exit(1)
+			}
+			rdb := redis.NewClient(opt)
+			queues := &match.Queues{RDB: rdb, Games: games, Ratings: match.PGRatings{DB: pool}, Clock: realClock{}}
+			if err := queues.Reset(context.Background()); err != nil {
+				slog.Error("redis", "err", err)
+				os.Exit(1)
+			}
+			queues.Register(hub)
+			go queues.Run(context.Background())
+			deps.Lobbies = &match.Lobbies{RDB: rdb, Games: games}
+			deps.Lobbies.Register(hub)
+		} else {
+			slog.Warn("REDIS_URL not set: quick search and lobbies are disabled")
+		}
 		if os.Getenv("DEV_ENDPOINTS") == "1" {
 			svc := deps.Auth
 			deps.Dev = &httpapi.DevDeps{Games: games, User: func(ctx context.Context, name string) (contracts.User, error) {
@@ -80,3 +102,8 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+type realClock struct{}
+
+func (realClock) Now() time.Time                         { return time.Now() }
+func (realClock) After(d time.Duration) <-chan time.Time { return time.After(d) }
