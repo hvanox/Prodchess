@@ -120,7 +120,15 @@ export const GameUpdate = env(
     events: z.array(GameEvent),
   }),
 );
-export const GameOver = env("game.over", z.strictObject({ gameId: z.string(), results: z.array(SeatResult) }));
+export const GameOver = env(
+  "game.over",
+  z.strictObject({
+    gameId: z.string(),
+    /** true when a 1v1 game was cancelled because a player never made a first move: unrated, everyone place 1 */
+    aborted: z.boolean().optional(),
+    results: z.array(SeatResult),
+  }),
+);
 export const GameChatRecv = env(
   "game.chat",
   z.strictObject({ gameId: z.string(), seat: Seat.nullable(), username: z.string(), text: z.string(), at: z.iso.datetime() }),
