@@ -9,7 +9,7 @@ import { EASE_OUT, gsap, MOTION_OK, useGSAP } from "@/lib/motion";
  *   data-enter="up"     — fades up
  *   data-enter="card"   — scales in from a slightly lower, softer state
  *   data-enter="pop"    — Lotti's hop
- * Hidden-before-start styles live in globals.css under `.js-motion`, so nothing hides without JS
+ * Hidden-before-start styles live in globals.css under `@media (scripting: enabled)`, so nothing hides without JS
  * and nothing moves under prefers-reduced-motion.
  */
 export function Enter({ children, className }: { children: React.ReactNode; className?: string }) {

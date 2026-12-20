@@ -127,5 +127,66 @@
     "captureOn": "Capture on {cell}",
     "promote": "Promote the pawn to",
     "cancel": "Cancel"
+  },
+  "Game": {
+    "title": "Game",
+    "round": "Round {n}",
+    "yourTurn": "Your move",
+    "turnOf": "{name} to move",
+    "spectating": "You are watching",
+    "you": "you",
+    "team": "Team {n}",
+    "out": "out",
+    "points": "{n, plural, one {# point} other {# points}}",
+    "clockLabel": "{name}'s clock",
+    "pointsLabel": "Points",
+    "status": {
+      "connecting": "Connecting…",
+      "open": "Online",
+      "reconnecting": "Connection lost — reconnecting…",
+      "closed": "Disconnected"
+    },
+    "events": {
+      "title": "Events",
+      "empty": "All quiet so far.",
+      "check": "{seat} is in check from {by}",
+      "capture": "{seat} takes {victim}'s {piece}",
+      "capturePts": "+{n}",
+      "mate": "{seat} is checkmated",
+      "stalemate": "{seat}: stalemate",
+      "king_captured": "{seat}: king captured",
+      "resign": "{seat} resigns",
+      "flag": "{seat}: out of time",
+      "disconnect": "{seat} disconnected",
+      "promote": "{seat} promotes to {piece}"
+    },
+    "chat": {
+      "title": "Chat",
+      "placeholder": "Write a message",
+      "send": "Send",
+      "empty": "No messages yet.",
+      "spectatorHint": "Spectators can only read the chat."
+    },
+    "resign": "Resign",
+    "resignConfirm": "Resign this game?",
+    "resignYes": "Yes, resign",
+    "resignNo": "No",
+    "over": {
+      "title": "Game over",
+      "place": "Place",
+      "player": "Player",
+      "points": "Points",
+      "rating": "Rating",
+      "again": "Play again",
+      "toBoard": "View the board",
+      "you": "Your place: {n}",
+      "winner": "Winner: {name}",
+      "show": "Results"
+    },
+    "loading": "Loading the game…",
+    "notFound": "Game not found.",
+    "demoTitle": "Demo games",
+    "demoNote": "Run on mocks, no server needed.",
+    "spectatingShort": "Spectator"
   }
 }

@@ -29,10 +29,14 @@ export function Button({
   icon,
   children,
   className,
+  ref,
   ...rest
-}: Common & { variant?: Variant } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className">) {
+}: Common & { variant?: Variant; ref?: React.Ref<HTMLButtonElement> } & Omit<
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    "className"
+  >) {
   return (
-    <button className={cls(variant, className)} {...rest}>
+    <button ref={ref} className={cls(variant, className)} {...rest}>
       {icon}
       <span>{children}</span>
     </button>

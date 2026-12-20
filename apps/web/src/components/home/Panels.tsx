@@ -64,7 +64,7 @@ export function LivePanel() {
         <ul className={styles.rows}>
           {live.data.items.slice(0, 4).map((g) => (
             <li key={g.id}>
-              <Link href={`/live/${g.id}`} className={styles.row}>
+              <Link href={`/game/${g.id}`} className={styles.row}>
                 <span className={styles.seatDots} aria-hidden>
                   {g.players.map((p) => (
                     <i key={p.seat} style={{ background: playerColor(p.seat) }} />

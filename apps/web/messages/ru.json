@@ -50,7 +50,7 @@
     "rate_limited": "Слишком часто. Подожди пару секунд.",
     "network": "Нет связи с сервером. Попробуй ещё раз.",
     "unknown": "Что-то пошло не так. Попробуй ещё раз.",
-    "internal": "Что-то пошло не так. Попробуйте ещё раз.",
+    "internal": "Что-то пошло не так. Попробуй ещё раз.",
     "user_not_found": "Такого игрока нет."
   },
   "Home": {
@@ -127,5 +127,66 @@
     "captureOn": "Взять на {cell}",
     "promote": "Во что превратить пешку?",
     "cancel": "Отмена"
+  },
+  "Game": {
+    "title": "Партия",
+    "round": "Круг {n}",
+    "yourTurn": "Твой ход",
+    "turnOf": "Ходит {name}",
+    "spectating": "Ты смотришь партию",
+    "you": "ты",
+    "team": "Команда {n}",
+    "out": "выбыл",
+    "points": "{n, plural, one {# очко} few {# очка} many {# очков} other {# очка}}",
+    "clockLabel": "Время {name}",
+    "pointsLabel": "Очки",
+    "status": {
+      "connecting": "Подключаемся…",
+      "open": "В сети",
+      "reconnecting": "Связь потеряна — переподключаемся…",
+      "closed": "Отключено"
+    },
+    "events": {
+      "title": "События",
+      "empty": "Пока тихо.",
+      "check": "{seat} под шахом от {by}",
+      "capture": "{seat} забирает у {victim}: {piece}",
+      "capturePts": "+{n}",
+      "mate": "{seat} получает мат",
+      "stalemate": "{seat}: пат",
+      "king_captured": "{seat}: король взят",
+      "resign": "{seat} сдаётся",
+      "flag": "{seat}: время вышло",
+      "disconnect": "{seat} отключился",
+      "promote": "{seat} превращает пешку: {piece}"
+    },
+    "chat": {
+      "title": "Чат",
+      "placeholder": "Написать сообщение",
+      "send": "Отправить",
+      "empty": "Сообщений пока нет.",
+      "spectatorHint": "Зрители чат только читают."
+    },
+    "resign": "Сдаться",
+    "resignConfirm": "Точно сдаться?",
+    "resignYes": "Да, сдаюсь",
+    "resignNo": "Нет",
+    "over": {
+      "title": "Партия окончена",
+      "place": "Место",
+      "player": "Игрок",
+      "points": "Очки",
+      "rating": "Рейтинг",
+      "again": "Ещё партию",
+      "toBoard": "Смотреть доску",
+      "you": "Твоё место: {n}",
+      "winner": "Победа: {name}",
+      "show": "Итоги"
+    },
+    "loading": "Загружаем партию…",
+    "notFound": "Партия не найдена.",
+    "demoTitle": "Демо-партии",
+    "demoNote": "Работают на моках, без сервера.",
+    "spectatingShort": "Зритель"
   }
 }

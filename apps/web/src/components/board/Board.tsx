@@ -6,7 +6,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { luminance } from "@/lib/color";
 import { CLASSIC_COLORS, LIGHT_OUTLINE, PLAYER_COLORS } from "@/lib/players";
 import { gsap } from "@/lib/motion";
-import { layoutBoard, orientationFor, type LaidCell } from "./geometry";
+import { layoutBoard, orientationFor, seatLabelPoints, type LaidCell } from "./geometry";
 import { movablesFrom, targetsFor } from "./moves";
 import { spriteFor } from "./pieces";
 import styles from "./Board.module.css";
@@ -24,6 +24,12 @@ export type BoardProps = {
   interactive?: boolean;
   onMove?: (move: LegalMove) => void;
   colors?: readonly string[];
+  /** draw seat numbers outside each camp (poly boards) */
+  seatLabels?: boolean;
+  /** seat whose turn it is: its label is ringed in lime */
+  turnSeat?: number | null;
+  /** eliminated seats: their labels fade */
+  outSeats?: readonly number[];
   className?: string;
 };
 
@@ -32,7 +38,8 @@ const PROMO_ORDER: PieceType[] = ["Q", "R", "B", "N"];
 /** Move animation length (spec §5: ≤ 150–200 ms, never blocks input). */
 export const MOVE_MS = 160;
 
-const DEAD_COLOR = "#6d6c72";
+/** Pieces of an eliminated seat: obstacles, so full opacity and a clear grey (ink-3). */
+const DEAD_COLOR = "#8a8882";
 
 export function Board({
   geometry,
@@ -44,6 +51,9 @@ export function Board({
   interactive = true,
   onMove,
   colors: colorsProp,
+  seatLabels = false,
+  turnSeat = null,
+  outSeats = [],
   className,
 }: BoardProps) {
   const colors = colorsProp ?? (geometry.variant === "classic" ? CLASSIC_COLORS : PLAYER_COLORS);
@@ -55,7 +65,14 @@ export function Board({
   const drag = useRef<{ from: CellId; el: SVGGElement; x0: number; y0: number; moved: boolean } | null>(null);
   const dropped = useRef<CellId | null>(null);
 
-  const laid = useMemo(() => layoutBoard(geometry, orientationFor(geometry, seat)), [geometry, seat]);
+  const withLabels = seatLabels && geometry.variant === "poly";
+  const laid = useMemo(() => {
+    const base = layoutBoard(geometry, orientationFor(geometry, seat));
+    if (!withLabels) return { ...base, labels: [] as ReturnType<typeof seatLabelPoints>["labels"] };
+    const { labels, viewBox } = seatLabelPoints(base);
+    return { ...base, viewBox, labels };
+  }, [geometry, seat, withLabels]);
+  const labels = laid.labels;
   const pieceAt = useMemo(() => new Map(pieces.map((p) => [p.cell, p])), [pieces]);
   const active = interactive && legalMoves.length > 0;
   const movables = useMemo(() => (active ? movablesFrom(legalMoves) : new Set<CellId>()), [active, legalMoves]);
@@ -321,6 +338,36 @@ export function Board({
           })}
         </g>
       </svg>
+
+      {/* Seat numbers as HTML so they keep a readable size on small boards (min 22px). */}
+      {labels.length > 0 && (
+        <div className={styles.seatLabels} aria-hidden>
+          {labels.map((l) => {
+            const color = colors[l.seat];
+            const dark = luminance(color) < 0.2;
+            return (
+              <span
+                key={l.seat}
+                data-seat-label={l.seat}
+                data-turn={turnSeat === l.seat ? "" : undefined}
+                data-out={outSeats.includes(l.seat) ? "" : undefined}
+                data-dark={dark ? "" : undefined}
+                className={`num ${styles.seatLabel}`}
+                style={
+                  {
+                    left: `${((l.c[0] - vx) / vw) * 100}%`,
+                    top: `${((l.c[1] - vy) / vh) * 100}%`,
+                    "--d": ((2 * l.r) / vw) * 100,
+                    background: color,
+                  } as React.CSSProperties
+                }
+              >
+                {l.seat + 1}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       {promo && promoCell && (
         <div

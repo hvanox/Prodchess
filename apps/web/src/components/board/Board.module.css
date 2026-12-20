@@ -1,5 +1,6 @@
 .board {
   position: relative;
+  container-type: inline-size;
   width: 100%;
   aspect-ratio: 1;
   user-select: none;
@@ -111,7 +112,7 @@
   will-change: transform;
 }
 .piece[data-dead] {
-  opacity: 0.75;
+  opacity: 1;
 }
 .dragging {
   filter: drop-shadow(0 0.08px 0.25px rgb(0 0 0 / 0.6));
@@ -170,4 +171,39 @@
 }
 .promoCancel:hover {
   color: var(--ink);
+}
+
+/* ---- seat numbers outside each camp (HTML overlay, sized in board widths, never under 22px) ---- */
+.seatLabels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.seatLabel {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: max(22px, calc(var(--d) * 1cqw));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #0e0e10;
+  font-size: max(11px, calc(var(--d) * 0.52cqw));
+  font-weight: 700;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  transition:
+    box-shadow var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
+}
+.seatLabel[data-dark] {
+  color: var(--ink);
+  box-shadow: 0 0 0 1px #cfcbc0;
+}
+.seatLabel[data-turn] {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--lime);
+}
+.seatLabel[data-out] {
+  opacity: 0.35;
 }

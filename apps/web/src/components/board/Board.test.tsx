@@ -46,6 +46,20 @@ describe("Board rendering (visual snapshots)", () => {
   });
 });
 
+describe("Board seat labels", () => {
+  it("numbers every seat outside its camp and rings the side to move", () => {
+    const { container } = renderBoard({ geometry: n8, pieces: [], seat: 2, seatLabels: true, turnSeat: 5, outSeats: [7] });
+    const labels = [...container.querySelectorAll("[data-seat-label]")];
+    expect(labels.map((l) => l.textContent).sort()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
+    expect(container.querySelector('[data-seat-label="5"]')).toHaveAttribute("data-turn");
+    expect(container.querySelector('[data-seat-label="7"]')).toHaveAttribute("data-out");
+  });
+  it("skips labels on the classic board", () => {
+    const { container } = renderBoard({ seatLabels: true });
+    expect(container.querySelectorAll("[data-seat-label]")).toHaveLength(0);
+  });
+});
+
 describe("Board interaction", () => {
   const legal = [
     { from: "e2", to: "e3" },

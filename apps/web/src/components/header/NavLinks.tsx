@@ -2,14 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { NAV_ITEMS } from "./nav-items";
 import styles from "./Header.module.css";
-
-export const NAV_ITEMS = [
-  { key: "play", href: "/play" },
-  { key: "players", href: "/players" },
-  { key: "live", href: "/live" },
-  { key: "rating", href: "/rating" },
-] as const;
 
 export function NavLinks() {
   const t = useTranslations("Nav");
