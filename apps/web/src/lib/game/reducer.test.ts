@@ -6,6 +6,7 @@ import overJson from "@prod-chess/contracts/fixtures/ws/s2c/game.over.json";
 import chatJson from "@prod-chess/contracts/fixtures/ws/s2c/game.chat.json";
 import staleJson from "@prod-chess/contracts/fixtures/ws/s2c/error.stale_ply.json";
 import notTurnJson from "@prod-chess/contracts/fixtures/ws/s2c/error.not_your_turn.json";
+import { IncomingMessage as IncomingB6 } from "@/lib/ws/incoming";
 import { clockFor, gameReducer, initialGameState, viewPieces, type GameState } from "./reducer";
 
 const msg = (j: unknown) => IncomingMessage.parse(j);
@@ -104,6 +105,17 @@ describe("gameReducer", () => {
     expect(s.needsResync).toBe(false);
   });
 
+  it("marks an aborted game (nobody made a first move) apart from a normal result", () => {
+    const aborted = IncomingB6.parse({
+      t: "game.over",
+      d: { gameId: "g_ffa8", aborted: true, results: [{ seat: 0, place: 1, points: 0 }, { seat: 1, place: 1, points: 0 }] },
+    });
+    const s = gameReducer(afterSnapshot(), { type: "server", msg: aborted, at: 2000 });
+    expect(s.aborted).toBe(true);
+    expect(s.results).toHaveLength(2);
+    expect(gameReducer(afterSnapshot(), { type: "server", msg: msg(overJson), at: 2000 }).aborted).toBe(false);
+  });
+
   it("stores results and chat", () => {
     let s = gameReducer(afterSnapshot(), { type: "server", msg: msg(overJson), at: 3000 });
     expect(s.results?.[0]).toEqual({ seat: 0, place: 1, points: 60, ratingDelta: 12 });
@@ -161,6 +173,11 @@ describe("clockFor", () => {
     expect(clockFor(s, 0, 4000)).toBe(177000);
     expect(clockFor(s, 1, 4000)).toBe(176000);
     expect(clockFor(s, 0, 1_000_000)).toBe(0);
+  });
+  it("does not run a clock before that seat's first move (round 1)", () => {
+    const first = snap.t === "game.snapshot" ? { ...snap, d: { ...snap.d, round: 1 } } : snap;
+    const s = gameReducer(initialGameState, { type: "server", msg: first, at: 1000 });
+    expect(clockFor(s, 0, 9000)).toBe(s.clock.ms[0]);
   });
   it("stops after the game is over", () => {
     const s = gameReducer(afterSnapshot(1000), { type: "server", msg: msg(overJson), at: 2000 });

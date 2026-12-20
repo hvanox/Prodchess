@@ -468,3 +468,15 @@
     width: min(100%, 720px, calc(100dvh - var(--header-h) - 48px));
   }
 }
+
+.firstMove {
+  margin: -4px 0 0;
+  color: var(--lime);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.resultsNote {
+  margin: -8px 0 16px;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}

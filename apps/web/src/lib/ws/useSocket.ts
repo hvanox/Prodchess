@@ -1,6 +1,7 @@
 "use client";
 
-import type { ClientMessage, ServerMessage } from "@prod-chess/contracts";
+import type { ClientMessage } from "@prod-chess/contracts";
+import type { IncomingMessage as ServerMessage } from "./incoming";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createGameSocket, defaultSocketUrl, type GameSocket, type SocketStatus } from "./socket";
 

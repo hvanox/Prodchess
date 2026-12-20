@@ -1,5 +1,5 @@
 import type { ClientMessage } from "@prod-chess/contracts";
-import { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
+import { IncomingMessage } from "./incoming";
 
 export type SocketStatus = "connecting" | "open" | "reconnecting" | "closed";
 

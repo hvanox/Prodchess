@@ -182,13 +182,17 @@
       "toBoard": "View the board",
       "you": "Your place: {n}",
       "winner": "Winner: {name}",
-      "show": "Results"
+      "show": "Results",
+      "aborted": "Game cancelled",
+      "abortedText": "No first move within 30 seconds. Ratings do not change."
     },
     "loading": "Loading the game…",
     "notFound": "Game not found.",
     "demoTitle": "Demo games",
     "demoNote": "Run on mocks, no server needed.",
-    "spectatingShort": "Spectator"
+    "spectatingShort": "Spectator",
+    "firstMove": "Make your first move — your clock starts after it.",
+    "firstMoveAbort": "Make your first move within {s} s, or the game is cancelled."
   },
   "Play": {
     "title": "New game",
