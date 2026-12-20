@@ -50,7 +50,8 @@
 .group i {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
 }
 .log {
   margin: 0;

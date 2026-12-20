@@ -21,7 +21,7 @@ export function ModeGlyph({ mode, n: nProp, className }: { mode: Mode; n?: numbe
         {Array.from({ length: 64 }, (_, i) => {
           const x = i % 8;
           const y = Math.floor(i / 8);
-          const own = y < 2 ? CLASSIC_COLORS[1] : y > 5 ? CLASSIC_COLORS[0] : null;
+          const own = y < 2 ? "#6b6a75" : y > 5 ? CLASSIC_COLORS[0] : null; // black lifted so it reads at glyph size
           return (
             <rect
               key={i}

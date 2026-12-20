@@ -3222,7 +3222,7 @@ exports[`Board rendering (visual snapshots) > classic 8×8 1`] = `
           class="_piece_d6db4c"
         >
           <use
-            color="#34333B"
+            color="#4A4A52"
             height="0.925"
             href="#_r_0_-N"
             style="--pc-outline: #CFCBC0;"
@@ -3287,7 +3287,7 @@ exports[`Board rendering (visual snapshots) > classic 8×8 1`] = `
           style="translate: none; rotate: none; scale: none; transform: translate(0px, 1px);"
         >
           <use
-            color="#34333B"
+            color="#4A4A52"
             height="0.925"
             href="#_r_0_-K"
             style="--pc-outline: #CFCBC0;"
@@ -3319,7 +3319,7 @@ exports[`Board rendering (visual snapshots) > poly N=4 1`] = `
     aria-label="Шахматная доска"
     class="_svg_d6db4c"
     role="group"
-    viewBox="-72.83233 -72.83233 145.66466 145.66466"
+    viewBox="-72.832 -72.832 145.665 145.665"
   >
     <defs>
       <symbol
@@ -7701,7 +7701,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
     aria-label="Шахматная доска"
     class="_svg_d6db4c"
     role="group"
-    viewBox="-95.15937591079084 -95.15937591079084 190.31875182158169 190.31875182158169"
+    viewBox="-95.159 -95.159 190.319 190.319"
   >
     <defs>
       <symbol
@@ -13636,18 +13636,18 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
     >
       <g
         data-piece-cell="s0r1c6"
-        transform="translate(-3.6082456661594673 87.10999894506617)"
+        transform="translate(-3.608 87.11)"
       >
         <g
           class="_piece_d6db4c"
         >
           <use
             color="#FF6B5E"
-            height="7.731085990967547"
+            height="7.731"
             href="#_r_2_-K"
-            width="7.731085990967547"
-            x="-3.8655429954837737"
-            y="-3.8655429954837737"
+            width="7.731"
+            x="-3.8655"
+            y="-3.8655"
           >
             <title>
               король, игрок 1
@@ -13657,18 +13657,18 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
       </g>
       <g
         data-piece-cell="s0r3c5"
-        transform="translate(2.716615532123804 65.58947756451458)"
+        transform="translate(2.717 65.589)"
       >
         <g
           class="_piece_d6db4c"
         >
           <use
             color="#FF6B5E"
-            height="5.8208835306289615"
+            height="5.82"
             href="#_r_2_-P"
-            width="5.8208835306289615"
-            x="-2.9104417653144807"
-            y="-2.9104417653144807"
+            width="5.82"
+            x="-2.91"
+            y="-2.91"
           >
             <title>
               пешка, игрок 1
@@ -13678,7 +13678,7 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
       </g>
       <g
         data-piece-cell="s5r1c3"
-        transform="translate(48.83915239970003 -74.35269689359359)"
+        transform="translate(48.839 -74.353)"
       >
         <g
           class="_piece_d6db4c"
@@ -13686,11 +13686,11 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
         >
           <use
             color="#6d6c72"
-            height="7.528921792259308"
+            height="7.529"
             href="#_r_2_-R"
-            width="7.528921792259308"
-            x="-3.764460896129654"
-            y="-3.764460896129654"
+            width="7.529"
+            x="-3.7645"
+            y="-3.7645"
           >
             <title>
               ладья, выбыл
@@ -13700,18 +13700,18 @@ exports[`Board rendering (visual snapshots) > poly N=8 with the FFA snapshot fix
       </g>
       <g
         data-piece-cell="z0"
-        transform="translate(4.76382966814821e-16 -4.76382966814821e-16)"
+        transform="translate(0 0)"
       >
         <g
           class="_piece_d6db4c"
         >
           <use
             color="#A487FF"
-            height="31.719791970263614"
+            height="31.72"
             href="#_r_2_-Q"
-            width="31.719791970263614"
-            x="-15.859895985131807"
-            y="-15.859895985131807"
+            width="31.72"
+            x="-15.86"
+            y="-15.86"
           >
             <title>
               ферзь, игрок 4

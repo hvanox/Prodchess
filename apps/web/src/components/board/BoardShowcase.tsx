@@ -1,19 +1,17 @@
 "use client";
 
-import { BoardGeometry, type LegalMove, type Piece } from "@prod-chess/contracts";
+import type { LegalMove, Piece } from "@prod-chess/contracts";
 import { useMemo, useState } from "react";
-import classicJson from "@prod-chess/contracts/fixtures/board/classic.json";
-import n4Json from "@prod-chess/contracts/fixtures/board/poly.n4.provisional.json";
-import n8Json from "@prod-chess/contracts/fixtures/board/poly.n8.provisional.json";
+import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "@/lib/board-fixtures";
 import { CLASSIC_COLORS, PLAYER_COLORS } from "@/lib/players";
 import { Board } from "./Board";
 import { applyMove, demoMoves, startingPieces } from "./demo";
 import styles from "./BoardShowcase.module.css";
 
 const BOARDS = {
-  classic: BoardGeometry.parse(classicJson),
-  n4: BoardGeometry.parse(n4Json),
-  n8: BoardGeometry.parse(n8Json),
+  classic: CLASSIC_BOARD,
+  n4: POLY_N4_BOARD,
+  n8: POLY_N8_BOARD,
 } as const;
 type Key = keyof typeof BOARDS;
 const LABEL: Record<Key, string> = { classic: "8×8", n4: "N = 4", n8: "N = 8" };

@@ -8,9 +8,7 @@ import profile from "@prod-chess/contracts/fixtures/rest/profile.json";
 import live from "@prod-chess/contracts/fixtures/rest/live.json";
 import games from "@prod-chess/contracts/fixtures/rest/games.page.json";
 import leaderboard from "@prod-chess/contracts/fixtures/rest/leaderboard.json";
-import classic from "@prod-chess/contracts/fixtures/board/classic.json";
-import poly4 from "@prod-chess/contracts/fixtures/board/poly.n4.provisional.json";
-import poly8 from "@prod-chess/contracts/fixtures/board/poly.n8.provisional.json";
+import { CLASSIC_BOARD as classic, POLY_N4_BOARD as poly4, POLY_N8_BOARD as poly8 } from "./board-fixtures";
 import { ApiFailure, type ApiInit } from "./api";
 
 const KEY = "pc_mock_user";

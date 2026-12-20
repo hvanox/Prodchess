@@ -49,7 +49,8 @@
     "lobby_not_found": "No lobby with that code.",
     "rate_limited": "Too fast. Wait a couple of seconds.",
     "network": "Can't reach the server. Try again.",
-    "unknown": "Something went wrong. Try again."
+    "unknown": "Something went wrong. Try again.",
+    "user_not_found": "No such player."
   },
   "Home": {
     "hello": "Hi, <b>{username}</b>",

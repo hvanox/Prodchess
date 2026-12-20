@@ -66,7 +66,9 @@ export function orientationFor(g: BoardGeometry, seat: number | null): number {
   return Math.PI / 2 - Math.atan2(my - cy, mx - cx);
 }
 
-const fmt = (n: number) => (Math.round(n * 1000) / 1000).toString();
+/** Rounded to 1e-3 so server and browser trig agree (otherwise SSR hydration mismatches). */
+const round = (n: number) => Math.round(n * 1000) / 1000 || 0;
+const fmt = (n: number) => round(n).toString();
 
 /** Rotate every cell about the board centre and precompute what rendering needs. */
 export function layoutBoard(g: BoardGeometry, angle: number): LaidBoard {
@@ -91,18 +93,19 @@ export function layoutBoard(g: BoardGeometry, angle: number): LaidBoard {
       maxX = Math.max(maxX, x);
       maxY = Math.max(maxY, y);
     }
-    const c = centroid(poly);
+    const [cx0, cy0] = centroid(poly);
+    const c: Pt = [round(cx0), round(cy0)];
     return {
       ...cell,
       d: `M${poly.map(([x, y]) => `${fmt(x)} ${fmt(y)}`).join("L")}Z`,
       c,
-      r: inradius(poly, c),
+      r: round(inradius(poly, c)),
     };
   });
   const pad = Math.max(maxX - minX, maxY - minY) * 0.015;
   return {
     cells,
     byId: new Map(cells.map((c) => [c.id, c])),
-    viewBox: [minX - pad, minY - pad, maxX - minX + 2 * pad, maxY - minY + 2 * pad],
+    viewBox: [round(minX - pad), round(minY - pad), round(maxX - minX + 2 * pad), round(maxY - minY + 2 * pad)],
   };
 }

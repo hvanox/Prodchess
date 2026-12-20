@@ -1,13 +1,7 @@
-import { BoardGeometry } from "@prod-chess/contracts";
 import { describe, expect, it } from "vitest";
-import classicJson from "@prod-chess/contracts/fixtures/board/classic.json";
-import n4Json from "@prod-chess/contracts/fixtures/board/poly.n4.provisional.json";
-import n8Json from "@prod-chess/contracts/fixtures/board/poly.n8.provisional.json";
+import { CLASSIC_BOARD as classic, POLY_N4_BOARD as n4, POLY_N8_BOARD as n8 } from "@/lib/board-fixtures";
 import { centroid, inradius, layoutBoard, orientationFor } from "./geometry";
 
-const classic = BoardGeometry.parse(classicJson);
-const n4 = BoardGeometry.parse(n4Json);
-const n8 = BoardGeometry.parse(n8Json);
 
 describe("centroid / inradius", () => {
   it("finds the centre and inner radius of a square", () => {
