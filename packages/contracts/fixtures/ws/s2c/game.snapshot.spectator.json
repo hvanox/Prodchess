@@ -17,7 +17,6 @@
           "createdAt": "2026-12-01T10:00:00Z"
         },
         "team": null,
-        "color": "#f4f4f5",
         "status": "alive",
         "points": 0,
         "clockMs": 180000
@@ -30,7 +29,6 @@
           "createdAt": "2026-12-01T10:00:00Z"
         },
         "team": null,
-        "color": "#18181b",
         "status": "alive",
         "points": 3,
         "clockMs": 176000

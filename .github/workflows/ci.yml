@@ -8,6 +8,20 @@ on:
 jobs:
   server:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: prodchess
+          POSTGRES_PASSWORD: prodchess
+          POSTGRES_DB: prodchess
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U prodchess -d prodchess"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      # set → DB tests run and fail loudly if the database is unreachable (never silently skipped)
+      TEST_DATABASE_URL: postgres://prodchess:prodchess@localhost:5432/prodchess?sslmode=disable
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

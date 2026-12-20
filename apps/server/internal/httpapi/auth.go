@@ -27,7 +27,7 @@ var codeStatus = map[string]int{
 }
 
 // fail maps service errors to contract responses. Unexpected errors are logged and sent as
-// 500 with bad_message (the contract has no internal-error code yet).
+// 500 with internal.
 func fail(w http.ResponseWriter, r *http.Request, err error) {
 	var ce auth.CodeError
 	if errors.As(err, &ce) {
@@ -37,7 +37,7 @@ func fail(w http.ResponseWriter, r *http.Request, err error) {
 		}
 	}
 	slog.Error("request failed", "path", r.URL.Path, "err", err)
-	writeError(w, http.StatusInternalServerError, "bad_message")
+	writeError(w, http.StatusInternalServerError, "internal")
 }
 
 // decodeStrict reads exactly one JSON value with no unknown fields, at most maxBody bytes.

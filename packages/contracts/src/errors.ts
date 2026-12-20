@@ -17,6 +17,8 @@ export const ERROR_CODES = [
   "lobby_not_found",
   "rate_limited",
   "user_not_found",
+  /** unexpected server failure (HTTP 500); the client shows a generic "try again" */
+  "internal",
 ] as const;
 
 export const ErrorCode = z.enum(ERROR_CODES);

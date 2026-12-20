@@ -25,8 +25,6 @@ export const SeatState = z.strictObject({
   seat: Seat,
   user: User,
   team: z.number().int().nullable(),
-  /** CSS colour of this seat's army */
-  color: z.string(),
   status: z.enum(["alive", "out"]),
   points: z.number().int(),
   clockMs: z.number().int(),

@@ -50,6 +50,7 @@
     "rate_limited": "Too fast. Wait a couple of seconds.",
     "network": "Can't reach the server. Try again.",
     "unknown": "Something went wrong. Try again.",
+    "internal": "Something went wrong. Please try again.",
     "user_not_found": "No such player."
   },
   "Home": {

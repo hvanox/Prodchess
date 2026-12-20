@@ -168,7 +168,7 @@ func (h *Hub) readLoop(ctx context.Context, ws *websocket.Conn, c *Conn) {
 				continue
 			}
 			slog.Error("ws handler failed", "t", env.T, "err", err)
-			c.sendError("bad_message", env.RID)
+			c.sendError("internal", env.RID)
 		}
 	}
 }
