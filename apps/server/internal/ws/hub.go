@@ -36,6 +36,9 @@ type Hub struct {
 	handlers map[string]HandlerFunc
 	// OriginPatterns are host patterns allowed for cross-origin upgrades (e.g. "localhost:3000").
 	OriginPatterns []string
+	// Auth resolves the socket's user from the upgrade request (session cookie); nil result
+	// or nil Auth means an anonymous socket (spectating only).
+	Auth func(*http.Request) *contracts.User
 }
 
 func NewHub() *Hub {
@@ -60,6 +63,7 @@ func (h *Hub) handler(t string) (HandlerFunc, bool) {
 
 // Conn is one client socket. Send is safe for concurrent use.
 type Conn struct {
+	user *contracts.User
 	ctx  context.Context
 	out  chan []byte
 	once sync.Once
@@ -71,6 +75,9 @@ type outbound struct {
 	D   any     `json:"d"`
 	RID *string `json:"rid,omitempty"`
 }
+
+// User is the authenticated user, or nil for an anonymous socket.
+func (c *Conn) User() *contracts.User { return c.user }
 
 // Context is cancelled when the socket closes.
 func (c *Conn) Context() context.Context { return c.ctx }
@@ -111,6 +118,9 @@ func Handler(h *Hub) http.Handler {
 		ctx, cancel := context.WithCancel(r.Context())
 		defer cancel()
 		c := &Conn{ctx: ctx, out: make(chan []byte, sendBuffer), done: make(chan struct{})}
+		if h.Auth != nil {
+			c.user = h.Auth(r)
+		}
 		go c.writeLoop(ws, cancel)
 		h.readLoop(ctx, ws, c)
 		c.close()

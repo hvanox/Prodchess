@@ -3,12 +3,15 @@ package ws
 import (
 	"context"
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/coder/websocket"
+
+	"github.com/prod-chess/server/internal/contracts"
 )
 
 func dial(t *testing.T, h *Hub) (*websocket.Conn, context.Context) {
@@ -72,5 +75,40 @@ func TestWSHandlerErrorCode(t *testing.T) {
 	got := roundTrip(t, ctx, c, `{"t":"game.move","d":{},"rid":"r1"}`)
 	if got != `{"t":"error","d":{"code":"not_your_turn"},"rid":"r1"}` {
 		t.Fatalf("got %s", got)
+	}
+}
+
+func TestConnUserFromAuth(t *testing.T) {
+	h := NewHub()
+	h.Auth = func(r *http.Request) *contracts.User {
+		if r.Header.Get("X-Test-User") == "" {
+			return nil
+		}
+		return &contracts.User{ID: "u1", Username: r.Header.Get("X-Test-User")}
+	}
+	h.Register("whoami", func(c *Conn, _ json.RawMessage) error {
+		name := ""
+		if u := c.User(); u != nil {
+			name = u.Username
+		}
+		return c.Send("whoami", map[string]string{"name": name})
+	})
+	srv := httptest.NewServer(Handler(h))
+	t.Cleanup(srv.Close)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	t.Cleanup(cancel)
+	for header, want := range map[string]string{"lotti": `{"t":"whoami","d":{"name":"lotti"}}`, "": `{"t":"whoami","d":{"name":""}}`} {
+		opts := &websocket.DialOptions{HTTPHeader: http.Header{}}
+		if header != "" {
+			opts.HTTPHeader.Set("X-Test-User", header)
+		}
+		c, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(srv.URL, "http"), opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := roundTrip(t, ctx, c, `{"t":"whoami","d":{}}`); got != want {
+			t.Fatalf("%q: got %s", header, got)
+		}
+		c.CloseNow()
 	}
 }
