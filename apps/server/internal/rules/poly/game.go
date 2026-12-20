@@ -2,6 +2,7 @@ package poly
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/prod-chess/server/internal/contracts"
 )
@@ -405,22 +406,61 @@ func (g *Game) Play(seat int, m Move) ([]contracts.GameEvent, error) {
 		return nil, ErrIllegal
 	}
 	var ev []contracts.GameEvent
-	captured := g.apply(m)
+	if captured := g.apply(m); captured != nil {
+		pts := 0
+		if !captured.grey && captured.typ != 'K' {
+			pts = pieceValue[captured.typ]
+			g.seats[seat].points += pts
+		}
+		ev = append(ev, contracts.GameEvent{K: "capture", Seat: seat, Victim: &captured.seat, Piece: ptrType(captured.typ), Points: &pts})
+		if captured.typ == 'K' && !captured.grey {
+			ev = append(ev, g.knockOut(captured.seat, "king_captured", &seat, kingBonus))
+		}
+	}
 	if m.Promo != 0 {
 		ev = append(ev, contracts.GameEvent{K: "promote", Seat: seat, Cell: ptrCell(g.b.Cells[m.To].ID), Piece: ptrType(m.Promo)})
 	}
-	_ = captured
 	g.ply++
-	ev = append(ev, g.advance()...)
-	return ev, nil
+	ev = append(ev, g.checkEvents(seat)...)
+	if g.endIfDone() {
+		return ev, nil
+	}
+	return append(ev, g.advance()...), nil
+}
+
+// checkEvents reports every living seat in check after mover's move and records who gets
+// the mate bonus: the mover if they are among the checkers, else whoever started the check.
+func (g *Game) checkEvents(mover int) []contracts.GameEvent {
+	var ev []contracts.GameEvent
+	for s := range g.seats {
+		if !g.seats[s].alive {
+			continue
+		}
+		by := g.checkers(s)
+		st := &g.seats[s]
+		if len(by) == 0 {
+			st.checker = -1
+			continue
+		}
+		if slices.Contains(by, mover) {
+			st.checker = mover
+		} else if st.checker < 0 || !slices.Contains(by, st.checker) {
+			st.checker = by[0]
+		}
+		ev = append(ev, contracts.GameEvent{K: "check", Seat: s, By: rawSeats(by)})
+	}
+	return ev
 }
 
 // Eliminate knocks seat out for resign, flag or disconnect: no points for anyone.
 func (g *Game) Eliminate(seat int, reason string) []contracts.GameEvent {
-	if g.over || !g.seats[seat].alive {
+	if g.over || seat < 0 || seat >= len(g.seats) || !g.seats[seat].alive {
 		return nil
 	}
 	ev := []contracts.GameEvent{g.knockOut(seat, reason, nil, 0)}
+	if g.endIfDone() {
+		return ev
+	}
 	if seat == g.turn {
 		ev = append(ev, g.advance()...)
 	}
@@ -430,7 +470,7 @@ func (g *Game) Eliminate(seat int, reason string) []contracts.GameEvent {
 // knockOut removes seat's king, greys its other pieces and credits `by` with points.
 func (g *Game) knockOut(seat int, reason string, by *int, points int) contracts.GameEvent {
 	st := &g.seats[seat]
-	st.alive, st.outPly = false, g.ply
+	st.alive, st.outPly, st.checker = false, g.ply, -1
 	for c, p := range g.sq {
 		if p != nil && p.seat == seat {
 			if p.typ == 'K' {
@@ -448,18 +488,73 @@ func (g *Game) knockOut(seat int, reason string, by *int, points int) contracts.
 	return contracts.GameEvent{K: "out", Seat: seat, Reason: &reason, By: rawSeat(by), Points: &points}
 }
 
-// advance passes the turn to the next living seat clockwise.
-func (g *Game) advance() []contracts.GameEvent {
-	n := len(g.seats)
-	for i := 1; i <= n; i++ {
-		next := (g.turn + i) % n
-		if g.seats[next].alive {
-			if next <= g.turn {
-				g.round++
-			}
-			g.turn = next
-			return nil
+// endIfDone ends the game when one player (FFA) or one team is left.
+func (g *Game) endIfDone() bool {
+	if g.over {
+		return true
+	}
+	alive := []int{}
+	teams := map[int]bool{}
+	for s, st := range g.seats {
+		if st.alive {
+			alive = append(alive, s)
+			teams[s%2] = true
 		}
 	}
-	return nil
+	switch {
+	case !g.teams && len(alive) <= 1:
+		g.over, g.reason = true, "last_alive"
+		if len(alive) == 1 {
+			g.seats[alive[0]].points += survivorBonus
+		}
+	case g.teams && len(teams) <= 1:
+		g.over, g.reason = true, "team_win"
+	}
+	return g.over
+}
+
+// advance passes the turn clockwise. A player with no legal move at the start of their
+// turn is out: mate (bonus to the last checker) or stalemate (bonus to themselves).
+func (g *Game) advance() []contracts.GameEvent {
+	var ev []contracts.GameEvent
+	n := len(g.seats)
+	for !g.over {
+		next := -1
+		for i := 1; i <= n; i++ {
+			if c := (g.turn + i) % n; g.seats[c].alive {
+				next = c
+				break
+			}
+		}
+		if next < 0 {
+			return ev
+		}
+		if next <= g.turn {
+			g.round++
+			if g.round > RoundLimit {
+				g.round = RoundLimit
+				g.over, g.reason = true, "round_limit"
+				return ev
+			}
+		}
+		g.turn = next
+		if len(g.legal(next)) > 0 {
+			return ev
+		}
+		if g.InCheck(next) {
+			var by *int
+			if c := g.seats[next].checker; c >= 0 {
+				by = &c
+			}
+			pts := 0
+			if by != nil {
+				pts = kingBonus
+			}
+			ev = append(ev, g.knockOut(next, "mate", by, pts))
+		} else {
+			ev = append(ev, g.knockOut(next, "stalemate", &next, stalemateBonus))
+		}
+		g.endIfDone()
+	}
+	return ev
 }
