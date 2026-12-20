@@ -297,8 +297,15 @@
 }
 .chatForm {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
+}
+.chatError {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-small);
 }
 .chatInput {
   flex: 1;

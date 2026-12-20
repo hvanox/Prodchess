@@ -4,10 +4,10 @@ import type { ClientMessage, LegalMove } from "@prod-chess/contracts";
 import type { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { createGameSocket, defaultSocketUrl, type GameSocket, type SocketStatus } from "@/lib/ws/socket";
-import { gameReducer, initialGameState } from "./reducer";
+import { CHAT_RID, gameReducer, initialGameState } from "./reducer";
 
 let ridSeq = 0;
-const rid = () => `r${++ridSeq}`;
+const rid = (prefix = "r") => `${prefix}${++ridSeq}`;
 
 /** One game over the shared contract: real /ws, or the fixture mock when NEXT_PUBLIC_API_MOCK=1. */
 export function useGame(gameId: string) {
@@ -63,7 +63,7 @@ export function useGame(gameId: string) {
   );
 
   const resign = useCallback(() => send({ t: "game.resign", d: { gameId } }), [gameId, send]);
-  const chat = useCallback((text: string) => send({ t: "game.chat", d: { gameId, text } }), [gameId, send]);
+  const chat = useCallback((text: string) => send({ t: "game.chat", d: { gameId, text }, rid: rid(CHAT_RID) }), [gameId, send]);
   const dismissError = useCallback(() => dispatch({ type: "dismissError" }), []);
 
   return { state, status, move, resign, chat, dismissError };

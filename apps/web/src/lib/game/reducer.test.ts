@@ -87,6 +87,23 @@ describe("gameReducer", () => {
     expect(gameReducer(s, { type: "dismissError" }).error).toBeNull();
   });
 
+  it("keeps a failed chat send out of the game: no toast, pending move kept, no resync", () => {
+    const pendingMove = gameReducer(afterSnapshot(), {
+      type: "move",
+      move: (snap.t === "game.snapshot" ? snap.d.legalMoves[0] : null)!,
+      at: 1500,
+    });
+    const s = gameReducer(pendingMove, {
+      type: "server",
+      msg: msg({ t: "error", d: { code: "bad_message" }, rid: "chat-3" }),
+      at: 1600,
+    });
+    expect(s.chatError).toBe("bad_message");
+    expect(s.error).toBeNull();
+    expect(s.pending).toEqual(pendingMove.pending);
+    expect(s.needsResync).toBe(false);
+  });
+
   it("stores results and chat", () => {
     let s = gameReducer(afterSnapshot(), { type: "server", msg: msg(overJson), at: 3000 });
     expect(s.results?.[0]).toEqual({ seat: 0, place: 1, points: 60, ratingDelta: 12 });

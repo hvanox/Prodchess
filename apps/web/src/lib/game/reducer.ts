@@ -21,6 +21,8 @@ export type GameState = {
   chat: ChatEntry[];
   results: SeatResult[] | null;
   error: ErrorCode | null;
+  /** the server refused a chat send (rid `chat-*`); the game itself is unaffected */
+  chatError: ErrorCode | null;
   /** a frame was missed or the server rejected a stale move: re-subscribe for a fresh snapshot */
   needsResync: boolean;
   /** server clock values and the local time they were received; stops when the game ends */
@@ -41,9 +43,13 @@ export const initialGameState: GameState = {
   chat: [],
   results: null,
   error: null,
+  chatError: null,
   needsResync: false,
   clock: { ms: [], at: 0, running: false },
 };
+
+/** prefix of the request id on game.chat, so a chat failure never reads as a move failure */
+export const CHAT_RID = "chat-";
 
 const LOG_MAX = 120;
 const CHAT_MAX = 200;
@@ -157,9 +163,10 @@ function onServer(state: GameState, msg: IncomingMessage, at: number): GameState
       return { ...state, results: msg.d.results, pending: null, clock: frozenClock(state, at) };
     case "game.chat":
       if (state.game && msg.d.gameId !== state.game.gameId) return state;
-      return { ...state, chat: [...state.chat, { id: ++seq, ...msg.d }].slice(-CHAT_MAX) };
+      return { ...state, chatError: null, chat: [...state.chat, { id: ++seq, ...msg.d }].slice(-CHAT_MAX) };
     case "error": {
       const code = msg.d.code;
+      if (msg.rid?.startsWith(CHAT_RID)) return { ...state, chatError: code };
       return {
         ...state,
         pending: null,

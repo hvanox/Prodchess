@@ -9,6 +9,7 @@ import { PLAYER_COLORS } from "@/lib/players";
 import { gameReducer, initialGameState } from "@/lib/game/reducer";
 import { EventFeed } from "./EventFeed";
 import { SeatList } from "./SeatList";
+import { Chat } from "./Chat";
 
 const wrap = (ui: React.ReactNode) => render(<NextIntlClientProvider locale="ru" messages={ru}>{ui}</NextIntlClientProvider>);
 const snap = GameSnapshot.parse(snapshotJson.d);
@@ -46,5 +47,18 @@ describe("SeatList", () => {
   it("highlights nobody once the game is over", () => {
     wrap(<SeatList game={snap} colors={PLAYER_COLORS} clock={() => 0} finished />);
     expect(screen.getAllByRole("listitem").some((li) => li.hasAttribute("aria-current"))).toBe(false);
+  });
+});
+
+describe("Chat", () => {
+  it("says chat is unavailable and hides the input when the server has no chat", () => {
+    wrap(<Chat entries={[]} colors={PLAYER_COLORS} canWrite error="bad_message" onSend={() => {}} />);
+    expect(screen.getByRole("status")).toHaveTextContent(ru.Game.chat.unavailable);
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+  it("keeps the input and names other chat errors under it", () => {
+    wrap(<Chat entries={[]} colors={PLAYER_COLORS} canWrite error="rate_limited" onSend={() => {}} />);
+    expect(screen.getByRole("textbox")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(ru.Errors.rate_limited);
   });
 });

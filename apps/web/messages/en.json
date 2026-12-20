@@ -165,7 +165,8 @@
       "placeholder": "Write a message",
       "send": "Send",
       "empty": "No messages yet.",
-      "spectatorHint": "Spectators can only read the chat."
+      "spectatorHint": "Spectators can only read the chat.",
+      "unavailable": "Chat is not available yet: the server does not accept it. The game goes on as usual."
     },
     "resign": "Resign",
     "resignConfirm": "Resign this game?",
