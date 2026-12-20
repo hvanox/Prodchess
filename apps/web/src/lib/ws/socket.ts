@@ -1,4 +1,5 @@
-import { ServerMessage, type ClientMessage } from "@prod-chess/contracts";
+import type { ClientMessage } from "@prod-chess/contracts";
+import { IncomingMessage } from "./incoming";
 
 export type SocketStatus = "connecting" | "open" | "reconnecting" | "closed";
 
@@ -9,7 +10,7 @@ export interface GameSocket {
 
 export type SocketOptions = {
   url: string;
-  onMessage(m: ServerMessage): void;
+  onMessage(m: IncomingMessage): void;
   onStatus?(s: SocketStatus): void;
   /** called on every (re)open — re-subscribe here; the server answers with a fresh snapshot */
   onOpen?(): void;
@@ -62,7 +63,7 @@ export function createGameSocket(opts: SocketOptions): GameSocket {
       } catch {
         return;
       }
-      const parsed = ServerMessage.safeParse(raw);
+      const parsed = IncomingMessage.safeParse(raw);
       if (!parsed.success) {
         if (process.env.NODE_ENV !== "production") console.warn("ws: dropped frame", raw);
         return;

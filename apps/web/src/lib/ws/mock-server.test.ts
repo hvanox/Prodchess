@@ -1,10 +1,10 @@
-import type { ServerMessage } from "@prod-chess/contracts";
+import type { IncomingMessage } from "./incoming";
 import { describe, expect, it } from "vitest";
 import { createMockGameSocket } from "./mock-server";
 
 /** Runs scheduled callbacks synchronously in order, so the whole exchange is deterministic. */
 function harness(gameId = "mock-1v1") {
-  const got: ServerMessage[] = [];
+  const got: IncomingMessage[] = [];
   const queue: (() => void)[] = [];
   const sock = createMockGameSocket({
     onMessage: (m) => got.push(m),
@@ -50,9 +50,24 @@ describe("mock game server", () => {
     const { sock, got, flush } = harness("mock-ffa8");
     sock.send({ t: "game.resign", d: { gameId: "mock-ffa8" } });
     flush(3);
-    const snap = got.filter((m) => m.t === "game.snapshot").at(-1);
-    expect(snap?.t === "game.snapshot" && snap.d.seats[0].status).toBe("out");
+    const update = got.find((m) => m.t === "game.update");
+    expect(update?.t === "game.update" && update.d.events).toEqual([{ k: "out", seat: 0, reason: "resign", by: null, points: 0 }]);
+    expect(update?.t === "game.update" && update.d.ply).toBe(0);
     expect(got.at(-1)?.t).toBe("game.over");
+  });
+
+  it("checks move errors in the server's order", () => {
+    const { sock, got, flush } = harness("mock-ffa8");
+    // wrong ply and not our turn would both apply after the first move: stale_ply wins
+    sock.send({ t: "game.move", d: { gameId: "mock-ffa8", from: "s0r2c5", to: "s0r3c5", ply: 0 } });
+    flush(1); // deliver our move only; the bot's reply stays queued, so ply is 1 and it is not our turn
+    sock.send({ t: "game.move", d: { gameId: "mock-ffa8", from: "s0r3c5", to: "s0r4c5", ply: 0 } });
+    sock.send({ t: "game.move", d: { gameId: "mock-ffa8", from: "s0r3c5", to: "s0r4c5", ply: 1 } });
+    sock.send({ t: "game.resign", d: { gameId: "mock-ffa8" } });
+    sock.send({ t: "game.move", d: { gameId: "mock-ffa8", from: "s0r3c5", to: "s0r4c5", ply: 1 } });
+    flush(10);
+    const codes = got.filter((m) => m.t === "error").map((m) => m.t === "error" && m.d.code);
+    expect(codes).toEqual(["stale_ply", "not_your_turn", "player_out"]);
   });
 
   it("knows only its demo games", () => {

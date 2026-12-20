@@ -5,7 +5,6 @@
  * Games: mock-ffa8 (you + 7 bots), mock-2v2, mock-1v1, mock-watch (spectate a 1v1 between bots).
  */
 import {
-  ServerMessage,
   type BoardGeometry,
   type ClientMessage,
   type GameEvent,
@@ -18,6 +17,7 @@ import {
 import snapshotFixture from "@prod-chess/contracts/fixtures/ws/s2c/game.snapshot.ffa8.json";
 import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "@/lib/board-fixtures";
 import { applyMove, demoMoves, startingPieces } from "@/components/board/demo";
+import { IncomingMessage } from "./incoming";
 import type { GameSocket, SocketOptions } from "./socket";
 
 const POINTS: Record<string, number> = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
@@ -107,7 +107,7 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
   let closed = false;
 
   const emit = (m: unknown) => {
-    const msg = ServerMessage.parse(m);
+    const msg = IncomingMessage.parse(m);
     schedule(() => !closed && opts.onMessage(msg), 0);
   };
 
@@ -221,20 +221,26 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
     if (!g) return;
     if (m.t === "game.move") {
       const err = (code: string) => emit({ t: "error", d: { code }, ...(m.rid ? { rid: m.rid } : {}) });
-      if (g.you == null || g.over) return err("not_your_turn");
-      if (g.snap.seats[g.you].status === "out") return err("player_out");
-      if (g.snap.turnSeat !== g.you) return err("not_your_turn");
+      // same order as the server (B5): player_out → stale_ply → not_your_turn → illegal_move
+      if (g.you == null) return err("not_your_turn");
+      if (g.snap.seats[g.you].status === "out" || g.over) return err("player_out");
       if (m.d.ply !== g.snap.ply) return err("stale_ply");
+      if (g.snap.turnSeat !== g.you) return err("not_your_turn");
       const ok = legalFor(g, g.you).find((x) => x.from === m.d.from && x.to === m.d.to && (x.promo ?? null) === (m.d.promo ?? null));
       if (!ok) return err("illegal_move");
       return play(g, g.you, ok);
     }
     if (m.t === "game.resign" && g.you != null && !g.over) {
-      // The contract carries no standalone "out" frame, so the mock sends a fresh snapshot, then the results.
-      eliminate(g, g.you, "resign", []);
+      // Leaving without a move: game.update (same ply, `out` event), as the server does in B5.
+      const events: GameEvent[] = [];
       g.clocks[g.snap.turnSeat] = Math.max(0, g.clocks[g.snap.turnSeat] - (now() - g.turnStartedAt));
+      eliminate(g, g.you, "resign", events);
+      if (g.snap.turnSeat === g.you) g.snap.turnSeat = nextAlive(g, g.you);
       g.turnStartedAt = now();
-      emit({ t: "game.snapshot", d: snapshotFor(g) });
+      emit({
+        t: "game.update",
+        d: { gameId: g.snap.gameId, ply: g.snap.ply, clocksMs: g.clocks, turnSeat: g.snap.turnSeat, round: g.snap.round, events },
+      });
       return finish(g);
     }
     if (m.t === "game.chat") {

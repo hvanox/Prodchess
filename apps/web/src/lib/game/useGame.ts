@@ -1,6 +1,7 @@
 "use client";
 
-import type { ClientMessage, LegalMove, ServerMessage } from "@prod-chess/contracts";
+import type { ClientMessage, LegalMove } from "@prod-chess/contracts";
+import type { IncomingMessage } from "@/lib/ws/incoming";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { createGameSocket, defaultSocketUrl, type GameSocket, type SocketStatus } from "@/lib/ws/socket";
 import { gameReducer, initialGameState } from "./reducer";
@@ -21,7 +22,7 @@ export function useGame(gameId: string) {
   useEffect(() => {
     let cancelled = false;
     const opts = {
-      onMessage: (msg: ServerMessage) => dispatch({ type: "server", msg, at: Date.now() }),
+      onMessage: (msg: IncomingMessage) => dispatch({ type: "server", msg, at: Date.now() }),
       onStatus: setStatus,
       onOpen: () => sock.current?.send({ t: "game.watch", d: { gameId } }),
     };

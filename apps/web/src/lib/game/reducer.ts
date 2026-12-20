@@ -6,8 +6,8 @@ import type {
   LegalMove,
   Piece,
   SeatResult,
-  ServerMessage,
 } from "@prod-chess/contracts";
+import type { IncomingMessage } from "@/lib/ws/incoming";
 
 export type LogEntry = { id: number; ply: number; event: GameEvent };
 export type ChatEntry = { id: number; seat: number | null; username: string; text: string; at: string };
@@ -28,7 +28,7 @@ export type GameState = {
 };
 
 export type GameAction =
-  | { type: "server"; msg: ServerMessage; at: number }
+  | { type: "server"; msg: IncomingMessage; at: number }
   | { type: "move"; move: LegalMove; at: number }
   | { type: "resynced" }
   | { type: "dismissError" };
@@ -90,7 +90,7 @@ function frozenClock(state: GameState, at: number): GameState["clock"] {
   return { ms, at, running: false };
 }
 
-function onServer(state: GameState, msg: ServerMessage, at: number): GameState {
+function onServer(state: GameState, msg: IncomingMessage, at: number): GameState {
   switch (msg.t) {
     case "game.snapshot": {
       const g = msg.d;
@@ -125,6 +125,31 @@ function onServer(state: GameState, msg: ServerMessage, at: number): GameState {
         lastMove: { from: d.move.from, to: d.move.to },
         log,
         clock: { ms: d.clocksMs, at, running: true },
+      };
+    }
+    case "game.update": {
+      // A seat left without a move (resign / flag / disconnect): same ply, new clocks/turn, `out` events.
+      const g = state.game;
+      if (!g || msg.d.gameId !== g.gameId) return state;
+      if (msg.d.ply < g.ply) return state;
+      if (msg.d.ply > g.ply) return { ...state, needsResync: true };
+      const d = msg.d;
+      const updated: GameSnapshot = {
+        ...g,
+        turnSeat: d.turnSeat,
+        round: d.round,
+        legalMoves: d.legalMoves ?? [],
+        seats: g.seats.map((s, i) => ({ ...s, clockMs: d.clocksMs[i] ?? s.clockMs })),
+      };
+      const log = [...state.log, ...d.events.map((event) => ({ id: ++seq, ply: d.ply, event }))].slice(-LOG_MAX);
+      const turnChanged = d.turnSeat !== g.turnSeat;
+      return {
+        ...state,
+        game: applyEvents(updated, d.events),
+        // an optimistic move made for a turn that just moved on can no longer be accepted
+        pending: turnChanged ? null : state.pending,
+        log,
+        clock: { ms: d.clocksMs, at, running: !state.results },
       };
     }
     case "game.over":

@@ -1,4 +1,4 @@
-import { ServerMessage } from "@prod-chess/contracts";
+import { IncomingMessage } from "@/lib/ws/incoming";
 import { describe, expect, it } from "vitest";
 import snapshotJson from "@prod-chess/contracts/fixtures/ws/s2c/game.snapshot.ffa8.json";
 import movedJson from "@prod-chess/contracts/fixtures/ws/s2c/game.moved.json";
@@ -8,7 +8,7 @@ import staleJson from "@prod-chess/contracts/fixtures/ws/s2c/error.stale_ply.jso
 import notTurnJson from "@prod-chess/contracts/fixtures/ws/s2c/error.not_your_turn.json";
 import { clockFor, gameReducer, initialGameState, viewPieces, type GameState } from "./reducer";
 
-const msg = (j: unknown) => ServerMessage.parse(j);
+const msg = (j: unknown) => IncomingMessage.parse(j);
 const snap = msg(snapshotJson);
 const moved = msg(movedJson);
 
@@ -96,6 +96,44 @@ describe("gameReducer", () => {
   it("ignores frames for another game", () => {
     const other = msg({ ...movedJson, d: { ...movedJson.d, gameId: "other" } });
     expect(gameReducer(afterSnapshot(), { type: "server", msg: other, at: 2000 }).game?.ply).toBe(41);
+  });
+});
+
+describe("game.update", () => {
+  // Same shape as fixtures/ws/s2c/game.update.json in the backend branch (arrives with the B5 merge).
+  const update = (ply: number) =>
+    msg({
+      t: "game.update",
+      d: {
+        gameId: "g_ffa8",
+        ply,
+        turnSeat: 3,
+        round: 6,
+        clocksMs: [176000, 176000, 0, 168000, 164000, 160000, 156000, 152000],
+        legalMoves: [{ from: "s3r2c5", to: "s3r3c5" }],
+        events: [{ k: "out", seat: 2, reason: "flag", by: null, points: 0 }],
+      },
+    });
+
+  it("eliminates a seat without a move: same ply, new turn and clocks", () => {
+    const s = gameReducer(afterSnapshot(), { type: "server", msg: update(41), at: 2000 });
+    const g = s.game!;
+    expect(g.ply).toBe(41);
+    expect(g.turnSeat).toBe(3);
+    expect(g.seats[2].status).toBe("out");
+    expect(s.clock.ms[2]).toBe(0);
+    expect(g.legalMoves).toEqual([{ from: "s3r2c5", to: "s3r3c5" }]);
+    expect(s.log.at(-1)?.event).toMatchObject({ k: "out", reason: "flag" });
+  });
+
+  it("resyncs when the update is ahead of the local ply", () => {
+    expect(gameReducer(afterSnapshot(), { type: "server", msg: update(43), at: 2000 }).needsResync).toBe(true);
+  });
+
+  it("drops an optimistic move once the turn has moved on", () => {
+    let s = gameReducer(afterSnapshot(), { type: "move", move: { from: "s0r3c5", to: "s0r4c5" }, at: 1500 });
+    s = gameReducer(s, { type: "server", msg: update(41), at: 2000 });
+    expect(s.pending).toBeNull();
   });
 });
 
