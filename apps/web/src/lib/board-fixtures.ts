@@ -5,8 +5,8 @@
  */
 import { BoardGeometry } from "@prod-chess/contracts";
 import classicJson from "@prod-chess/contracts/fixtures/board/classic.json";
-import n4Json from "@prod-chess/contracts/fixtures/board/poly.n4.provisional.json";
-import n8Json from "@prod-chess/contracts/fixtures/board/poly.n8.provisional.json";
+import n4Json from "@prod-chess/contracts/fixtures/board/poly.n4.json";
+import n8Json from "@prod-chess/contracts/fixtures/board/poly.n8.json";
 
 export const CLASSIC_BOARD = BoardGeometry.parse(classicJson);
 export const POLY_N4_BOARD = BoardGeometry.parse(n4Json);
