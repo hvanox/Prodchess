@@ -1,0 +1,72 @@
+/* PRODchess design tokens — «тёмная редакция» × PRODнимашки (spec §5). See DESIGN.md. */
+:root {
+  color-scheme: dark;
+
+  /* ground */
+  --bg: #0b0b0c;
+  --bg-raise: #121214;
+  --surface: rgb(255 255 255 / 0.045);
+  --surface-2: rgb(255 255 255 / 0.075);
+  --surface-hover: rgb(255 255 255 / 0.1);
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.16);
+
+  /* ink */
+  --ink: #f3f2ee;
+  --ink-2: #b3b1aa;
+  --ink-3: #8a8882;
+
+  /* accents */
+  --lime: #ddf23a;
+  --lime-press: #cde02c;
+  --lime-ink: #151704;
+  --lime-glow: rgb(221 242 58 / 0.14);
+  --lavender: #d9d4ff;
+  --lavender-ink: #1d1a3a;
+  --danger: #ff8a7a;
+
+  /* players (mirrors src/lib/players.ts) */
+  --p0: #ff6b5e;
+  --p1: #2ccfd6;
+  --p2: #ffae3d;
+  --p3: #a487ff;
+  --p4: #3fd991;
+  --p5: #ff7eb6;
+  --p6: #57b4ff;
+  --p7: #d46be8;
+
+  /* board */
+  --sq-light: #3a3a41;
+  --sq-dark: #1d1d21;
+  --sq-neutral: #141416;
+  --sq-center: #232327;
+
+  /* type */
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+  --track-display: -0.035em;
+  --track-tight: -0.02em;
+  --fs-display: clamp(3rem, 2rem + 4.6vw, 6rem);
+  --fs-h1: clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
+  --fs-h2: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+  --fs-h3: 1.25rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-micro: 0.75rem;
+  --fs-stat: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+
+  /* shape */
+  --radius-card: 18px;
+  --radius-inner: 12px;
+  --radius-pill: 999px;
+  --header-h: 68px;
+  --wrap: 1216px;
+  --gutter: clamp(16px, 3vw, 32px);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 600ms;
+}
