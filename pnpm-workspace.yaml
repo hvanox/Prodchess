@@ -5,3 +5,7 @@ packages:
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  # pulled in by next-intl; both ship prebuilt platform binaries as optional deps,
+  # so their install scripts are not needed (and stay disabled)
+  "@parcel/watcher": false
+  "@swc/core": false
