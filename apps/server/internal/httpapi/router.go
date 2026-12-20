@@ -4,13 +4,33 @@ package httpapi
 import (
 	"net/http"
 
+	"github.com/prod-chess/server/internal/auth"
 	"github.com/prod-chess/server/internal/ws"
 )
 
+// Deps are the services the router serves. Auth may be nil (no database): its routes are then absent.
+type Deps struct {
+	Version string
+	Hub     *ws.Hub
+	Auth    *auth.Service
+	// SecureCookies sets the Secure flag on the session cookie (behind TLS).
+	SecureCookies bool
+}
+
 // NewRouter returns the root HTTP handler for the server.
-func NewRouter(version string, hub *ws.Hub) http.Handler {
+func NewRouter(d Deps) http.Handler {
 	mux := http.NewServeMux()
-	mux.Handle("GET /api/v1/health", healthHandler(version))
-	mux.Handle("GET /ws", ws.Handler(hub))
+	mux.Handle("GET /api/v1/health", healthHandler(d.Version))
+	mux.HandleFunc("GET /api/v1/boards/classic", classicBoardHandler)
+	mux.HandleFunc("GET /api/v1/boards/poly", polyBoardHandler)
+	if d.Auth != nil {
+		a := &authAPI{svc: d.Auth, secure: d.SecureCookies}
+		mux.HandleFunc("POST /api/v1/auth/register", a.register)
+		mux.HandleFunc("POST /api/v1/auth/login", a.login)
+		mux.HandleFunc("POST /api/v1/auth/logout", a.logout)
+		mux.HandleFunc("GET /api/v1/me", a.me)
+		mux.HandleFunc("GET /api/v1/users/{username}", a.profile)
+	}
+	mux.Handle("GET /ws", ws.Handler(d.Hub))
 	return mux
 }

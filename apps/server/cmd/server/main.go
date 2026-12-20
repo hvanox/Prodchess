@@ -2,12 +2,15 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"os"
 	"strings"
 	"time"
 
+	"github.com/prod-chess/server/internal/auth"
+	"github.com/prod-chess/server/internal/db"
 	"github.com/prod-chess/server/internal/httpapi"
 	"github.com/prod-chess/server/internal/ws"
 )
@@ -27,9 +30,27 @@ func main() {
 	}
 	hub.OriginPatterns = strings.Split(origins, ",")
 
+	deps := httpapi.Deps{Version: version, Hub: hub, SecureCookies: os.Getenv("COOKIE_SECURE") == "true"}
+	if url := os.Getenv("DATABASE_URL"); url != "" {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		pool, err := db.Open(ctx, url)
+		if err == nil {
+			err = db.Migrate(ctx, pool)
+		}
+		cancel()
+		if err != nil {
+			slog.Error("database", "err", err)
+			os.Exit(1)
+		}
+		defer pool.Close()
+		deps.Auth = &auth.Service{DB: pool}
+	} else {
+		slog.Warn("DATABASE_URL not set: auth and profile routes are disabled")
+	}
+
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           httpapi.NewRouter(version, hub),
+		Handler:           httpapi.NewRouter(deps),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	slog.Info("server listening", "addr", addr, "version", version)

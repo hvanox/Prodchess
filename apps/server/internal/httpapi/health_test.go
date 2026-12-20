@@ -11,7 +11,7 @@ import (
 )
 
 func TestHealth(t *testing.T) {
-	srv := httptest.NewServer(NewRouter("test", ws.NewHub()))
+	srv := httptest.NewServer(NewRouter(Deps{Version: "test", Hub: ws.NewHub()}))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/api/v1/health")

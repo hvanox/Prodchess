@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>PRODchess — ходы на многоугольной доске</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0b0b0d; --card:#16161a; --line:#2a2a31; --text:#ececf1; --mute:#8b8b96; --lime:#ddf23a; --lav:#d9d4ff; --red:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 20% -10%, #1d1f10 0, transparent 60%), var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding:22px 32px 0; }
+  h1 { margin:0; font-size:28px; letter-spacing:-.02em; font-weight:900; } h1 span { font-weight:400; }
+  .sub { color:var(--mute); margin-top:4px; }
+  main { display:grid; grid-template-columns: minmax(520px, 1fr) 440px; gap:24px; padding:20px 32px 32px; }
+  .card { background:var(--card); border-radius:18px; padding:18px; }
+  .controls { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:12px; }
+  .group { display:flex; gap:4px; align-items:center; } .group b { color:var(--mute); font-weight:500; margin-right:6px; font-size:13px; }
+  button { background:#24242b; color:var(--text); border:0; border-radius:999px; padding:6px 12px; font:inherit; font-size:14px; cursor:pointer; }
+  button:hover { background:#30303a; } button.on { background:var(--lime); color:#111 !important; font-weight:700; }
+  svg { width:100%; height:auto; max-height:78vh; display:block; }
+  .cell { stroke:#0b0b0d; stroke-width:.15; cursor:pointer; }
+  .light { fill:#3a3a44; } .dark { fill:#26262e; } .neutral { fill:url(#hatch); } .centre { fill:url(#portal); stroke:#5b5880; stroke-width:.4; }
+  .cell:hover { filter:brightness(1.35); }
+  .sel { fill:var(--lime) !important; }
+  .mv { pointer-events:none; } .dot { fill:var(--lime); } .dot.x { fill:var(--lav); }
+  .cap { fill:none; stroke:var(--red); stroke-width:.9; } .cap.x { stroke:var(--lav); }
+  .piece { font-size:5.2px; text-anchor:middle; dominant-baseline:central; pointer-events:none; font-weight:700; paint-order:stroke; stroke:#0b0b0d; stroke-width:.6px; }
+  .promo { fill:var(--lime); font-size:3px; pointer-events:none; text-anchor:middle; font-weight:900; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; color:var(--mute); font-size:13px; margin-top:10px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  #info { margin-top:8px; min-height:22px; color:var(--lav); font-variant-numeric: tabular-nums; }
+  .rules h2 { font-size:18px; margin:0 0 8px; } .rules h3 { font-size:14px; margin:16px 0 4px; color:var(--lime); text-transform:uppercase; letter-spacing:.06em; }
+  .rules p, .rules li { color:#cfcfd8; margin:4px 0; } .rules ul { padding-left:18px; margin:4px 0; }
+  .rules .q { background:#1f1f26; border-radius:12px; padding:10px 12px; margin-top:16px; color:var(--mute); font-size:14px; }
+  kbd { background:#24242b; border-radius:6px; padding:0 6px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PROD<span>chess</span> · ходы на многоугольной доске</h1>
+  <div class="sub">Правила утверждены 2026-12-20 (веха B1). Таблицы ходов сгенерированы тем же Go-кодом, что работает на сервере.</div>
+</header>
+<main>
+  <section class="card">
+    <div class="controls">
+      <div class="group" id="ns"><b>Игроков</b></div>
+      <div class="group" id="types"><b>Фигура</b></div>
+      <div class="group" id="seats"><b>Чья</b></div>
+      <div class="group"><button id="start">Начальная расстановка</button><button id="clear">Очистить</button></div>
+    </div>
+    <svg id="board" viewBox="-100 -100 200 200">
+      <defs>
+        <pattern id="hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="2" fill="#141418"/><rect width=".7" height="2" fill="#2b2b33"/></pattern>
+        <radialGradient id="portal"><stop offset="0" stop-color="#2b2850"/><stop offset="1" stop-color="#12121a"/></radialGradient>
+      </defs>
+      <g id="cells"></g><g id="marks"></g><g id="pieces"></g>
+    </svg>
+    <div class="legend">
+      <span><i style="background:var(--lime)"></i>ход</span>
+      <span><i style="background:transparent;border:2px solid var(--red)"></i>взятие</span>
+      <span><i style="background:var(--lav)"></i>через центр</span>
+      <span><b style="color:var(--lime)">★</b> превращение пешки</span>
+      <span>штриховка — нейтральная клетка (стена)</span>
+    </div>
+    <div id="info">Клик по пустой клетке — поставить выбранную фигуру и показать её ходы. Клик по фигуре — показать её ходы. <kbd>ПКМ</kbd> — убрать фигуру.</div>
+  </section>
+  <aside class="card rules">
+    <h2>Правила ходов (утверждены)</h2>
+    <h3>Доска</h3>
+    <ul>
+      <li>Ряды — это кольца вокруг всей доски. Ряд продолжается в соседний сектор без разрыва: ладья может пройти по кольцу хоть вокруг всей доски.</li>
+      <li>Столбцы идут к центру. Цвета клеток чередуются как на обычной доске.</li>
+      <li><b>Нейтральные клетки</b> (столбцы 1 и 10 в рядах 1–2) — <b>стены</b>: на них нельзя встать, сквозь них нельзя пройти, конь их перепрыгивает. Иначе в первый же ход ладьи соседей били бы друг друга вдоль ряда 1.</li>
+    </ul>
+    <h3>Центр — «портал»</h3>
+    <ul>
+      <li>Центр — не клетка, на нём нельзя стоять.</li>
+      <li>Ход внутрь из ряда 6 продолжается из диаметрально противоположной клетки ряда 6 и дальше идёт наружу. Это один шаг: король тоже может «перешагнуть» центр.</li>
+      <li>Ладья, ферзь и слон проходят центр насквозь, конь его перепрыгивает (по тем же правилам: «2+1» через портал).</li>
+      <li>Для нечётного N напротив сектора стоит угол, поэтому столбец уходит в один из двух противоположных секторов — схема это показывает.</li>
+      <li>Особенность: при чётном N слон после прохода через центр меняет цвет клеток (на такой доске иначе нельзя).</li>
+    </ul>
+    <h3>Пешка</h3>
+    <ul>
+      <li>Сначала ходит к центру и бьёт по диагонали к центру. С ряда 2 можно пойти на 2 клетки.</li>
+      <li>Пройдя через центр (ходом или взятием), пешка дальше идёт <b>наружу</b> и бьёт по диагонали наружу.</li>
+      <li><b>Превращение — на дальнем краю доски</b>: когда пешка, прошедшая центр, встаёт на ряд 1 — в ферзя, ладью, слона или коня на выбор. Это около 10 ходов, превращения будут редкими.</li>
+      <li>Взятия на проходе нет.</li>
+    </ul>
+    <h3>Рокировка</h3>
+    <ul>
+      <li>Есть. Король стоит на c5, ферзь на c6 (если смотреть от своего края: Л К С Ф Кр С К Л слева направо = c9…c2).</li>
+      <li>Короткая: король c5→c3, ладья c2→c4. Длинная: король c5→c7, ладья c9→c6.</li>
+      <li>Условия как в FIDE: король и ладья не ходили, между ними пусто, король не под шахом, не проходит и не встаёт на битое поле (бьёт любой живой соперник).</li>
+    </ul>
+    <div class="q">Схема показывает геометрию ходов без проверки шаха. Шах, мат, очки и выбывание — следующая веха (B3).</div>
+  </aside>
+</main>
+<script id="boards" type="application/json">/*BOARDS*/</script>
+<script>
+const BOARDS = JSON.parse(document.getElementById('boards').textContent);
+const IN = 0, OUT = 1, CW = 2, CCW = 3, INCW = 4, INCCW = 5, OUTCW = 6, OUTCCW = 7;
+const ORTH = [IN, OUT, CW, CCW], DIAG = [INCW, INCCW, OUTCW, OUTCCW];
+const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟', X: '♟' };
+const NAMES = { K: 'Король', Q: 'Ферзь', R: 'Ладья', B: 'Слон', N: 'Конь', P: 'Пешка', X: 'Пешка за центром' };
+const COLORS = ['#ddf23a', '#d9d4ff', '#7ee0c3', '#ffb38a', '#7cc7ff', '#ff8fb8', '#f4e1a6', '#b0f07a'];
+const BACK = { 2: 'R', 3: 'N', 4: 'B', 5: 'K', 6: 'Q', 7: 'B', 8: 'N', 9: 'R' };
+let n = 4, type = 'Q', seat = 0, pieces = new Map(), selected = null;
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const B = () => BOARDS[n];
+const centroid = (poly) => [poly.reduce((s, p) => s + p[0], 0) / poly.length, poly.reduce((s, p) => s + p[1], 0) / poly.length];
+const step = (c, d) => { const v = B().step[c][d]; return v < 0 ? null : { to: v >> 4, dir: (v >> 1) & 7, cross: v & 1 }; };
+const idOf = (s, r, col) => s * 60 + (r - 1) * 10 + (col - 1);
+
+function moves(c) {
+  const p = pieces.get(c), out = [];
+  const add = (to, cross, promo) => { const q = pieces.get(to); if (q && q.seat === p.seat) return false; out.push({ to, cross, cap: !!q, promo }); return !q; };
+  const slide = (dirs) => { for (const d0 of dirs) { let cur = c, d = d0, crossed = 0; for (;;) { const s = step(cur, d); if (!s || s.to === c) break; crossed |= s.cross; if (!add(s.to, crossed) || pieces.has(s.to)) break; cur = s.to; d = s.dir; } } };
+  switch (p.type) {
+    case 'R': slide(ORTH); break;
+    case 'B': slide(DIAG); break;
+    case 'Q': slide([...ORTH, ...DIAG]); break;
+    case 'N': for (const j of B().jumps[c]) add(j >> 1, j & 1); break;
+    case 'K': {
+      for (let d = 0; d < 8; d++) { const s = step(c, d); if (s) add(s.to, s.cross); }
+      const cell = B().cells[c];
+      if (cell.row === 1 && cell.col === 5 && cell.sector === p.seat) {
+        const own = (col, t) => { const q = pieces.get(idOf(p.seat, 1, col)); return q && q.seat === p.seat && q.type === t; };
+        const empty = (...cols) => cols.every((col) => !pieces.has(idOf(p.seat, 1, col)));
+        if (own(2, 'R') && empty(3, 4)) out.push({ to: idOf(p.seat, 1, 3), castle: true });
+        if (own(9, 'R') && empty(6, 7, 8)) out.push({ to: idOf(p.seat, 1, 7), castle: true });
+      }
+      break;
+    }
+    case 'P': {
+      const s1 = step(c, IN);
+      if (s1 && !pieces.has(s1.to)) {
+        out.push({ to: s1.to, cross: s1.cross });
+        const s2 = B().cells[c].row === 2 && step(s1.to, s1.dir);
+        if (s2 && !pieces.has(s2.to)) out.push({ to: s2.to, cross: s2.cross });
+      }
+      for (const d of [INCW, INCCW]) { const s = step(c, d); const q = s && pieces.get(s.to); if (q && q.seat !== p.seat) out.push({ to: s.to, cross: s.cross, cap: true }); }
+      break;
+    }
+    case 'X': { // a pawn that has crossed the centre: moves outward, promotes on row 1
+      const promo = (to) => B().cells[to].row === 1;
+      const s1 = step(c, OUT);
+      if (s1 && !pieces.has(s1.to)) out.push({ to: s1.to, promo: promo(s1.to) });
+      for (const d of [OUTCW, OUTCCW]) { const s = step(c, d); const q = s && pieces.get(s.to); if (q && q.seat !== p.seat) out.push({ to: s.to, cap: true, promo: promo(s.to) }); }
+      break;
+    }
+  }
+  return out;
+}
+
+function draw() {
+  const cells = $('cells'); cells.innerHTML = '';
+  el('polygon', { points: B().centre.map((p) => p.join(',')).join(' '), class: 'centre' }, cells);
+  const [cx, cy] = [0, 0];
+  el('text', { x: cx, y: cy, class: 'promo', style: 'fill:#5b5880;font-size:4px;font-weight:600' }, cells).textContent = 'ЦЕНТР';
+  B().cells.forEach((c, i) => {
+    const poly = el('polygon', { points: c.poly.map((p) => p.join(',')).join(' '), class: 'cell ' + c.shade + (i === selected ? ' sel' : '') }, cells);
+    poly.addEventListener('click', () => clickCell(i));
+    poly.addEventListener('contextmenu', (e) => { e.preventDefault(); pieces.delete(i); if (selected === i) selected = null; draw(); });
+    poly.addEventListener('mouseenter', () => { if (selected === null) $('info').textContent = c.id + (c.shade === 'neutral' ? ' — стена' : ''); });
+  });
+  const pg = $('pieces'); pg.innerHTML = '';
+  for (const [i, p] of pieces) {
+    const [x, y] = centroid(B().cells[i].poly);
+    const t = el('text', { x, y, class: 'piece', fill: COLORS[p.seat] }, pg); t.textContent = GLYPH[p.type];
+  }
+  const mg = $('marks'); mg.innerHTML = '';
+  if (selected !== null && pieces.has(selected)) {
+    const ms = moves(selected);
+    for (const m of ms) {
+      const [x, y] = centroid(B().cells[m.to].poly);
+      if (m.cap) el('circle', { cx: x, cy: y, r: 2.6, class: 'mv cap' + (m.cross ? ' x' : '') }, mg);
+      else el('circle', { cx: x, cy: y, r: 1.1, class: 'mv dot' + (m.cross ? ' x' : '') }, mg);
+      if (m.promo) el('text', { x, y: y - 2.8, class: 'promo' }, mg).textContent = '★';
+      if (m.castle) el('text', { x, y: y - 2.8, class: 'promo' }, mg).textContent = '0-0';
+    }
+    const p = pieces.get(selected), c = B().cells[selected];
+    const crosses = ms.filter((m) => m.cross).length;
+    $('info').textContent = `${NAMES[p.type]} игрока ${p.seat + 1} на ${c.id}: ${ms.length} ход(ов)` + (crosses ? `, из них ${crosses} через центр` : '');
+  }
+}
+
+function clickCell(i) {
+  const c = B().cells[i];
+  if (c.shade === 'neutral') { $('info').textContent = c.id + ' — стена, сюда нельзя'; return; }
+  if (!pieces.has(i)) pieces.set(i, { type, seat });
+  selected = i; draw();
+}
+
+function startPosition() {
+  pieces = new Map();
+  for (let s = 0; s < n; s++) for (let col = 2; col <= 9; col++) { pieces.set(idOf(s, 1, col), { type: BACK[col], seat: s }); pieces.set(idOf(s, 2, col), { type: 'P', seat: s }); }
+  selected = null; draw();
+}
+
+function buttons(id, items, get, set) {
+  const g = $(id);
+  const render = () => g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v == get()));
+  for (const [v, label, style] of items) { const b = document.createElement('button'); b.dataset.v = v; b.textContent = label; if (style) b.style.color = style; b.onclick = () => { set(v); render(); }; g.appendChild(b); }
+  render();
+}
+buttons('ns', [3, 4, 5, 6, 7, 8].map((v) => [v, v]), () => n, (v) => { n = +v; pieces = new Map(); selected = null; buildSeats(); draw(); });
+buttons('types', Object.keys(GLYPH).map((k) => [k, GLYPH[k] + ' ' + (k === 'X' ? 'Пешка за центром' : NAMES[k])]), () => type, (v) => { type = v; });
+function buildSeats() { const g = $('seats'); g.querySelectorAll('button').forEach((b) => b.remove()); if (seat >= n) seat = 0; buttons('seats', Array.from({ length: n }, (_, i) => [i, i + 1, COLORS[i]]), () => seat, (v) => { seat = +v; }); }
+buildSeats();
+$('start').onclick = startPosition;
+$('clear').onclick = () => { pieces = new Map(); selected = null; draw(); };
+draw();
+</script>
+</body>
+</html>

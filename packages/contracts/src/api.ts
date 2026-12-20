@@ -6,7 +6,7 @@
  * POST /auth/login      LoginRequest     → 200 User (+cookie) | 401 bad_credentials
  * POST /auth/logout                      → 204
  * GET  /me                               → 200 User | 401 unauthorized
- * GET  /users/{username}                 → 200 Profile
+ * GET  /users/{username}                 → 200 Profile | 404 user_not_found
  * GET  /users/{username}/games?cursor=   → 200 GamesPage
  * GET  /games/{id}                       → 200 GameRecord | 404 game_not_found
  * GET  /leaderboard?mode=                → 200 Leaderboard
