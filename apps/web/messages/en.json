@@ -106,5 +106,24 @@
     "haveAccount": "Already have an account?",
     "toLogin": "Sign in",
     "required": "Fill in this field"
+  },
+  "Board": {
+    "label": "Chess board",
+    "pieces": {
+      "K": "king",
+      "Q": "queen",
+      "R": "rook",
+      "B": "bishop",
+      "N": "knight",
+      "P": "pawn"
+    },
+    "seat": "player {n}",
+    "pieceOn": "{piece}, {seat}, {cell}",
+    "dead": "out",
+    "empty": "square {cell}",
+    "moveTo": "Move to {cell}",
+    "captureOn": "Capture on {cell}",
+    "promote": "Promote the pawn to",
+    "cancel": "Cancel"
   }
 }

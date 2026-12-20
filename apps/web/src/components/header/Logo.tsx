@@ -5,7 +5,7 @@ import styles from "./Header.module.css";
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={`${styles.wordmark} ${className ?? ""}`}>
-      <Lotti variant="head" className={styles.logoMark} />
+      <Lotti depth={false} className={styles.logoMark} />
       <span className={styles.logoText}>
         <b>PROD</b>chess
       </span>
