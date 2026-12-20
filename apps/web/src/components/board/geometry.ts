@@ -71,7 +71,7 @@ const round = (n: number) => Math.round(n * 1000) / 1000 || 0;
 const fmt = (n: number) => round(n).toString();
 
 /** Rotate every cell about the board centre and precompute what rendering needs. */
-export function layoutBoard(g: BoardGeometry, angle: number): LaidBoard {
+export function layoutBoard(g: BoardGeometry, angle: number, padRatio = 0.015): LaidBoard {
   const [cx, cy] = boardCentre(g);
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
@@ -102,10 +102,42 @@ export function layoutBoard(g: BoardGeometry, angle: number): LaidBoard {
       r: round(inradius(poly, c)),
     };
   });
-  const pad = Math.max(maxX - minX, maxY - minY) * 0.015;
+  const pad = Math.max(maxX - minX, maxY - minY) * padRatio;
   return {
     cells,
     byId: new Map(cells.map((c) => [c.id, c])),
     viewBox: [round(minX - pad), round(minY - pad), round(maxX - minX + 2 * pad), round(maxY - minY + 2 * pad)],
   };
+}
+
+/**
+ * Where to draw each seat's number: just beyond the outer edge of its own sector, on the ray from the board
+ * centre through its camp. Also returns the viewBox grown to fit the labels.
+ */
+export function seatLabelPoints(laid: LaidBoard): { labels: { seat: number; c: Pt; r: number }[]; viewBox: LaidBoard["viewBox"] } {
+  const [vx, vy, vw, vh] = laid.viewBox;
+  const centre: Pt = [vx + vw / 2, vy + vh / 2];
+  const bySeat = new Map<number, LaidCell[]>();
+  for (const c of laid.cells) if (c.campOf != null) bySeat.set(c.campOf, [...(bySeat.get(c.campOf) ?? []), c]);
+  let [minX, minY, maxX, maxY] = [vx, vy, vx + vw, vy + vh];
+  const labels = [...bySeat.entries()].map(([seat, camp]) => {
+    const mx = camp.reduce((s, c) => s + c.c[0], 0) / camp.length;
+    const my = camp.reduce((s, c) => s + c.c[1], 0) / camp.length;
+    const a = Math.atan2(my - centre[1], mx - centre[0]);
+    const [ux, uy] = [Math.cos(a), Math.sin(a)];
+    const sector = laid.cells.filter((c) => c.sector === camp[0].sector);
+    const edge = Math.max(...sector.map((c) => (c.c[0] - centre[0]) * ux + (c.c[1] - centre[1]) * uy + c.r));
+    const r = round((camp.reduce((s, c) => s + c.r, 0) / camp.length) * 0.95);
+    const d = edge + r * 2.2;
+    const c: Pt = [round(centre[0] + d * ux), round(centre[1] + d * uy)];
+    const reach = r * 1.6;
+    minX = Math.min(minX, c[0] - reach);
+    minY = Math.min(minY, c[1] - reach);
+    maxX = Math.max(maxX, c[0] + reach);
+    maxY = Math.max(maxY, c[1] + reach);
+    return { seat, c, r };
+  });
+  // keep the board square and centred
+  const half = Math.max(centre[0] - minX, maxX - centre[0], centre[1] - minY, maxY - centre[1]);
+  return { labels, viewBox: [round(centre[0] - half), round(centre[1] - half), round(2 * half), round(2 * half)] };
 }

@@ -6,7 +6,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { luminance } from "@/lib/color";
 import { CLASSIC_COLORS, LIGHT_OUTLINE, PLAYER_COLORS } from "@/lib/players";
 import { gsap } from "@/lib/motion";
-import { layoutBoard, orientationFor, type LaidCell } from "./geometry";
+import { layoutBoard, orientationFor, seatLabelPoints, type LaidCell } from "./geometry";
 import { movablesFrom, targetsFor } from "./moves";
 import { spriteFor } from "./pieces";
 import styles from "./Board.module.css";
@@ -24,6 +24,12 @@ export type BoardProps = {
   interactive?: boolean;
   onMove?: (move: LegalMove) => void;
   colors?: readonly string[];
+  /** draw seat numbers outside each camp (poly boards) */
+  seatLabels?: boolean;
+  /** seat whose turn it is: its label is ringed in lime */
+  turnSeat?: number | null;
+  /** eliminated seats: their labels fade */
+  outSeats?: readonly number[];
   className?: string;
 };
 
@@ -44,6 +50,9 @@ export function Board({
   interactive = true,
   onMove,
   colors: colorsProp,
+  seatLabels = false,
+  turnSeat = null,
+  outSeats = [],
   className,
 }: BoardProps) {
   const colors = colorsProp ?? (geometry.variant === "classic" ? CLASSIC_COLORS : PLAYER_COLORS);
@@ -55,7 +64,14 @@ export function Board({
   const drag = useRef<{ from: CellId; el: SVGGElement; x0: number; y0: number; moved: boolean } | null>(null);
   const dropped = useRef<CellId | null>(null);
 
-  const laid = useMemo(() => layoutBoard(geometry, orientationFor(geometry, seat)), [geometry, seat]);
+  const withLabels = seatLabels && geometry.variant === "poly";
+  const laid = useMemo(() => {
+    const base = layoutBoard(geometry, orientationFor(geometry, seat));
+    if (!withLabels) return { ...base, labels: [] as ReturnType<typeof seatLabelPoints>["labels"] };
+    const { labels, viewBox } = seatLabelPoints(base);
+    return { ...base, viewBox, labels };
+  }, [geometry, seat, withLabels]);
+  const labels = laid.labels;
   const pieceAt = useMemo(() => new Map(pieces.map((p) => [p.cell, p])), [pieces]);
   const active = interactive && legalMoves.length > 0;
   const movables = useMemo(() => (active ? movablesFrom(legalMoves) : new Set<CellId>()), [active, legalMoves]);
@@ -308,6 +324,26 @@ export function Board({
             );
           })}
         </g>
+
+        {labels.length > 0 && (
+          <g className={styles.seatLabels} aria-hidden>
+            {labels.map((l) => (
+              <g
+                key={l.seat}
+                data-seat-label={l.seat}
+                data-turn={turnSeat === l.seat ? "" : undefined}
+                data-out={outSeats.includes(l.seat) ? "" : undefined}
+                transform={`translate(${l.c[0]} ${l.c[1]})`}
+              >
+                <circle r={l.r * 1.35} className={styles.seatRing} />
+                <circle r={l.r} fill={colors[l.seat]} />
+                <text y={l.r * 0.36} fontSize={l.r * 1.05} className={styles.seatNum}>
+                  {l.seat + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        )}
 
         <g className={styles.targets} aria-hidden>
           {[...targets.keys()].map((id) => {

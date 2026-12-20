@@ -1,0 +1,57 @@
+"use client";
+
+import type { GameSnapshot, SeatState } from "@prod-chess/contracts";
+import { useTranslations } from "next-intl";
+import { Avatar } from "@/components/ui/Avatar";
+import { formatClock } from "@/lib/game/format";
+import styles from "./Game.module.css";
+
+export function SeatList({
+  game,
+  colors,
+  clock,
+}: {
+  game: GameSnapshot;
+  colors: readonly string[];
+  clock: (seat: number) => number;
+}) {
+  const t = useTranslations("Game");
+  return (
+    <ol className={styles.seats}>
+      {game.seats.map((s: SeatState) => {
+        const active = s.status === "alive" && game.turnSeat === s.seat;
+        const ms = clock(s.seat);
+        const name = s.user.username;
+        return (
+          <li
+            key={s.seat}
+            className={styles.seat}
+            data-active={active ? "" : undefined}
+            data-out={s.status === "out" ? "" : undefined}
+            data-low={active && ms < 20_000 ? "" : undefined}
+            aria-current={active ? "step" : undefined}
+          >
+            <span className={`num ${styles.seatNo}`} style={{ background: colors[s.seat] }}>
+              {s.seat + 1}
+            </span>
+            <Avatar username={name} size={32} />
+            <span className={styles.seatName}>
+              <b>{name}</b>
+              <span className={styles.seatMeta}>
+                {game.yourSeat === s.seat && <span className={styles.youTag}>{t("you")}</span>}
+                {s.team != null && <span>{t("team", { n: s.team + 1 })}</span>}
+                {s.status === "out" && <span className={styles.outTag}>{t("out")}</span>}
+              </span>
+            </span>
+            <span className={`num ${styles.seatPoints}`} title={t("pointsLabel")}>
+              {s.points}
+            </span>
+            <span className={`num ${styles.clock}`} role="timer" aria-label={t("clockLabel", { name })}>
+              {formatClock(ms)}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

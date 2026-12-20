@@ -21,9 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { default: t("title"), template: "%s · PRODchess" }, description: t("description") };
 }
 
-/** Marks the document before first paint so entrance pre-states apply only when JS runs. */
-const MOTION_FLAG = "document.documentElement.classList.add('js-motion')";
-
 export const viewport: Viewport = { themeColor: "#0b0b0c", colorScheme: "dark" };
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
@@ -33,9 +30,6 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
 
   return (
     <html lang={locale} className={`${onest.variable} ${martian.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: MOTION_FLAG }} />
-      </head>
       <body>
         <a className="skip-link" href="#main">
           {t("skip")}

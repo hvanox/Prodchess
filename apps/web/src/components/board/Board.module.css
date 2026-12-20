@@ -171,3 +171,27 @@
 .promoCancel:hover {
   color: var(--ink);
 }
+
+/* ---- seat numbers outside each camp ---- */
+.seatLabels {
+  pointer-events: none;
+}
+.seatRing {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 0.9;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease-out);
+}
+.seatLabels [data-turn] > .seatRing {
+  opacity: 1;
+}
+.seatLabels [data-out] {
+  opacity: 0.35;
+}
+.seatNum {
+  fill: #0e0e10;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-anchor: middle;
+}

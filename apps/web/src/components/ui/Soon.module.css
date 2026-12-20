@@ -19,7 +19,37 @@
 }
 .lotti {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1 / span 3;
   width: clamp(160px, 18vw, 240px);
   height: auto;
+}
+.demos {
+  grid-column: 1;
+  display: grid;
+  gap: 12px;
+}
+.demos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demos a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-weight: 600;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.demos a:hover {
+  transform: translateY(-2px);
+}
+.demos svg {
+  color: var(--lime);
 }

@@ -1,0 +1,79 @@
+"use client";
+
+import type { GameSnapshot, SeatResult } from "@prod-chess/contracts";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
+import { Avatar } from "@/components/ui/Avatar";
+import { ButtonLink, Button } from "@/components/ui/Button";
+import styles from "./Game.module.css";
+
+export function Results({
+  results,
+  game,
+  colors,
+  onClose,
+}: {
+  results: SeatResult[];
+  game: GameSnapshot;
+  colors: readonly string[];
+  onClose: () => void;
+}) {
+  const t = useTranslations("Game.over");
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  const sorted = [...results].sort((a, b) => a.place - b.place);
+  const mine = game.yourSeat != null ? results.find((r) => r.seat === game.yourSeat) : null;
+
+  return (
+    <section className={styles.results} role="dialog" aria-modal="false" aria-labelledby="results-title">
+      <div className={styles.resultsCard}>
+        <h2 id="results-title" ref={heading} tabIndex={-1} className={styles.resultsTitle}>
+          {t("title")}
+        </h2>
+        {mine && <p className={styles.resultsMine}>{t("you", { n: mine.place })}</p>}
+        <table className={styles.resultsTable}>
+          <thead>
+            <tr>
+              <th scope="col">{t("place")}</th>
+              <th scope="col">{t("player")}</th>
+              <th scope="col" className={styles.right}>
+                {t("points")}
+              </th>
+              <th scope="col" className={styles.right}>
+                {t("rating")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((r) => {
+              const user = game.seats[r.seat]?.user.username ?? `#${r.seat + 1}`;
+              const delta = r.ratingDelta;
+              return (
+                <tr key={r.seat} data-you={r.seat === game.yourSeat ? "" : undefined}>
+                  <td className={`num ${styles.place}`}>{r.place}</td>
+                  <td>
+                    <span className={styles.resultsPlayer}>
+                      <i style={{ background: colors[r.seat] }} aria-hidden />
+                      <Avatar username={user} size={28} />
+                      {user}
+                    </span>
+                  </td>
+                  <td className={`num ${styles.right}`}>{r.points}</td>
+                  <td className={`num ${styles.right}`} data-sign={delta == null ? undefined : delta > 0 ? "+" : delta < 0 ? "-" : "0"}>
+                    {delta == null ? "—" : `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(Math.round(delta))}`}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <div className={styles.resultsActions}>
+          <ButtonLink href="/play">{t("again")}</ButtonLink>
+          <Button variant="dark" onClick={onClose}>
+            {t("toBoard")}
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
