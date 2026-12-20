@@ -103,6 +103,23 @@ export const GameMoved = env(
     events: z.array(GameEvent),
   }),
 );
+/**
+ * State change without a move: a player resigned, flagged or timed out after disconnecting.
+ * Same fields as game.moved minus `move`; `ply` does not change.
+ */
+export const GameUpdate = env(
+  "game.update",
+  z.strictObject({
+    gameId: z.string(),
+    ply: z.number().int().min(0),
+    clocksMs: z.array(z.number().int()),
+    turnSeat: Seat,
+    round: z.number().int().min(1),
+    /** present only in the frame sent to the player whose turn it now is */
+    legalMoves: z.array(LegalMove).optional(),
+    events: z.array(GameEvent),
+  }),
+);
 export const GameOver = env("game.over", z.strictObject({ gameId: z.string(), results: z.array(SeatResult) }));
 export const GameChatRecv = env(
   "game.chat",
@@ -112,6 +129,6 @@ export const ErrorMsg = env("error", z.strictObject({ code: ErrorCode }));
 export const Pong = env("pong", z.strictObject({}));
 
 export const ServerMessage = z.discriminatedUnion("t", [
-  QueueMatched, LobbyStateMsg, GameSnapshotMsg, GameMoved, GameOver, GameChatRecv, ErrorMsg, Pong,
+  QueueMatched, LobbyStateMsg, GameSnapshotMsg, GameMoved, GameUpdate, GameOver, GameChatRecv, ErrorMsg, Pong,
 ]);
 export type ServerMessage = z.infer<typeof ServerMessage>;

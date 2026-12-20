@@ -1,0 +1,12 @@
+{
+  "t": "game.update",
+  "d": {
+    "gameId": "g_ffa8",
+    "ply": 42,
+    "turnSeat": 3,
+    "round": 6,
+    "clocksMs": [176000, 176000, 0, 168000, 164000, 160000, 156000, 152000],
+    "legalMoves": [{ "from": "s3r2c5", "to": "s3r3c5" }],
+    "events": [{ "k": "out", "seat": 2, "reason": "flag", "by": null, "points": 0 }]
+  }
+}

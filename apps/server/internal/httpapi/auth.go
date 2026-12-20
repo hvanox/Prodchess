@@ -119,3 +119,18 @@ func (a *authAPI) profile(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, p)
 }
+
+// SessionUser resolves the WebSocket upgrade request's session cookie (for ws.Hub.Auth).
+func SessionUser(svc *auth.Service) func(*http.Request) *contracts.User {
+	return func(r *http.Request) *contracts.User {
+		c, err := r.Cookie(SessionCookie)
+		if err != nil {
+			return nil
+		}
+		u, err := svc.UserBySession(r.Context(), c.Value)
+		if err != nil {
+			return nil
+		}
+		return &u
+	}
+}

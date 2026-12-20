@@ -11,6 +11,7 @@ import (
 
 	"github.com/prod-chess/server/internal/auth"
 	"github.com/prod-chess/server/internal/db"
+	"github.com/prod-chess/server/internal/game"
 	"github.com/prod-chess/server/internal/httpapi"
 	"github.com/prod-chess/server/internal/ws"
 )
@@ -44,6 +45,17 @@ func main() {
 		}
 		defer pool.Close()
 		deps.Auth = &auth.Service{DB: pool}
+		hub.Auth = httpapi.SessionUser(deps.Auth)
+		games := game.NewManager(&game.PGStore{DB: pool}, nil)
+		games.Register(hub)
+		rctx, rcancel := context.WithTimeout(context.Background(), 30*time.Second)
+		n, err := games.Recover(rctx)
+		rcancel()
+		if err != nil {
+			slog.Error("game recovery", "err", err)
+			os.Exit(1)
+		}
+		slog.Info("live games recovered", "count", n)
 	} else {
 		slog.Warn("DATABASE_URL not set: auth and profile routes are disabled")
 	}

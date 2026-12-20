@@ -26,7 +26,8 @@ var c2s = map[string]func() any{
 var s2c = map[string]func() any{
 	"queue.matched": func() any { return &QueueMatched{} }, "lobby.state": func() any { return &LobbyState{} },
 	"game.snapshot": func() any { return &GameSnapshot{} }, "game.moved": func() any { return &GameMoved{} },
-	"game.over": func() any { return &GameOver{} }, "game.chat": func() any { return &GameChatRecv{} },
+	"game.update": func() any { return &GameUpdate{} },
+	"game.over":   func() any { return &GameOver{} }, "game.chat": func() any { return &GameChatRecv{} },
 	"error": func() any { return &ErrorMsg{} }, "pong": func() any { return &Empty{} },
 }
 
