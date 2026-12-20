@@ -3202,11 +3202,11 @@ exports[`Board rendering (visual snapshots) > classic 8×8 1`] = `
         >
           <use
             color="#FF6B5E"
-            height="1.075"
+            height="0.925"
             href="#_r_0_-P"
-            width="1.075"
-            x="-0.5375"
-            y="-0.5375"
+            width="0.925"
+            x="-0.4625"
+            y="-0.4625"
           >
             <title>
               пешка, игрок 1
@@ -3223,11 +3223,11 @@ exports[`Board rendering (visual snapshots) > classic 8×8 1`] = `
         >
           <use
             color="#57B4FF"
-            height="1.075"
+            height="0.925"
             href="#_r_0_-N"
-            width="1.075"
-            x="-0.5375"
-            y="-0.5375"
+            width="0.925"
+            x="-0.4625"
+            y="-0.4625"
           >
             <title>
               конь, игрок 2
@@ -3244,11 +3244,11 @@ exports[`Board rendering (visual snapshots) > classic 8×8 1`] = `
         >
           <use
             color="#FF6B5E"
-            height="1.075"
+            height="0.925"
             href="#_r_0_-K"
-            width="1.075"
-            x="-0.5375"
-            y="-0.5375"
+            width="0.925"
+            x="-0.4625"
+            y="-0.4625"
           >
             <title>
               король, игрок 1
@@ -3265,11 +3265,11 @@ exports[`Board rendering (visual snapshots) > classic 8×8 1`] = `
         >
           <use
             color="#FF6B5E"
-            height="1.075"
+            height="0.925"
             href="#_r_0_-P"
-            width="1.075"
-            x="-0.5375"
-            y="-0.5375"
+            width="0.925"
+            x="-0.4625"
+            y="-0.4625"
           >
             <title>
               пешка, игрок 1
@@ -3287,11 +3287,11 @@ exports[`Board rendering (visual snapshots) > classic 8×8 1`] = `
         >
           <use
             color="#57B4FF"
-            height="1.075"
+            height="0.925"
             href="#_r_0_-K"
-            width="1.075"
-            x="-0.5375"
-            y="-0.5375"
+            width="0.925"
+            x="-0.4625"
+            y="-0.4625"
           >
             <title>
               король, игрок 2

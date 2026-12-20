@@ -282,7 +282,7 @@ export function Board({
           {laid.cells.map((c) => {
             const p = pieceAt.get(c.id);
             if (!p) return null;
-            const size = Math.min(c.r * 2.15, laid.viewBox[2] / 6);
+            const size = Math.min(c.r * (geometry.variant === "classic" ? 1.85 : 2.15), laid.viewBox[2] / 6);
             return (
               <g key={c.id} data-piece-cell={c.id} transform={`translate(${c.c[0]} ${c.c[1]})`}>
                 <g className={styles.piece} data-dead={p.dead ? "" : undefined}>
