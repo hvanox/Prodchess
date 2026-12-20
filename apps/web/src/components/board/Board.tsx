@@ -3,7 +3,8 @@
 import type { BoardGeometry, CellId, LegalMove, Piece, PieceType } from "@prod-chess/contracts";
 import { useTranslations } from "next-intl";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { PLAYER_COLORS } from "@/lib/players";
+import { luminance } from "@/lib/color";
+import { CLASSIC_COLORS, LIGHT_OUTLINE, PLAYER_COLORS } from "@/lib/players";
 import { gsap } from "@/lib/motion";
 import { layoutBoard, orientationFor, type LaidCell } from "./geometry";
 import { movablesFrom, targetsFor } from "./moves";
@@ -42,9 +43,10 @@ export function Board({
   checkCells = [],
   interactive = true,
   onMove,
-  colors = PLAYER_COLORS,
+  colors: colorsProp,
   className,
 }: BoardProps) {
+  const colors = colorsProp ?? (geometry.variant === "classic" ? CLASSIC_COLORS : PLAYER_COLORS);
   const t = useTranslations("Board");
   const uid = useId().replace(/:/g, "");
   const svgRef = useRef<SVGSVGElement>(null);
@@ -206,7 +208,7 @@ export function Board({
                     <rect key={`s${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} />
                   ))}
                 </g>
-                <g fill="#0e0e10">
+                <g fill="var(--pc-outline, #0e0e10)">
                   {s.outline.map((r) => (
                     <rect key={`o${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} />
                   ))}
@@ -221,7 +223,7 @@ export function Board({
                     <rect key={`f${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} />
                   ))}
                 </g>
-                <g fill="#0e0e10">
+                <g fill="var(--pc-outline, #0e0e10)">
                   {s.detail.map((r) => (
                     <rect key={`d${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} />
                   ))}
@@ -293,6 +295,11 @@ export function Board({
                     width={size}
                     height={size}
                     color={p.dead ? DEAD_COLOR : colors[p.seat]}
+                    style={
+                      !p.dead && luminance(colors[p.seat] ?? "#fff") < 0.08
+                        ? ({ "--pc-outline": LIGHT_OUTLINE } as React.CSSProperties)
+                        : undefined
+                    }
                   >
                     <title>{pieceName(p)}</title>
                   </use>

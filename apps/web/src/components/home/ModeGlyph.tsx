@@ -1,5 +1,5 @@
 import type { Mode } from "@prod-chess/contracts";
-import { playerColor } from "@/lib/players";
+import { CLASSIC_COLORS, playerColor } from "@/lib/players";
 
 const SECTORS: Record<Mode, number> = { "1v1": 0, "2v2": 4, "4v4": 8, ffa: 6 };
 
@@ -21,7 +21,7 @@ export function ModeGlyph({ mode, className }: { mode: Mode; className?: string 
         {Array.from({ length: 64 }, (_, i) => {
           const x = i % 8;
           const y = Math.floor(i / 8);
-          const own = y < 2 ? playerColor(1) : y > 5 ? playerColor(0) : null;
+          const own = y < 2 ? CLASSIC_COLORS[1] : y > 5 ? CLASSIC_COLORS[0] : null;
           return (
             <rect
               key={i}

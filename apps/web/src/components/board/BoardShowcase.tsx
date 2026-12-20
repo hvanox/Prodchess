@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import classicJson from "@prod-chess/contracts/fixtures/board/classic.json";
 import n4Json from "@prod-chess/contracts/fixtures/board/poly.n4.provisional.json";
 import n8Json from "@prod-chess/contracts/fixtures/board/poly.n8.provisional.json";
-import { PLAYER_COLORS } from "@/lib/players";
+import { CLASSIC_COLORS, PLAYER_COLORS } from "@/lib/players";
 import { Board } from "./Board";
 import { applyMove, demoMoves, startingPieces } from "./demo";
 import styles from "./BoardShowcase.module.css";
@@ -60,7 +60,7 @@ export function BoardShowcase() {
           <legend>Seat</legend>
           {Array.from({ length: seats }, (_, i) => (
             <button key={i} type="button" aria-pressed={seat === i} onClick={() => setSeat(i)}>
-              <i style={{ background: PLAYER_COLORS[i] }} />
+              <i style={{ background: (g.variant === "classic" ? CLASSIC_COLORS : PLAYER_COLORS)[i] }} />
               {i + 1}
             </button>
           ))}

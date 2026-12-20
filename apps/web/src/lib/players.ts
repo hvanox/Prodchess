@@ -20,3 +20,9 @@ export const PLAYER_COLORS = [
 export function playerColor(seat: number): string {
   return PLAYER_COLORS[((seat % 8) + 8) % 8];
 }
+
+/** Classic 1v1 keeps the familiar white and black armies (user decision 2026-12-20): milk and graphite. */
+export const CLASSIC_COLORS = ["#F2EFE6", "#34333B"] as const;
+
+/** Pieces whose body is darker than the board get a light outline instead of the near-black one. */
+export const LIGHT_OUTLINE = "#CFCBC0";
