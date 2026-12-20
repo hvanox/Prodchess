@@ -157,3 +157,25 @@ func TestProfileEndpoint(t *testing.T) {
 		t.Fatalf("missing profile %d %s", st, b)
 	}
 }
+
+func TestSessionUser(t *testing.T) {
+	svc := &auth.Service{DB: dbtest.New(t)}
+	u, tok, err := svc.Register(t.Context(), "sockety", "password1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolve := SessionUser(svc)
+	r := httptest.NewRequest("GET", "/ws", nil)
+	if resolve(r) != nil {
+		t.Fatal("anonymous request resolved to a user")
+	}
+	r.AddCookie(&http.Cookie{Name: SessionCookie, Value: tok})
+	if got := resolve(r); got == nil || got.ID != u.ID {
+		t.Fatalf("got %+v", got)
+	}
+	r = httptest.NewRequest("GET", "/ws", nil)
+	r.AddCookie(&http.Cookie{Name: SessionCookie, Value: "forged"})
+	if resolve(r) != nil {
+		t.Fatal("forged cookie resolved")
+	}
+}
