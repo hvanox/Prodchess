@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { LottiArt } from "@/components/lotti/LottiArt";
 import { Link } from "@/i18n/navigation";
 import styles from "@/components/ui/Soon.module.css";
 
@@ -10,6 +11,7 @@ export default async function NotFound() {
       <p className={styles.text}>
         {t("notFoundText")} <Link href="/" style={{ color: "var(--lime)" }}>{t("toHome")}</Link>
       </p>
+      <LottiArt pose="thinking" className={styles.lotti} sizes="220px" />
     </section>
   );
 }

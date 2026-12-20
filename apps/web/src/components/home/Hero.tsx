@@ -1,6 +1,6 @@
 import { ArrowRight, Search } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Lotti } from "@/components/lotti/Lotti";
+import { LottiArt } from "@/components/lotti/LottiArt";
 import { ButtonLink } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { Greeting } from "./Greeting";
@@ -50,7 +50,7 @@ export async function Hero() {
           </span>
         </div>
         <div className={styles.featureArt} data-enter="pop">
-          <Lotti className={styles.featureLotti} />
+          <LottiArt pose="queen" className={styles.featureLotti} priority sizes="(max-width: 600px) 160px, 260px" />
         </div>
       </Link>
     </section>

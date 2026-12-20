@@ -117,7 +117,8 @@
   gap: 36px;
 }
 .title {
-  font-size: var(--fs-h1);
+  font-size: clamp(2.25rem, 1.5rem + 2.2vw, 3.5rem);
+  overflow-wrap: anywhere;
 }
 .lead {
   margin-top: 16px;
@@ -145,7 +146,7 @@
   mix-blend-mode: multiply;
 }
 .artLotti {
-  width: min(52%, 320px);
+  width: min(56%, 360px);
   height: auto;
   filter: drop-shadow(0 24px 30px rgb(29 26 58 / 0.3));
 }

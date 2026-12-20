@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Lotti } from "@/components/lotti/Lotti";
+import { LottiArt } from "@/components/lotti/LottiArt";
 import { ModeGlyph } from "@/components/home/ModeGlyph";
 import type { AuthMode } from "@/lib/auth-validate";
 import { AuthForm } from "./AuthForm";
@@ -21,7 +21,7 @@ export async function AuthPage({ mode }: { mode: AuthMode }) {
       </div>
       <div className={styles.art} aria-hidden>
         <ModeGlyph mode="4v4" className={styles.artBoard} />
-        <Lotti className={styles.artLotti} />
+        <LottiArt pose="knight" className={styles.artLotti} priority sizes="360px" />
       </div>
     </div>
   );

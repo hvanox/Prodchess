@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: end;
+  align-content: end;
   gap: 16px 48px;
   min-height: calc(100dvh - var(--header-h) - 96px);
   padding-block: 72px 48px;
@@ -19,7 +20,6 @@
 .lotti {
   grid-column: 2;
   grid-row: 1 / span 2;
-  width: clamp(120px, 16vw, 200px);
+  width: clamp(160px, 18vw, 240px);
   height: auto;
-  opacity: 0.9;
 }
