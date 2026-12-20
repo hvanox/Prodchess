@@ -4,6 +4,7 @@ import type { GameEvent, GameSnapshot } from "@prod-chess/contracts";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import type { LogEntry } from "@/lib/game/reducer";
+import { seatChipStyle } from "@/lib/players";
 import styles from "./Game.module.css";
 
 export function useEventText(game: GameSnapshot | null) {
@@ -46,7 +47,7 @@ export function EventFeed({ log, game, colors }: { log: LogEntry[]; game: GameSn
             const line = text(entry.event);
             return (
               <li key={entry.id} className={styles.feedRow} data-kind={entry.event.k}>
-                <i style={{ background: colors[line.seat] }} aria-hidden />
+                <i style={seatChipStyle(colors[line.seat])} aria-hidden />
                 <span>{line.text}</span>
                 {line.points ? <b className="num">{t("capturePts", { n: line.points })}</b> : null}
               </li>

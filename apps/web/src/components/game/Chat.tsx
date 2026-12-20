@@ -4,6 +4,7 @@ import { SendHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { ChatEntry } from "@/lib/game/reducer";
+import { seatTextColor } from "@/lib/players";
 import styles from "./Game.module.css";
 
 const MAX = 300;
@@ -38,7 +39,7 @@ export function Chat({
         <ol ref={list} className={styles.chatList}>
           {entries.map((m) => (
             <li key={m.id}>
-              <b style={{ color: m.seat != null ? colors[m.seat] : undefined }}>{m.username}</b> {m.text}
+              <b style={{ color: m.seat != null ? seatTextColor(colors[m.seat]) : undefined }}>{m.username}</b> {m.text}
             </li>
           ))}
         </ol>

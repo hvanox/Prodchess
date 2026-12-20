@@ -164,7 +164,7 @@ function onServer(state: GameState, msg: IncomingMessage, at: number): GameState
         ...state,
         pending: null,
         error: code,
-        needsResync: state.needsResync || code === "stale_ply" || code === "player_out",
+        needsResync: state.needsResync || code === "stale_ply" || code === "player_out" || code === "not_your_turn",
       };
     }
     default:

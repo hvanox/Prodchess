@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { ButtonLink, Button } from "@/components/ui/Button";
+import { seatChipStyle } from "@/lib/players";
 import styles from "./Game.module.css";
 
 export function Results({
@@ -21,8 +22,12 @@ export function Results({
   const t = useTranslations("Game.over");
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
   const sorted = [...results].sort((a, b) => a.place - b.place);
-  const mine = game.yourSeat != null ? results.find((r) => r.seat === game.yourSeat) : null;
 
   return (
     <section className={styles.results} role="dialog" aria-modal="false" aria-labelledby="results-title">
@@ -30,7 +35,6 @@ export function Results({
         <h2 id="results-title" ref={heading} tabIndex={-1} className={styles.resultsTitle}>
           {t("title")}
         </h2>
-        {mine && <p className={styles.resultsMine}>{t("you", { n: mine.place })}</p>}
         <table className={styles.resultsTable}>
           <thead>
             <tr>
@@ -53,7 +57,7 @@ export function Results({
                   <td className={`num ${styles.place}`}>{r.place}</td>
                   <td>
                     <span className={styles.resultsPlayer}>
-                      <i style={{ background: colors[r.seat] }} aria-hidden />
+                      <i style={seatChipStyle(colors[r.seat])} aria-hidden />
                       <Avatar username={user} size={28} />
                       {user}
                     </span>

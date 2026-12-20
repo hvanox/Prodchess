@@ -179,11 +179,14 @@
       "rating": "Rating",
       "again": "Play again",
       "toBoard": "View the board",
-      "you": "Your place: {n}"
+      "you": "Your place: {n}",
+      "winner": "Winner: {name}",
+      "show": "Results"
     },
     "loading": "Loading the game…",
     "notFound": "Game not found.",
     "demoTitle": "Demo games",
-    "demoNote": "Run on mocks, no server needed."
+    "demoNote": "Run on mocks, no server needed.",
+    "spectatingShort": "Spectator"
   }
 }

@@ -4,6 +4,7 @@ import type { GameSnapshot, SeatState } from "@prod-chess/contracts";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/Avatar";
 import { formatClock } from "@/lib/game/format";
+import { seatChipStyle } from "@/lib/players";
 import styles from "./Game.module.css";
 
 export function SeatList({
@@ -20,7 +21,7 @@ export function SeatList({
 }) {
   const t = useTranslations("Game");
   return (
-    <ol className={styles.seats}>
+    <ol className={styles.seats} data-dense={game.seats.length >= 6 ? "" : undefined}>
       {game.seats.map((s: SeatState) => {
         const active = !finished && s.status === "alive" && game.turnSeat === s.seat;
         const ms = clock(s.seat);
@@ -34,7 +35,7 @@ export function SeatList({
             data-low={active && ms < 20_000 ? "" : undefined}
             aria-current={active ? "step" : undefined}
           >
-            <span className={`num ${styles.seatNo}`} style={{ background: colors[s.seat] }}>
+            <span className={`num ${styles.seatNo}`} style={seatChipStyle(colors[s.seat])}>
               {s.seat + 1}
             </span>
             <Avatar username={name} size={28} />

@@ -38,7 +38,8 @@ const PROMO_ORDER: PieceType[] = ["Q", "R", "B", "N"];
 /** Move animation length (spec §5: ≤ 150–200 ms, never blocks input). */
 export const MOVE_MS = 160;
 
-const DEAD_COLOR = "#6d6c72";
+/** Pieces of an eliminated seat: obstacles, so full opacity and a clear grey (ink-3). */
+const DEAD_COLOR = "#8a8882";
 
 export function Board({
   geometry,
@@ -325,26 +326,6 @@ export function Board({
           })}
         </g>
 
-        {labels.length > 0 && (
-          <g className={styles.seatLabels} aria-hidden>
-            {labels.map((l) => (
-              <g
-                key={l.seat}
-                data-seat-label={l.seat}
-                data-turn={turnSeat === l.seat ? "" : undefined}
-                data-out={outSeats.includes(l.seat) ? "" : undefined}
-                transform={`translate(${l.c[0]} ${l.c[1]})`}
-              >
-                <circle r={l.r * 1.35} className={styles.seatRing} />
-                <circle r={l.r} fill={colors[l.seat]} />
-                <text y={l.r * 0.36} fontSize={l.r * 1.05} className={styles.seatNum}>
-                  {l.seat + 1}
-                </text>
-              </g>
-            ))}
-          </g>
-        )}
-
         <g className={styles.targets} aria-hidden>
           {[...targets.keys()].map((id) => {
             const c = laid.byId.get(id);
@@ -357,6 +338,36 @@ export function Board({
           })}
         </g>
       </svg>
+
+      {/* Seat numbers as HTML so they keep a readable size on small boards (min 22px). */}
+      {labels.length > 0 && (
+        <div className={styles.seatLabels} aria-hidden>
+          {labels.map((l) => {
+            const color = colors[l.seat];
+            const dark = luminance(color) < 0.2;
+            return (
+              <span
+                key={l.seat}
+                data-seat-label={l.seat}
+                data-turn={turnSeat === l.seat ? "" : undefined}
+                data-out={outSeats.includes(l.seat) ? "" : undefined}
+                data-dark={dark ? "" : undefined}
+                className={`num ${styles.seatLabel}`}
+                style={
+                  {
+                    left: `${((l.c[0] - vx) / vw) * 100}%`,
+                    top: `${((l.c[1] - vy) / vh) * 100}%`,
+                    "--d": ((2 * l.r) / vw) * 100,
+                    background: color,
+                  } as React.CSSProperties
+                }
+              >
+                {l.seat + 1}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       {promo && promoCell && (
         <div

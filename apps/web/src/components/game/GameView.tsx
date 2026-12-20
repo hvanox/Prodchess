@@ -1,10 +1,10 @@
 "use client";
 
 import type { BoardGeometry } from "@prod-chess/contracts";
-import { Flag, WifiOff } from "lucide-react";
+import { Flag, Trophy, WifiOff } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Board } from "@/components/board/Board";
 import { Button } from "@/components/ui/Button";
 import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "@/lib/board-fixtures";
@@ -34,6 +34,7 @@ export function GameView() {
   const { state, status, move, resign, chat, dismissError } = useGame(id);
   const [confirmResign, setConfirmResign] = useState(false);
   const [showResults, setShowResults] = useState(true);
+  const resultsButton = useRef<HTMLButtonElement>(null);
   const g = state.game;
   const now = useNow(!!g && state.clock.running);
 
@@ -60,6 +61,15 @@ export function GameView() {
   const yourTurn = !spectator && g.turnSeat === you && g.seats[you].status === "alive" && !state.results;
   const offline = status !== "open";
   const turnName = g.seats[g.turnSeat]?.user.username ?? "";
+  const winner = state.results?.find((r) => r.place === 1);
+  const mine = state.results && you != null ? state.results.find((r) => r.seat === you) : null;
+  const headline = state.results
+    ? mine
+      ? t("over.you", { n: mine.place })
+      : t("over.winner", { name: (winner && g.seats[winner.seat]?.user.username) ?? "—" })
+    : yourTurn
+      ? t("yourTurn")
+      : t("turnOf", { name: turnName });
 
   return (
     <div className={`${styles.page}`}>
@@ -79,7 +89,16 @@ export function GameView() {
             outSeats={g.seats.filter((s) => s.status === "out").map((s) => s.seat)}
           />
           {state.results && showResults && (
-            <Results results={state.results} game={g} colors={colors} onClose={() => setShowResults(false)} />
+            <Results
+              results={state.results}
+              game={g}
+              colors={colors}
+              onClose={() => {
+                setShowResults(false);
+                // return focus to the button that reopens the results
+                requestAnimationFrame(() => resultsButton.current?.focus());
+              }}
+            />
           )}
         </div>
       </div>
@@ -89,6 +108,7 @@ export function GameView() {
           <div className={styles.metaRow}>
             <span className={styles.mode}>{tm(g.mode)}</span>
             <span className={`num ${styles.round}`}>{t("round", { n: g.round })}</span>
+            {spectator && <span className={styles.watchTag}>{t("spectatingShort")}</span>}
             <span className={styles.conn} data-status={status} role="status">
               {offline && <WifiOff size={14} aria-hidden />}
               {t(`status.${status}`)}
@@ -96,7 +116,7 @@ export function GameView() {
           </div>
           <div className={styles.turnRow}>
             <p className={styles.turn} data-yours={yourTurn ? "" : undefined} aria-live="polite">
-              {state.results ? t("over.title") : spectator ? `${t("spectating")} · ${t("turnOf", { name: turnName })}` : yourTurn ? t("yourTurn") : t("turnOf", { name: turnName })}
+              {headline}
             </p>
             {!spectator && !state.results && g.seats[you].status === "alive" && (
               <div className={styles.resign}>
@@ -122,6 +142,11 @@ export function GameView() {
                   </Button>
                 )}
               </div>
+            )}
+            {state.results && !showResults && (
+              <Button ref={resultsButton} variant="dark" icon={<Trophy size={16} aria-hidden />} onClick={() => setShowResults(true)}>
+                {t("over.show")}
+              </Button>
             )}
           </div>
           <div className={styles.toast} role="alert">

@@ -82,7 +82,8 @@ describe("gameReducer", () => {
     s = gameReducer(s, { type: "server", msg: msg(notTurnJson), at: 1600 });
     expect(s.pending).toBeNull();
     expect(s.error).toBe("not_your_turn");
-    expect(s.needsResync).toBe(false);
+    // the offered moves were stale: fetch the real position
+    expect(s.needsResync).toBe(true);
     expect(gameReducer(s, { type: "dismissError" }).error).toBeNull();
   });
 
