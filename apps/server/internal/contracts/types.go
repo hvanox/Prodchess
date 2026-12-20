@@ -288,6 +288,17 @@ type GameMoved struct {
 	Events     []GameEvent `json:"events"`
 }
 
+// GameUpdate is a state change without a move (resign, flag, disconnect).
+type GameUpdate struct {
+	GameID     string      `json:"gameId"`
+	Ply        int         `json:"ply"`
+	ClocksMs   []int64     `json:"clocksMs"`
+	TurnSeat   int         `json:"turnSeat"`
+	Round      int         `json:"round"`
+	LegalMoves []LegalMove `json:"legalMoves,omitempty"`
+	Events     []GameEvent `json:"events"`
+}
+
 type GameOver struct {
 	GameID  string       `json:"gameId"`
 	Results []SeatResult `json:"results"`
