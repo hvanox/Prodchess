@@ -104,10 +104,6 @@ func (g *Game) InCheck(seat int) bool { return len(g.checkers(seat)) > 0 }
 func (g *Game) enemies(a, b int) bool { return a != b && (!g.teams || a%2 != b%2) }
 func (g *Game) Teams() bool           { return g.teams }
 func (g *Game) EndReason() string     { return g.reason }
-func (g *Game) cell(id string) int    { i, _ := g.b.Index(id); return i }
-func (g *Game) at(c int) *piece       { return g.sq[c] }
-func (g *Game) Team(seat int) int     { return seat % 2 }
-func (g *Game) NumSeats() int         { return len(g.seats) }
 
 // Pieces lists the board in contract form (grey pieces have Dead=true).
 func (g *Game) Pieces() []contracts.Piece {
@@ -201,7 +197,7 @@ func (g *Game) canLand(to, seat int) (ok, capture bool) {
 	if q == nil {
 		return true, false
 	}
-	if q.seat == seat || (q.grey == false && !g.enemies(q.seat, seat)) {
+	if q.seat == seat || (!q.grey && !g.enemies(q.seat, seat)) { // never own or a living ally's
 		return false, false
 	}
 	return true, true
@@ -342,7 +338,7 @@ func (g *Game) apply(m Move) *piece {
 		r.moved = true
 		g.sq[rf], g.sq[rt] = nil, &r
 	}
-	if p.typ == 'P' && !p.crossed && g.crossesTo(m) {
+	if p.typ == 'P' && !p.crossed && g.pawnCrosses(m) {
 		p.crossed = true
 	}
 	if m.Promo != 0 {
@@ -353,21 +349,10 @@ func (g *Game) apply(m Move) *piece {
 	return captured
 }
 
-// crossesTo reports whether a pawn step from→to goes through the centre.
-func (g *Game) crossesTo(m Move) bool {
-	for d := range Dir(8) {
-		if to, _, ok := g.b.Step(m.From, d); ok && to == m.To {
-			return g.b.Crosses(m.From, d)
-		}
-		if g.sq[m.From] != nil && !g.sq[m.From].crossed && d == In {
-			if mid, nd, ok := g.b.Step(m.From, In); ok {
-				if to2, _, ok := g.b.Step(mid, nd); ok && to2 == m.To {
-					return g.b.Crosses(m.From, In) || g.b.Crosses(mid, nd)
-				}
-			}
-		}
-	}
-	return false
+// pawnCrosses reports whether an uncrossed pawn's move goes through the centre: pawns only
+// move inward until then, so crossing is exactly a move from row 6 onto row 6.
+func (g *Game) pawnCrosses(m Move) bool {
+	return g.b.Cells[m.From].Row == Rows && g.b.Cells[m.To].Row == Rows
 }
 
 func (g *Game) clone() *Game {
@@ -468,10 +453,10 @@ func (g *Game) advance() []contracts.GameEvent {
 	n := len(g.seats)
 	for i := 1; i <= n; i++ {
 		next := (g.turn + i) % n
-		if next <= g.turn {
-			g.round++
-		}
 		if g.seats[next].alive {
+			if next <= g.turn {
+				g.round++
+			}
 			g.turn = next
 			return nil
 		}
