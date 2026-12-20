@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/prod-chess/server/internal/auth"
+	"github.com/prod-chess/server/internal/contracts"
 	"github.com/prod-chess/server/internal/db"
 	"github.com/prod-chess/server/internal/game"
 	"github.com/prod-chess/server/internal/httpapi"
@@ -56,6 +57,14 @@ func main() {
 			os.Exit(1)
 		}
 		slog.Info("live games recovered", "count", n)
+		if os.Getenv("DEV_ENDPOINTS") == "1" {
+			svc := deps.Auth
+			deps.Dev = &httpapi.DevDeps{Games: games, User: func(ctx context.Context, name string) (contracts.User, error) {
+				p, err := svc.Profile(ctx, name)
+				return p.User, err
+			}}
+			slog.Warn("DEV_ENDPOINTS=1: development routes enabled under /api/v1/dev")
+		}
 	} else {
 		slog.Warn("DATABASE_URL not set: auth and profile routes are disabled")
 	}

@@ -33,6 +33,7 @@ services:
       REDIS_URL: ${REDIS_URL}
       SESSION_SECRET: ${SESSION_SECRET}
       WS_ORIGINS: "localhost:3000"
+      DEV_ENDPOINTS: "1" # dev-only routes under /api/v1/dev; never set in production
     ports: ["8080:8080"]
     volumes:
       - ../apps/server:/repo/apps/server

@@ -15,6 +15,8 @@ type Deps struct {
 	Auth    *auth.Service
 	// SecureCookies sets the Secure flag on the session cookie (behind TLS).
 	SecureCookies bool
+	// Dev enables development-only routes under /api/v1/dev; nil in production.
+	Dev *DevDeps
 }
 
 // NewRouter returns the root HTTP handler for the server.
@@ -30,6 +32,9 @@ func NewRouter(d Deps) http.Handler {
 		mux.HandleFunc("POST /api/v1/auth/logout", a.logout)
 		mux.HandleFunc("GET /api/v1/me", a.me)
 		mux.HandleFunc("GET /api/v1/users/{username}", a.profile)
+	}
+	if d.Dev != nil {
+		mux.HandleFunc("POST /api/v1/dev/games", d.Dev.createGame)
 	}
 	mux.Handle("GET /ws", ws.Handler(d.Hub))
 	return mux
