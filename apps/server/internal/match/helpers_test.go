@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -128,3 +129,5 @@ func qj(mode contracts.Mode, n string) contracts.QueueJoin {
 	}
 	return q
 }
+
+func toLower(s string) string { return strings.ToLower(s) }

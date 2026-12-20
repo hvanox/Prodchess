@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/prod-chess/server/internal/auth"
+	"github.com/prod-chess/server/internal/match"
 	"github.com/prod-chess/server/internal/ws"
 )
 
@@ -17,6 +18,8 @@ type Deps struct {
 	SecureCookies bool
 	// Dev enables development-only routes under /api/v1/dev; nil in production.
 	Dev *DevDeps
+	// Lobbies serves private lobbies (needs Auth for the session user).
+	Lobbies *match.Lobbies
 }
 
 // NewRouter returns the root HTTP handler for the server.
@@ -32,6 +35,11 @@ func NewRouter(d Deps) http.Handler {
 		mux.HandleFunc("POST /api/v1/auth/logout", a.logout)
 		mux.HandleFunc("GET /api/v1/me", a.me)
 		mux.HandleFunc("GET /api/v1/users/{username}", a.profile)
+		if d.Lobbies != nil {
+			l := &lobbyAPI{lobbies: d.Lobbies, user: SessionUser(d.Auth)}
+			mux.HandleFunc("POST /api/v1/lobbies", l.create)
+			mux.HandleFunc("GET /api/v1/lobbies/{code}", l.get)
+		}
 	}
 	if d.Dev != nil {
 		mux.HandleFunc("POST /api/v1/dev/games", d.Dev.createGame)
