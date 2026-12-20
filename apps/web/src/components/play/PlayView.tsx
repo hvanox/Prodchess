@@ -72,7 +72,7 @@ export function PlayView() {
             <Searching state={queue.state} status={queue.status} onCancel={queue.leave} />
           ) : (
             <>
-              <section className={`${styles.card} ${styles.findCard}`} aria-labelledby="find-title">
+              <section className={styles.card} aria-labelledby="find-title">
                 <h2 id="find-title" className="visually-hidden">
                   {t("find")}
                 </h2>
