@@ -1,4 +1,4 @@
-import { IncomingMessage } from "@/lib/ws/incoming";
+import { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
 import { describe, expect, it } from "vitest";
 import snapshotJson from "@prod-chess/contracts/fixtures/ws/s2c/game.snapshot.ffa8.json";
 import movedJson from "@prod-chess/contracts/fixtures/ws/s2c/game.moved.json";
