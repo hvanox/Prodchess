@@ -49,7 +49,8 @@ export const GameSnapshot = z.strictObject({
 });
 export type GameSnapshot = z.infer<typeof GameSnapshot>;
 
-export const OutReason = z.enum(["mate", "stalemate", "king_captured", "resign", "flag", "disconnect"]);
+/** no_first_move: the player did not make a first move within the first-move window (30 s) */
+export const OutReason = z.enum(["mate", "stalemate", "king_captured", "resign", "flag", "disconnect", "no_first_move"]);
 export type OutReason = z.infer<typeof OutReason>;
 
 export const GameEvent = z.discriminatedUnion("k", [

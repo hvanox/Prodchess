@@ -212,7 +212,7 @@ func TestNeverConnectedPlayerTimesOut(t *testing.T) {
 	e.clock.Advance(31 * time.Second) // seat 2's first-move window
 	e.watch(t, -1)
 	up := last[contracts.GameUpdate](t, s0, "game.update")
-	if up.Events[0].Seat != 2 || *up.Events[0].Reason != "disconnect" {
+	if up.Events[0].Seat != 2 || *up.Events[0].Reason != "no_first_move" {
 		t.Fatalf("update %+v", up)
 	}
 }

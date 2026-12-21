@@ -102,7 +102,7 @@ func (a *actor) nextDeadline() (seat int, at time.Time, reason string) {
 		if a.firstMoved[t] {
 			seat, at, reason = t, a.turnStart.Add(time.Duration(a.clocks[t])*time.Millisecond), "flag"
 		} else {
-			seat, at, reason = t, a.turnStart.Add(a.m.FirstMoveTimeout), "first_move"
+			seat, at, reason = t, a.turnStart.Add(a.m.FirstMoveTimeout), "no_first_move"
 		}
 	}
 	// before its first move a seat is handled by the first-move window, not the disconnect timer
@@ -252,12 +252,11 @@ func (a *actor) resign(u *contracts.User) error {
 	return nil
 }
 
-// eliminate knocks seat out without a move at time t. reason "first_move" (missed the first-move
-// window) is reported as "disconnect" and aborts a 1v1 game.
+// eliminate knocks seat out without a move at time t. "no_first_move" (missed the first-move
+// window) aborts a 1v1 game.
 func (a *actor) eliminate(seat int, reason string, t time.Time) {
 	a.settle(t)
-	if reason == "first_move" {
-		reason = "disconnect"
+	if reason == "no_first_move" {
 		a.aborted = a.spec.Mode == contracts.Mode1v1
 	}
 	if reason == "flag" {

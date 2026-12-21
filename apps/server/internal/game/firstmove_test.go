@@ -46,7 +46,7 @@ func TestFirstMoveTimeoutAborts1v1(t *testing.T) {
 		e.clock.Advance(2 * time.Second)
 		e.watch(t, -1)
 		up := last[contracts.GameUpdate](t, b, "game.update")
-		if up.Events[0].Seat != late || *up.Events[0].Reason != "disconnect" {
+		if up.Events[0].Seat != late || *up.Events[0].Reason != "no_first_move" {
 			t.Fatalf("late=%d update %+v", late, up)
 		}
 		over := last[contracts.GameOver](t, w, "game.over")
@@ -66,7 +66,7 @@ func TestFirstMoveTimeoutKnocksOutInFFA(t *testing.T) {
 	e.clock.Advance(31 * time.Second) // seat 1 never moves
 	e.watch(t, -1)
 	up := last[contracts.GameUpdate](t, s[0], "game.update")
-	if up.Events[0].Seat != 1 || *up.Events[0].Reason != "disconnect" || up.TurnSeat != 2 {
+	if up.Events[0].Seat != 1 || *up.Events[0].Reason != "no_first_move" || up.TurnSeat != 2 {
 		t.Fatalf("update %+v", up)
 	}
 	if s[2].take("game.over") != nil {
