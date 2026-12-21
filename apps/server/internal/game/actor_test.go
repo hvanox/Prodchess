@@ -301,3 +301,22 @@ func TestFlagAgainstBareKingIsDraw(t *testing.T) {
 		t.Fatalf("draw statuses %+v", snap.Seats)
 	}
 }
+
+func TestSpectatorFollowsLiveGame(t *testing.T) {
+	e := newEnv(t, "ffa", 4, blitz)
+	for i := range 4 {
+		e.watch(t, i)
+	}
+	spec := e.watch(t, -1)
+	if err := e.move(0, 0, "s0r2c5", "s0r4c5"); err != nil {
+		t.Fatal(err)
+	}
+	mv := last[contracts.GameMoved](t, spec, "game.moved")
+	if mv.Ply != 1 || mv.LegalMoves != nil {
+		t.Fatalf("spectator frame %+v", mv)
+	}
+	_ = e.m.Resign(&e.users[3], e.id)
+	if up := last[contracts.GameUpdate](t, spec, "game.update"); *up.Events[0].Reason != "resign" {
+		t.Fatalf("spectator update %+v", up)
+	}
+}

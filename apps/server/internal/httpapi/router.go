@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/prod-chess/server/internal/auth"
+	"github.com/prod-chess/server/internal/history"
 	"github.com/prod-chess/server/internal/match"
 	"github.com/prod-chess/server/internal/ws"
 )
@@ -20,6 +21,8 @@ type Deps struct {
 	Dev *DevDeps
 	// Lobbies serves private lobbies (needs Auth for the session user).
 	Lobbies *match.Lobbies
+	// History serves game history, records, the leaderboard and live games.
+	History *history.Service
 }
 
 // NewRouter returns the root HTTP handler for the server.
@@ -40,6 +43,13 @@ func NewRouter(d Deps) http.Handler {
 			mux.HandleFunc("POST /api/v1/lobbies", l.create)
 			mux.HandleFunc("GET /api/v1/lobbies/{code}", l.get)
 		}
+	}
+	if d.History != nil {
+		h := &historyAPI{svc: d.History}
+		mux.HandleFunc("GET /api/v1/users/{username}/games", h.userGames)
+		mux.HandleFunc("GET /api/v1/games/{id}", h.game)
+		mux.HandleFunc("GET /api/v1/leaderboard", h.leaderboard)
+		mux.HandleFunc("GET /api/v1/live", h.live)
 	}
 	if d.Dev != nil {
 		mux.HandleFunc("POST /api/v1/dev/games", d.Dev.createGame)
