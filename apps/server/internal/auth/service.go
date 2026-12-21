@@ -163,6 +163,7 @@ func (s *Service) UserBySession(ctx context.Context, token string) (contracts.Us
 }
 
 // Profile returns the public profile; ratings default to 1500/350 for modes never played.
+// Rating.games counts rated games in the mode; stats count every finished game.
 func (s *Service) Profile(ctx context.Context, username string) (contracts.Profile, error) {
 	var p contracts.Profile
 	if !usernameRe.MatchString(username) {
@@ -179,22 +180,30 @@ func (s *Service) Profile(ctx context.Context, username string) (contracts.Profi
 	}
 	p.User.CreatedAt = formatTime(created)
 	byMode := map[contracts.Mode]contracts.Rating{}
-	rows, err := s.DB.Query(ctx, `SELECT mode, rating, rd, games, wins FROM ratings WHERE user_id = $1`, p.User.ID)
+	rows, err := s.DB.Query(ctx, `SELECT mode, rating, rd, games FROM ratings WHERE user_id = $1`, p.User.ID)
 	if err != nil {
 		return p, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var r contracts.Rating
-		var wins int
-		if err := rows.Scan(&r.Mode, &r.Rating, &r.RD, &r.Games, &wins); err != nil {
+		if err := rows.Scan(&r.Mode, &r.Rating, &r.RD, &r.Games); err != nil {
 			return p, err
 		}
 		byMode[r.Mode] = r
-		p.Stats.Played += r.Games
-		p.Stats.Won += wins
 	}
 	if err := rows.Err(); err != nil {
+		return p, err
+	}
+	// played: finished games, rated or not (aborted ones never started); won: first place
+	// while someone placed lower (a draw is not a win)
+	err = s.DB.QueryRow(ctx, `
+		SELECT count(*),
+		       count(*) FILTER (WHERE (g.results -> gs.seat ->> 'place')::int = 1
+		                          AND jsonb_path_exists(g.results, '$[*] ? (@.place > 1)'))
+		FROM games g JOIN game_seats gs ON gs.game_id = g.id
+		WHERE gs.user_id = $1 AND g.status = 'finished'`, p.User.ID).Scan(&p.Stats.Played, &p.Stats.Won)
+	if err != nil {
 		return p, err
 	}
 	for _, m := range Modes {
