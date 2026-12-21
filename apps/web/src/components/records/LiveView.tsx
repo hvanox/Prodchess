@@ -92,7 +92,7 @@ export function LiveView() {
           ) : (
             <ol className={l.list}>
               {games.map((g) => (
-                <LiveRow key={g.id} game={g} />
+                <LiveRow key={g.id} game={g} now={live.at} />
               ))}
             </ol>
           )}
@@ -103,7 +103,8 @@ export function LiveView() {
   );
 }
 
-function LiveRow({ game }: { game: GameSummary }) {
+/** `now`: when the list was fetched, so "started 4 minutes ago" moves on with each refresh. */
+function LiveRow({ game, now }: { game: GameSummary; now: number }) {
   const t = useTranslations("Live");
   const tm = useTranslations("Modes");
   const format = useFormatter();
@@ -124,7 +125,7 @@ function LiveRow({ game }: { game: GameSummary }) {
         <span className={styles.badge} data-tone={game.rated ? "rated" : undefined}>
           {game.rated ? t("rated") : t("casual")}
         </span>
-        <span className={l.ago}>{t("started", { ago: format.relativeTime(new Date(game.startedAt)) })}</span>
+        <span className={l.ago}>{t("started", { ago: format.relativeTime(new Date(game.startedAt), now) })}</span>
         <span className={l.watch}>
           <Eye size={16} strokeWidth={2.2} aria-hidden /> {t("watch")}
         </span>

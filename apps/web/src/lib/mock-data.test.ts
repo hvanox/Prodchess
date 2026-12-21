@@ -1,5 +1,8 @@
 import { GameRecord, GamesPage, Leaderboard, LiveGames, Profile } from "@prod-chess/contracts";
 import { describe, expect, it } from "vitest";
+import { startingPieces } from "@/components/board/demo";
+import { CLASSIC_BOARD } from "./board-fixtures";
+import { positionsFor } from "./replay/replay";
 import { gamesPageFor, leaderboardFor, liveGames, MOCK_MISSING_USER, profileFor, recordFor } from "./mock-data";
 
 describe("mock data", () => {
@@ -31,8 +34,25 @@ describe("mock data", () => {
       expect(rec.summary).toEqual(g);
       expect(rec.moves.length).toBeGreaterThan(10);
       expect(rec.results).toHaveLength(g.players.length);
+      if (g.rated) {
+        const won = rec.results!.find((x) => x.place === 1)!;
+        const last = rec.results!.reduce((a, b) => (b.place > a.place ? b : a));
+        expect(won.ratingDelta!).toBeGreaterThan(0);
+        expect(last.ratingDelta!).toBeLessThan(0);
+      }
     }
     expect(recordFor("nope")).toBeNull();
+  });
+
+  it("promotes a classic pawn that reaches the last rank", () => {
+    for (const g of gamesPageFor("hqyoto", null).items.filter((x) => x.mode === "1v1")) {
+      const rec = recordFor(g.id)!;
+      const positions = positionsFor(startingPieces(CLASSIC_BOARD), rec.moves);
+      rec.moves.forEach((m, i) => {
+        const mover = positions[i].find((p) => p.cell === m.from);
+        if (mover?.type === "P" && /^[a-h][18]$/.test(m.to)) expect(m.promo).toBe("Q");
+      });
+    }
   });
 
   it("lists live games as contract data", () => {

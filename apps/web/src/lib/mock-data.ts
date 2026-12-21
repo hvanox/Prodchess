@@ -134,15 +134,26 @@ export function recordFor(id: string): GameRecord | null {
     if (!legal.length) continue;
     const caps = legal.filter((mv) => pieces.some((p) => p.cell === mv.to));
     const pick = caps.length && r() < 0.5 ? caps[Math.floor(r() * caps.length)] : legal[Math.floor(r() * legal.length)];
-    const rec: MoveRecord = { ply: moves.length, seat, from: pick.from, to: pick.to, atMs: moves.length * 2400 + Math.floor(r() * 2000) };
+    const pawn = pieces.find((p) => p.cell === pick.from)?.type === "P";
+    const promo = pawn && /^[a-h][18]$/.test(pick.to) ? ("Q" as const) : undefined;
+    const rec: MoveRecord = {
+      ply: moves.length,
+      seat,
+      from: pick.from,
+      to: pick.to,
+      atMs: moves.length * 2400 + Math.floor(r() * 2000),
+      ...(promo ? { promo } : {}),
+    };
     moves.push(rec);
     pieces = positionsFor(pieces, [rec])[1];
   }
+  // Winners gain, losers lose: centred on the middle place (teams have places 1 and 2 only).
+  const mid = (Math.max(...s.players.map((p) => p.place ?? 1)) + 1) / 2;
   const results = s.players.map((p) => ({
     seat: p.seat,
     place: p.place ?? p.seat + 1,
     points: s.mode === "1v1" ? 0 : Math.max(0, 30 - (p.place ?? 1) * 4 + (p.seat % 3)),
-    ...(s.rated ? { ratingDelta: Math.round((seats / 2 - (p.place ?? 1) + 0.5) * 9) } : {}),
+    ...(s.rated ? { ratingDelta: Math.round((mid - (p.place ?? 1)) * 18) } : {}),
   }));
   return { summary: s, timeControl: { initialSec: 180, incrementSec: 5 }, moves, results };
 }

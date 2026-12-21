@@ -218,6 +218,7 @@
 @media (max-width: 900px) {
   .page {
     grid-template-columns: 1fr;
+    min-height: 0;
   }
   .boardWrap {
     width: min(100%, 640px);
@@ -230,5 +231,13 @@
   }
   .moves {
     max-height: 320px;
+  }
+}
+@media (max-width: 560px) {
+  .move {
+    grid-template-columns: 24px 8px minmax(0, 1fr) auto;
+  }
+  .moveAt {
+    display: none;
   }
 }

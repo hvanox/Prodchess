@@ -103,7 +103,7 @@
 }
 .row {
   display: grid;
-  grid-template-columns: 40px 140px minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 40px 140px minmax(0, 1fr) 112px 200px auto;
   align-items: center;
   gap: 18px;
   min-height: 80px;
@@ -118,6 +118,9 @@ li:first-child > .row {
 }
 .row:hover {
   background: var(--surface);
+}
+.row > :nth-child(4) {
+  justify-self: start;
 }
 .rowGlyph {
   width: 40px;
