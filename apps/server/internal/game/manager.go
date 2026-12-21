@@ -27,6 +27,8 @@ type Manager struct {
 	DisconnectTimeout time.Duration
 	// FinishedTTL keeps a finished game in memory for late watchers and moves.
 	FinishedTTL time.Duration
+	// FirstMoveTimeout is how long a seat may take over its first move (clock not running yet).
+	FirstMoveTimeout time.Duration
 
 	mu    sync.Mutex
 	games map[string]*actor
@@ -38,7 +40,7 @@ func NewManager(store Store, clock Clock) *Manager {
 	if clock == nil {
 		clock = realClock{}
 	}
-	return &Manager{store: store, clock: clock, DisconnectTimeout: 60 * time.Second, FinishedTTL: 5 * time.Minute, games: map[string]*actor{}, newEngine: NewEngine}
+	return &Manager{store: store, clock: clock, DisconnectTimeout: 60 * time.Second, FinishedTTL: 5 * time.Minute, FirstMoveTimeout: 30 * time.Second, games: map[string]*actor{}, newEngine: NewEngine}
 }
 
 func newGameID() string {

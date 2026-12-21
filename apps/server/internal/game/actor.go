@@ -21,8 +21,12 @@ type actor struct {
 	subs      map[Sink]int
 	online    []int       // open sockets per seat
 	discoAt   []time.Time // disconnect deadline per seat, zero if online
-	seq       int
-	overAt    time.Time
+	// firstMoved: the seat has made its first move, so its clock and disconnect timer run.
+	firstMoved []bool
+	aborted    bool // 1v1 cancelled: a player never made a first move
+	seq        int
+	overAt     time.Time
+	chatLog    map[string][]time.Time // recent message times per user (rate limit)
 
 	cmds chan func()
 	quit chan struct{}
@@ -33,7 +37,7 @@ func newActor(m *Manager, g SavedGame, eng Engine) *actor {
 	n := g.Spec.N
 	a := &actor{
 		id: g.ID, spec: g.Spec, eng: eng, m: m, started: g.StartedAt, turnStart: now,
-		clocks: make([]int64, n), subs: map[Sink]int{}, online: make([]int, n), discoAt: make([]time.Time, n),
+		clocks: make([]int64, n), subs: map[Sink]int{}, online: make([]int, n), discoAt: make([]time.Time, n), firstMoved: make([]bool, n),
 		seq: len(g.Log), cmds: make(chan func()), quit: make(chan struct{}),
 	}
 	for i := range a.clocks {
@@ -41,6 +45,11 @@ func newActor(m *Manager, g SavedGame, eng Engine) *actor {
 	}
 	if len(g.Log) > 0 {
 		copy(a.clocks, g.Log[len(g.Log)-1].ClocksMs)
+	}
+	for _, r := range g.Log {
+		if r.Kind == "move" {
+			a.firstMoved[r.Seat] = true
+		}
 	}
 	for i := range a.discoAt {
 		a.discoAt[i] = now.Add(m.DisconnectTimeout)
@@ -90,10 +99,15 @@ func (a *actor) nextDeadline() (seat int, at time.Time, reason string) {
 		return
 	}
 	if t := a.eng.Turn(); a.eng.Alive(t) {
-		seat, at, reason = t, a.turnStart.Add(time.Duration(a.clocks[t])*time.Millisecond), "flag"
+		if a.firstMoved[t] {
+			seat, at, reason = t, a.turnStart.Add(time.Duration(a.clocks[t])*time.Millisecond), "flag"
+		} else {
+			seat, at, reason = t, a.turnStart.Add(a.m.FirstMoveTimeout), "first_move"
+		}
 	}
+	// before its first move a seat is handled by the first-move window, not the disconnect timer
 	for s, d := range a.discoAt {
-		if !d.IsZero() && a.eng.Alive(s) && (seat < 0 || d.Before(at)) {
+		if !d.IsZero() && a.firstMoved[s] && a.eng.Alive(s) && (seat < 0 || d.Before(at)) {
 			seat, at, reason = s, d, "disconnect"
 		}
 	}
@@ -128,13 +142,14 @@ func (a *actor) settle(t time.Time) {
 	if a.eng.Over() {
 		return
 	}
-	turn := a.eng.Turn()
-	a.clocks[turn] = max(0, a.clocks[turn]-ms(t.Sub(a.turnStart)))
+	if turn := a.eng.Turn(); a.firstMoved[turn] {
+		a.clocks[turn] = max(0, a.clocks[turn]-ms(t.Sub(a.turnStart)))
+	}
 	a.turnStart = t
 }
 
 func (a *actor) remaining(seat int, now time.Time) int64 {
-	if !a.eng.Over() && seat == a.eng.Turn() {
+	if !a.eng.Over() && seat == a.eng.Turn() && a.firstMoved[seat] {
 		return max(0, a.clocks[seat]-ms(now.Sub(a.turnStart)))
 	}
 	return a.clocks[seat]
@@ -213,7 +228,10 @@ func (a *actor) move(u *contracts.User, mv contracts.GameMove) error {
 	if err != nil {
 		return err
 	}
-	a.clocks[seat] += int64(a.spec.TimeControl.IncrementSec) * 1000
+	if a.firstMoved[seat] {
+		a.clocks[seat] += int64(a.spec.TimeControl.IncrementSec) * 1000
+	}
+	a.firstMoved[seat] = true
 	a.record(LogRecord{Kind: "move", Seat: seat, From: mv.From, To: mv.To, Promo: mv.Promo, AtMs: ms(now.Sub(a.started)), ClocksMs: a.clocksAt(now)})
 	a.broadcast(now, &contracts.MovedMove{Seat: seat, From: mv.From, To: mv.To, Promo: mv.Promo}, ev)
 	a.finishIfOver(now)
@@ -234,9 +252,14 @@ func (a *actor) resign(u *contracts.User) error {
 	return nil
 }
 
-// eliminate knocks seat out without a move (flag, disconnect, resign) at time t.
+// eliminate knocks seat out without a move at time t. reason "first_move" (missed the first-move
+// window) is reported as "disconnect" and aborts a 1v1 game.
 func (a *actor) eliminate(seat int, reason string, t time.Time) {
 	a.settle(t)
+	if reason == "first_move" {
+		reason = "disconnect"
+		a.aborted = a.spec.Mode == contracts.Mode1v1
+	}
 	if reason == "flag" {
 		a.clocks[seat] = 0
 	}
@@ -263,13 +286,18 @@ func (a *actor) finishIfOver(t time.Time) {
 	}
 	a.overAt = t
 	results := a.eng.Results()
+	if a.aborted {
+		for i := range results {
+			results[i].Place = 1
+		}
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := a.m.store.Finish(ctx, a.id, results, t); err != nil {
+	if err := a.m.store.Finish(ctx, a.id, results, t, a.aborted); err != nil {
 		slog.Error("game finish write failed", "game", a.id, "err", err)
 	}
 	for s := range a.subs {
-		_ = s.Send("game.over", contracts.GameOver{GameID: a.id, Results: results})
+		_ = s.Send("game.over", contracts.GameOver{GameID: a.id, Aborted: a.aborted, Results: results})
 	}
 }
 

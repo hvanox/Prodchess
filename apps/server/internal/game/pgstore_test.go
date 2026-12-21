@@ -69,12 +69,10 @@ func TestRecoverAfterRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := last[contracts.GameSnapshot](t, after, "game.snapshot")
-	// downtime is not charged: seat 2's clock restarts from its value at the last journal entry
-	want.Seats[2].ClockMs = 180000
 	if !reflect.DeepEqual(want, got) {
 		t.Fatalf("snapshot after restart differs\nwant %+v\n got %+v", want, got)
 	}
-	if got.Ply != 2 || got.TurnSeat != 2 || got.Seats[3].Status != "out" || got.Seats[0].ClockMs != 178000 {
+	if got.Ply != 2 || got.TurnSeat != 2 || got.Seats[3].Status != "out" || got.Seats[0].ClockMs != 180000 {
 		t.Fatalf("recovered state %+v", got)
 	}
 	mv(m2, 2, 2, "s2r2c5", "s2r3c5") // the game goes on
@@ -101,5 +99,26 @@ func TestFinishedGameNotRecovered(t *testing.T) {
 	}
 	if n, _ := NewManager(store, newFakeClock()).Recover(context.Background()); n != 0 {
 		t.Fatalf("recovered %d finished games", n)
+	}
+}
+
+func TestAbortedGameStoredUnrated(t *testing.T) {
+	pool := dbtest.New(t)
+	us := dbUsers(t, pool, 2)
+	clock := newFakeClock()
+	m := NewManager(&PGStore{DB: pool}, clock)
+	id, err := m.Create(context.Background(), Spec{Mode: "1v1", TimeControl: blitz, Rated: true, Players: us})
+	if err != nil {
+		t.Fatal(err)
+	}
+	clock.Advance(31 * time.Second)
+	_ = m.Watch(newSink(), nil, id)
+	var status string
+	var rated bool
+	if err := pool.QueryRow(context.Background(), `SELECT status, rated FROM games WHERE id = $1`, id).Scan(&status, &rated); err != nil {
+		t.Fatal(err)
+	}
+	if status != "aborted" || rated {
+		t.Fatalf("status %s rated %v", status, rated)
 	}
 }

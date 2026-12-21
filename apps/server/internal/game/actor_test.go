@@ -96,8 +96,9 @@ func TestClocksIncrement(t *testing.T) {
 	for i := 1; i < 4; i++ {
 		e.watch(t, i)
 	}
+	playFirstRound(t, e)
 	e.clock.Advance(10 * time.Second)
-	if err := e.move(0, 0, "s0r2c5", "s0r4c5"); err != nil {
+	if err := e.move(0, 4, "s0r1c3", "s0r3c4"); err != nil {
 		t.Fatal(err)
 	}
 	mv := last[contracts.GameMoved](t, p0, "game.moved")
@@ -111,11 +112,24 @@ func TestClocksIncrement(t *testing.T) {
 	}
 }
 
+// playFirstRound makes every seat of a 4-seat FFA game play its first move (c5 pawn).
+func playFirstRound(t *testing.T, e *env) {
+	t.Helper()
+	for s := range 4 {
+		sec := "s" + string(rune('0'+s))
+		if err := e.move(s, s, sec+"r2c5", sec+"r3c5"); err != nil {
+			t.Fatalf("seat %d: %v", s, err)
+		}
+	}
+}
+
 func TestFlagEndsOneVsOne(t *testing.T) {
 	e := newEnv(t, "1v1", 2, contracts.TimeControl{InitialSec: 30})
 	w, b := e.watch(t, 0), e.watch(t, 1)
+	_ = e.move(0, 0, "e2", "e4")
+	_ = e.move(1, 1, "e7", "e5")
 	e.clock.Advance(31 * time.Second)
-	if err := e.move(0, 0, "e2", "e4"); !errors.Is(err, ErrPlayerOut) {
+	if err := e.move(0, 2, "g1", "f3"); !errors.Is(err, ErrPlayerOut) {
 		t.Fatalf("move after flag: %v", err)
 	}
 	up := last[contracts.GameUpdate](t, b, "game.update")
@@ -123,8 +137,8 @@ func TestFlagEndsOneVsOne(t *testing.T) {
 		t.Fatalf("update %+v", up)
 	}
 	over := last[contracts.GameOver](t, w, "game.over")
-	if over.Results[1].Place != 1 || over.Results[0].Place != 2 {
-		t.Fatalf("results %+v", over.Results)
+	if over.Aborted || over.Results[1].Place != 1 || over.Results[0].Place != 2 {
+		t.Fatalf("game over %+v", over)
 	}
 	if e.store.finished[e.id] == nil {
 		t.Fatal("finish not stored")
@@ -133,7 +147,10 @@ func TestFlagEndsOneVsOne(t *testing.T) {
 
 func TestFlagWhileDisconnected(t *testing.T) {
 	e := newEnv(t, "1v1", 2, contracts.TimeControl{InitialSec: 30})
-	b := e.watch(t, 1) // white never connects
+	w, b := e.watch(t, 0), e.watch(t, 1)
+	_ = e.move(0, 0, "e2", "e4")
+	_ = e.move(1, 1, "e7", "e5")
+	_ = e.m.Unwatch(w, e.id) // white goes offline on its own clock
 	e.clock.Advance(31 * time.Second)
 	e.watch(t, -1) // any command processes due deadlines
 	up := last[contracts.GameUpdate](t, b, "game.update")
@@ -147,6 +164,10 @@ func ffaAllOnline(t *testing.T) (*env, []*fakeSink) {
 	var s []*fakeSink
 	for i := range 4 {
 		s = append(s, e.watch(t, i))
+	}
+	playFirstRound(t, e)
+	for _, x := range s {
+		x.take("")
 	}
 	return e, s
 }
@@ -186,7 +207,9 @@ func TestNeverConnectedPlayerTimesOut(t *testing.T) {
 	e := newEnv(t, "ffa", 3, contracts.TimeControl{InitialSec: 600})
 	s0 := e.watch(t, 0)
 	e.watch(t, 1)
-	e.clock.Advance(61 * time.Second)
+	_ = e.move(0, 0, "s0r2c5", "s0r3c5")
+	_ = e.move(1, 1, "s1r2c5", "s1r3c5")
+	e.clock.Advance(31 * time.Second) // seat 2's first-move window
 	e.watch(t, -1)
 	up := last[contracts.GameUpdate](t, s0, "game.update")
 	if up.Events[0].Seat != 2 || *up.Events[0].Reason != "disconnect" {
@@ -200,13 +223,14 @@ func TestResignBroadcastsUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 	up := last[contracts.GameUpdate](t, s[3], "game.update")
-	if up.TurnSeat != 0 || up.Ply != 0 || *up.Events[0].Reason != "resign" || up.LegalMoves != nil {
+	if up.TurnSeat != 0 || up.Ply != 4 || *up.Events[0].Reason != "resign" || up.LegalMoves != nil {
 		t.Fatalf("update %+v", up)
 	}
-	if up0 := last[contracts.GameUpdate](t, s[0], "game.update"); len(up0.LegalMoves) != 20 {
+	if up0 := last[contracts.GameUpdate](t, s[0], "game.update"); len(up0.LegalMoves) == 0 {
 		t.Fatal("player to move did not get legal moves")
 	}
-	if recs := e.store.games[e.id].Log; len(recs) != 1 || recs[0].Kind != "out" || recs[0].Reason != "resign" {
+	recs := e.store.games[e.id].Log
+	if r := recs[len(recs)-1]; r.Kind != "out" || r.Reason != "resign" {
 		t.Fatalf("journal %+v", recs)
 	}
 }
@@ -255,8 +279,10 @@ func TestFlagAgainstBareKingIsDraw(t *testing.T) {
 	}
 	e.id = id
 	w, b := e.watch(t, 0), e.watch(t, 1)
-	if err := e.move(0, 0, "e1", "d1"); err != nil {
-		t.Fatal(err)
+	for i, m := range [][2]string{{"e1", "d1"}, {"e8", "d8"}, {"d1", "e1"}} {
+		if err := e.move(i%2, i, m[0], m[1]); err != nil {
+			t.Fatal(err)
+		}
 	}
 	e.clock.Advance(31 * time.Second) // black's flag falls
 	e.watch(t, -1)
@@ -265,8 +291,8 @@ func TestFlagAgainstBareKingIsDraw(t *testing.T) {
 		t.Fatalf("update %+v", up)
 	}
 	over := last[contracts.GameOver](t, b, "game.over")
-	if over.Results[0].Place != 1 || over.Results[1].Place != 1 {
-		t.Fatalf("want draw, results %+v", over.Results)
+	if over.Aborted || over.Results[0].Place != 1 || over.Results[1].Place != 1 {
+		t.Fatalf("want draw, game over %+v", over)
 	}
 	if r := e.store.finished[e.id]; r == nil || r[1].Place != 1 {
 		t.Fatalf("stored results %+v", r)

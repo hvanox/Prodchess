@@ -300,7 +300,9 @@ type GameUpdate struct {
 }
 
 type GameOver struct {
-	GameID  string       `json:"gameId"`
+	GameID string `json:"gameId"`
+	// Aborted: a 1v1 game cancelled before both players moved (unrated).
+	Aborted bool         `json:"aborted,omitempty"`
 	Results []SeatResult `json:"results"`
 }
 

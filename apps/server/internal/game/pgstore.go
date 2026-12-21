@@ -42,12 +42,17 @@ func (s *PGStore) Append(ctx context.Context, id string, r LogRecord) error {
 	return err
 }
 
-func (s *PGStore) Finish(ctx context.Context, id string, results []contracts.SeatResult, endedAt time.Time) error {
+func (s *PGStore) Finish(ctx context.Context, id string, results []contracts.SeatResult, endedAt time.Time, aborted bool) error {
 	b, err := json.Marshal(results)
 	if err != nil {
 		return err
 	}
-	_, err = s.DB.Exec(ctx, `UPDATE games SET status = 'finished', ended_at = $2, results = $3 WHERE id = $1`, id, endedAt, b)
+	status := "finished"
+	if aborted {
+		status = "aborted"
+	}
+	_, err = s.DB.Exec(ctx, `UPDATE games SET status = $4, ended_at = $2, results = $3, rated = rated AND NOT $5 WHERE id = $1`,
+		id, endedAt, b, status, aborted)
 	return err
 }
 
