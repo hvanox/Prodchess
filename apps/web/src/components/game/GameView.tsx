@@ -1,13 +1,12 @@
 "use client";
 
-import type { BoardGeometry } from "@prod-chess/contracts";
 import { Flag, Trophy, WifiOff } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Board } from "@/components/board/Board";
 import { Button } from "@/components/ui/Button";
-import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "@/lib/board-fixtures";
+import { geometryFor } from "@/lib/boards";
 import { clockFor, viewPieces } from "@/lib/game/reducer";
 import { useGame, useNow } from "@/lib/game/useGame";
 import { CLASSIC_COLORS, PLAYER_COLORS } from "@/lib/players";
@@ -16,15 +15,6 @@ import { EventFeed } from "./EventFeed";
 import { Results } from "./Results";
 import { SeatList } from "./SeatList";
 import styles from "./Game.module.css";
-
-/**
- * Board geometry for a game. The server serves it at GET /boards/{classic|poly?n=}; until B5 lands the web app
- * uses the same generator output from the contract fixtures (N=4, N=8), falling back to N=8.
- */
-function geometryFor(mode: string, n: number): BoardGeometry {
-  if (mode === "1v1") return CLASSIC_BOARD;
-  return n === 4 ? POLY_N4_BOARD : POLY_N8_BOARD;
-}
 
 /** B6: a 1v1 is cancelled when a player makes no first move within 30 s of their turn (counted on the client). */
 const FIRST_MOVE_MS = 30_000;
