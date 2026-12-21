@@ -134,5 +134,19 @@
       "points": 11,
       "ratingDelta": -9
     }
+  ],
+  "chat": [
+    {
+      "seat": 0,
+      "username": "hqyoto",
+      "text": "gl hf",
+      "atMs": 800
+    },
+    {
+      "seat": null,
+      "username": "lotti_fan",
+      "text": "go go go",
+      "atMs": 5100
+    }
   ]
 }
