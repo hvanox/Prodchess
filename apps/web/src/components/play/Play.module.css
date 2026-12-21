@@ -269,6 +269,7 @@
 
 .codeForm {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin-top: 6px;
   padding-top: 18px;
@@ -282,7 +283,9 @@
   gap: 8px;
 }
 .codeInput {
-  flex: 1;
+  /* Width 0 + grow: the input's own size never pushes the button out of the card. */
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   height: 52px;
   padding: 0 16px;

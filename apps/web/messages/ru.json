@@ -203,6 +203,7 @@
     "sizeLegend": "Игроков за доской",
     "sizeAny": "Любое",
     "sizeAnyHint": "Любое число — поиск быстрее",
+    "seatsAny": "3–8 игроков",
     "timeLegend": "Контроль времени",
     "timeHint": "{inc, plural, =0 {{min} мин на партию} other {{min} мин + # с за ход}}",
     "find": "Найти игру",

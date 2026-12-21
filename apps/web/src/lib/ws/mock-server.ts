@@ -278,11 +278,21 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
     }
   }
 
-  schedule(() => {
+  const open = () => {
     if (closed) return;
     opts.onStatus?.("open");
     opts.onOpen?.();
-  }, 0);
+  };
+  schedule(open, 0);
+
+  // Mock only: `__pcMockDrop(ms)` in the console plays a lost connection, so reconnecting states can be seen.
+  if (typeof window !== "undefined") {
+    (window as unknown as { __pcMockDrop?: (ms?: number) => void }).__pcMockDrop = (ms = 8000) => {
+      if (closed) return;
+      opts.onStatus?.("reconnecting");
+      setTimeout(open, ms);
+    };
+  }
 
   return {
     send: (m) => !closed && handle(m),

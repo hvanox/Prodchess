@@ -203,6 +203,7 @@
     "sizeLegend": "Players at the board",
     "sizeAny": "Any",
     "sizeAnyHint": "Any size — faster search",
+    "seatsAny": "3–8 players",
     "timeLegend": "Time control",
     "timeHint": "{inc, plural, =0 {{min} min per game} other {{min} min + # s per move}}",
     "find": "Find a game",

@@ -112,7 +112,7 @@ export function ChoiceSummary({ choice, glyph = true }: { choice: PlayChoice; gl
       <div>
         <p className={styles.summaryMode}>{tm(choice.mode)}</p>
         <p className={`${styles.summaryMeta} num`}>
-          {seats ? t("seats", { count: seats }) : t("sizeAny")} · {timeKey(choice.timeControl)}
+          {seats ? t("seats", { count: seats }) : t("seatsAny")} · {timeKey(choice.timeControl)}
         </p>
       </div>
     </div>
