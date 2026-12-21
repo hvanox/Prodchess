@@ -158,6 +158,7 @@
       "resign": "{seat} сдаётся",
       "flag": "{seat}: время вышло",
       "disconnect": "{seat} отключился",
+      "no_first_move": "{seat} не сделал первый ход",
       "promote": "{seat} превращает пешку: {piece}"
     },
     "chat": {

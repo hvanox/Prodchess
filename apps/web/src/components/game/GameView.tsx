@@ -169,7 +169,7 @@ export function GameView() {
 
         <SeatList game={g} colors={colors} clock={(seat) => clockFor(state, seat, now)} finished={!!state.results} />
 
-        <EventFeed log={state.log} game={g} colors={colors} />
+        <EventFeed log={state.log} game={g} colors={colors} aborted={state.aborted} />
         <Chat entries={state.chat} colors={colors} canWrite={!spectator} error={state.chatError} onSend={chat} />
 
       </aside>

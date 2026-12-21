@@ -28,6 +28,18 @@ describe("EventFeed", () => {
       "hqyoto превращает пешку: ферзь",
     ]);
   });
+  it("shows classic 1v1 captures without points", () => {
+    const duel = { ...snap, mode: "1v1" as const, seats: snap.seats.slice(0, 2) };
+    const log = [{ id: 1, ply: 3, event: { k: "capture" as const, seat: 0, victim: 1, piece: "P" as const, points: 1 } }];
+    wrap(<EventFeed log={log} game={duel} colors={PLAYER_COLORS} />);
+    expect(screen.getByRole("listitem").textContent).toBe("hqyoto забирает у misshanya: пешка");
+  });
+  it("reads a disconnect in a game cancelled before the first move as no first move", () => {
+    const duel = { ...snap, mode: "1v1" as const, seats: snap.seats.slice(0, 2) };
+    const log = [{ id: 1, ply: 0, event: { k: "out" as const, seat: 1, reason: "disconnect" as const, by: null, points: 0 } }];
+    wrap(<EventFeed log={log} game={duel} colors={PLAYER_COLORS} aborted />);
+    expect(screen.getByRole("listitem").textContent).toBe("misshanya не сделал первый ход");
+  });
   it("says it is quiet when nothing happened", () => {
     wrap(<EventFeed log={[]} game={snap} colors={PLAYER_COLORS} />);
     expect(screen.getByText(ru.Game.events.empty)).toBeInTheDocument();

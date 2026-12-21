@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { ButtonLink, Button } from "@/components/ui/Button";
+import { playAgainHref } from "@/lib/play/options";
 import { seatChipStyle } from "@/lib/players";
 import styles from "./Game.module.css";
 
@@ -30,6 +31,7 @@ export function Results({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
   const sorted = [...results].sort((a, b) => a.place - b.place);
+  const scored = game.mode !== "1v1";
 
   return (
     <section className={styles.results} role="dialog" aria-modal="false" aria-labelledby="results-title">
@@ -43,9 +45,11 @@ export function Results({
             <tr>
               <th scope="col">{t("place")}</th>
               <th scope="col">{t("player")}</th>
-              <th scope="col" className={styles.right}>
-                {t("points")}
-              </th>
+              {scored && (
+                <th scope="col" className={styles.right}>
+                  {t("points")}
+                </th>
+              )}
               <th scope="col" className={styles.right}>
                 {t("rating")}
               </th>
@@ -65,7 +69,7 @@ export function Results({
                       {user}
                     </span>
                   </td>
-                  <td className={`num ${styles.right}`}>{r.points}</td>
+                  {scored && <td className={`num ${styles.right}`}>{r.points}</td>}
                   <td className={`num ${styles.right}`} data-sign={delta == null ? undefined : delta > 0 ? "+" : delta < 0 ? "-" : "0"}>
                     {delta == null ? "—" : `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(Math.round(delta))}`}
                   </td>
@@ -75,7 +79,7 @@ export function Results({
           </tbody>
         </table>
         <div className={styles.resultsActions}>
-          <ButtonLink href="/play">{t("again")}</ButtonLink>
+          <ButtonLink href={playAgainHref(game)}>{t("again")}</ButtonLink>
           <Button variant="dark" onClick={onClose}>
             {t("toBoard")}
           </Button>

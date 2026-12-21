@@ -158,6 +158,7 @@
       "resign": "{seat} resigns",
       "flag": "{seat}: out of time",
       "disconnect": "{seat} disconnected",
+      "no_first_move": "{seat} didn't make a first move",
       "promote": "{seat} promotes to {piece}"
     },
     "chat": {
