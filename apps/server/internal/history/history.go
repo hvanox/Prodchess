@@ -210,7 +210,22 @@ func (s *Service) Game(ctx context.Context, id string) (contracts.GameRecord, er
 		rec.Moves = append(rec.Moves, m)
 	}
 	mq.Close()
-	return rec, mq.Err()
+	if err := mq.Err(); err != nil {
+		return rec, err
+	}
+	cq, err := s.DB.Query(ctx, `SELECT seat, username, text, at_ms FROM game_chat WHERE game_id = $1 ORDER BY id`, id)
+	if err != nil {
+		return rec, err
+	}
+	rec.Chat, err = pgx.CollectRows(cq, func(r pgx.CollectableRow) (contracts.ChatLine, error) {
+		var l contracts.ChatLine
+		err := r.Scan(&l.Seat, &l.Username, &l.Text, &l.AtMs)
+		return l, err
+	})
+	if rec.Chat == nil {
+		rec.Chat = []contracts.ChatLine{}
+	}
+	return rec, err
 }
 
 // Leaderboard is the top players of a mode by rating (at least one rated game).

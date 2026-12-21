@@ -190,3 +190,29 @@ func TestProfileStats(t *testing.T) {
 		t.Fatalf("1v1 rating %+v", p.Ratings[0])
 	}
 }
+
+func TestChatInRecord(t *testing.T) {
+	f := newFixture(t, 2)
+	m := game.NewManager(f.store, nil)
+	id, err := m.Create(context.Background(), game.Spec{Mode: "1v1", TimeControl: blitz, Players: f.users})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Chat(&f.users[1], contracts.GameChatSend{GameID: id, Text: "gl hf"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Chat(&contracts.User{ID: "spectator", Username: "fan"}, contracts.GameChatSend{GameID: id, Text: "go!"}); err != nil {
+		t.Fatal(err)
+	}
+	rec, err := f.svc.Game(context.Background(), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rec.Chat) != 2 || *rec.Chat[0].Seat != 1 || rec.Chat[0].Text != "gl hf" || rec.Chat[1].Seat != nil || rec.Chat[1].Username != "fan" {
+		t.Fatalf("chat %+v", rec.Chat)
+	}
+	other := f.game(t, 9, "1v1", f.users, true, nil, false)
+	if rec, _ := f.svc.Game(context.Background(), other); rec.Chat == nil {
+		t.Fatal("chat must be an empty list, not null")
+	}
+}

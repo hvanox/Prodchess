@@ -46,6 +46,12 @@ func (s *PGStore) Append(ctx context.Context, id string, r LogRecord) error {
 	return err
 }
 
+func (s *PGStore) AppendChat(ctx context.Context, id string, l contracts.ChatLine) error {
+	_, err := s.DB.Exec(ctx, `INSERT INTO game_chat (game_id, seat, username, text, at_ms) VALUES ($1, $2, $3, $4, $5)`,
+		id, l.Seat, l.Username, l.Text, l.AtMs)
+	return err
+}
+
 func (s *PGStore) Finish(ctx context.Context, id string, results []contracts.SeatResult, endedAt time.Time, aborted bool) ([]contracts.SeatResult, error) {
 	out := slices.Clone(results)
 	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {

@@ -131,6 +131,8 @@ func (m *memStore) Finish(_ context.Context, id string, res []contracts.SeatResu
 	return res, nil
 }
 
+func (m *memStore) AppendChat(context.Context, string, contracts.ChatLine) error { return nil }
+
 func (m *memStore) LoadLive(context.Context) ([]SavedGame, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

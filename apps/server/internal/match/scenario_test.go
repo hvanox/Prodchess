@@ -18,9 +18,10 @@ import (
 
 type nopStore struct{}
 
-func (nopStore) CreateGame(context.Context, game.SavedGame) error     { return nil }
-func (nopStore) Append(context.Context, string, game.LogRecord) error { return nil }
-func (nopStore) LoadLive(context.Context) ([]game.SavedGame, error)   { return nil, nil }
+func (nopStore) CreateGame(context.Context, game.SavedGame) error             { return nil }
+func (nopStore) Append(context.Context, string, game.LogRecord) error         { return nil }
+func (nopStore) AppendChat(context.Context, string, contracts.ChatLine) error { return nil }
+func (nopStore) LoadLive(context.Context) ([]game.SavedGame, error)           { return nil, nil }
 func (nopStore) Finish(_ context.Context, _ string, r []contracts.SeatResult, _ time.Time, _ bool) ([]contracts.SeatResult, error) {
 	return r, nil
 }

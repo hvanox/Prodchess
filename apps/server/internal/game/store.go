@@ -44,6 +44,8 @@ type Store interface {
 	// Finish closes the game and, for a rated game that was not aborted, updates the players'
 	// ratings. It returns the results with RatingDelta filled in where ratings changed.
 	Finish(ctx context.Context, gameID string, results []contracts.SeatResult, endedAt time.Time, aborted bool) ([]contracts.SeatResult, error)
+	// AppendChat keeps a chat message for the replay.
+	AppendChat(ctx context.Context, gameID string, line contracts.ChatLine) error
 	// LoadLive returns unfinished games with their journals in order.
 	LoadLive(ctx context.Context) ([]SavedGame, error)
 }
