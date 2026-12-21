@@ -348,6 +348,7 @@
     "retry": "Ещё раз",
     "rated": "Рейтинговая",
     "casual": "Без рейтинга",
-    "players": "{count, plural, one {# игрок} few {# игрока} many {# игроков} other {# игрока}}"
+    "players": "{count, plural, one {# игрок} few {# игрока} many {# игроков} other {# игрока}}",
+    "countText": "{count, plural, =0 {партий сейчас нет} one {партия идёт} few {партии идут} many {партий идут} other {партии идут}}"
   }
 }

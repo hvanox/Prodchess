@@ -348,6 +348,7 @@
     "retry": "Try again",
     "rated": "Rated",
     "casual": "Casual",
-    "players": "{count, plural, one {# player} other {# players}}"
+    "players": "{count, plural, one {# player} other {# players}}",
+    "countText": "{count, plural, =0 {games on now} one {game on now} other {games on now}}"
   }
 }
