@@ -10,6 +10,8 @@ import games from "@prod-chess/contracts/fixtures/rest/games.page.json";
 import leaderboard from "@prod-chess/contracts/fixtures/rest/leaderboard.json";
 import { CLASSIC_BOARD as classic, POLY_N4_BOARD as poly4, POLY_N8_BOARD as poly8 } from "./board-fixtures";
 import { ApiFailure, type ApiInit } from "./api";
+import { CreateLobbyRequest } from "@prod-chess/contracts";
+import { createLobby, getLobby } from "./ws/mock-lobby-store";
 
 const KEY = "pc_mock_user";
 const TAKEN = new Set(["hqyoto", "misshanya", "brownie", "shiro"]);
@@ -54,6 +56,18 @@ function route(path: string, init: ApiInit): unknown {
   if (p === "/live") return live;
   if (p === "/leaderboard") return { ...leaderboard, mode: q.get("mode") ?? leaderboard.mode };
   if (p === "/boards/classic") return classic;
+  if (p === "/lobbies" && init.method === "POST") {
+    const name = session.get();
+    if (!name) throw new ApiFailure("unauthorized", 401);
+    const req = CreateLobbyRequest.safeParse(init.body);
+    if (!req.success) throw new ApiFailure("bad_message", 400);
+    return createLobby(req.data, asUser(name));
+  }
+  if (/^\/lobbies\/[^/]+$/.test(p)) {
+    const l = getLobby(decodeURIComponent(p.split("/")[2]));
+    if (!l) throw new ApiFailure("lobby_not_found", 404);
+    return l;
+  }
   if (p === "/boards/poly") return q.get("n") === "4" ? poly4 : poly8;
   throw new ApiFailure("game_not_found", 404);
 }

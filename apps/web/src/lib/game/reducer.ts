@@ -7,7 +7,7 @@ import type {
   Piece,
   SeatResult,
 } from "@prod-chess/contracts";
-import type { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
+import type { IncomingMessage } from "@/lib/ws/incoming";
 
 export type LogEntry = { id: number; ply: number; event: GameEvent };
 export type ChatEntry = { id: number; seat: number | null; username: string; text: string; at: string };
@@ -20,7 +20,11 @@ export type GameState = {
   log: LogEntry[];
   chat: ChatEntry[];
   results: SeatResult[] | null;
+  /** game.over with aborted: a 1v1 cancelled before a first move; unrated, nobody won */
+  aborted: boolean;
   error: ErrorCode | null;
+  /** the server refused a chat send (rid `chat-*`); the game itself is unaffected */
+  chatError: ErrorCode | null;
   /** a frame was missed or the server rejected a stale move: re-subscribe for a fresh snapshot */
   needsResync: boolean;
   /** server clock values and the local time they were received; stops when the game ends */
@@ -40,10 +44,15 @@ export const initialGameState: GameState = {
   log: [],
   chat: [],
   results: null,
+  aborted: false,
   error: null,
+  chatError: null,
   needsResync: false,
   clock: { ms: [], at: 0, running: false },
 };
+
+/** prefix of the request id on game.chat, so a chat failure never reads as a move failure */
+export const CHAT_RID = "chat-";
 
 const LOG_MAX = 120;
 const CHAT_MAX = 200;
@@ -154,12 +163,19 @@ function onServer(state: GameState, msg: IncomingMessage, at: number): GameState
     }
     case "game.over":
       if (state.game && msg.d.gameId !== state.game.gameId) return state;
-      return { ...state, results: msg.d.results, pending: null, clock: frozenClock(state, at) };
+      return {
+        ...state,
+        results: msg.d.results,
+        aborted: "aborted" in msg.d && msg.d.aborted === true,
+        pending: null,
+        clock: frozenClock(state, at),
+      };
     case "game.chat":
       if (state.game && msg.d.gameId !== state.game.gameId) return state;
-      return { ...state, chat: [...state.chat, { id: ++seq, ...msg.d }].slice(-CHAT_MAX) };
+      return { ...state, chatError: null, chat: [...state.chat, { id: ++seq, ...msg.d }].slice(-CHAT_MAX) };
     case "error": {
       const code = msg.d.code;
+      if (msg.rid?.startsWith(CHAT_RID)) return { ...state, chatError: code };
       return {
         ...state,
         pending: null,
@@ -203,6 +219,7 @@ export function viewPieces(state: GameState): Piece[] {
 export function clockFor(state: GameState, seat: number, now: number): number {
   const base = state.clock.ms[seat] ?? 0;
   const g = state.game;
-  if (!g || !state.clock.running || g.turnSeat !== seat) return base;
+  // a seat's clock starts only after its own first move, i.e. it never runs in round 1 (B6)
+  if (!g || !state.clock.running || g.turnSeat !== seat || g.round === 1) return base;
   return Math.max(0, base - (now - state.clock.at));
 }

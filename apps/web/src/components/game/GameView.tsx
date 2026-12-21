@@ -26,6 +26,9 @@ function geometryFor(mode: string, n: number): BoardGeometry {
   return n === 4 ? POLY_N4_BOARD : POLY_N8_BOARD;
 }
 
+/** B6: a 1v1 is cancelled when a player makes no first move within 30 s of their turn (counted on the client). */
+const FIRST_MOVE_MS = 30_000;
+
 export function GameView() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations("Game");
@@ -64,9 +67,11 @@ export function GameView() {
   const winner = state.results?.find((r) => r.place === 1);
   const mine = state.results && you != null ? state.results.find((r) => r.seat === you) : null;
   const headline = state.results
-    ? mine
+    ? state.aborted
+      ? t("over.aborted")
+      : mine
       ? t("over.you", { n: mine.place })
-      : t("over.winner", { name: (winner && g.seats[winner.seat]?.user.username) ?? "—" })
+        : t("over.winner", { name: (winner && g.seats[winner.seat]?.user.username) ?? "—" })
     : yourTurn
       ? t("yourTurn")
       : t("turnOf", { name: turnName });
@@ -91,6 +96,7 @@ export function GameView() {
           {state.results && showResults && (
             <Results
               results={state.results}
+              aborted={state.aborted}
               game={g}
               colors={colors}
               onClose={() => {
@@ -149,6 +155,13 @@ export function GameView() {
               </Button>
             )}
           </div>
+          {yourTurn && g.round === 1 && (
+            <p className={styles.firstMove}>
+              {g.mode === "1v1"
+                ? t("firstMoveAbort", { s: Math.max(0, Math.ceil((FIRST_MOVE_MS - (now - state.clock.at)) / 1000)) })
+                : t("firstMove")}
+            </p>
+          )}
           <div className={styles.toast} role="alert">
             {state.error && te(state.error)}
           </div>
@@ -157,7 +170,7 @@ export function GameView() {
         <SeatList game={g} colors={colors} clock={(seat) => clockFor(state, seat, now)} finished={!!state.results} />
 
         <EventFeed log={state.log} game={g} colors={colors} />
-        <Chat entries={state.chat} colors={colors} canWrite={!spectator} onSend={chat} />
+        <Chat entries={state.chat} colors={colors} canWrite={!spectator} error={state.chatError} onSend={chat} />
 
       </aside>
     </div>

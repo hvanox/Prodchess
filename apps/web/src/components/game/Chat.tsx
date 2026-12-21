@@ -1,6 +1,7 @@
 "use client";
 
 import { SendHorizontal } from "lucide-react";
+import type { ErrorCode } from "@prod-chess/contracts";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { ChatEntry } from "@/lib/game/reducer";
@@ -13,14 +14,19 @@ export function Chat({
   entries,
   colors,
   canWrite,
+  error = null,
   onSend,
 }: {
   entries: ChatEntry[];
   colors: readonly string[];
   canWrite: boolean;
+  /** last chat send the server refused; bad_message means the server has no chat yet */
+  error?: ErrorCode | null;
   onSend: (text: string) => void;
 }) {
   const t = useTranslations("Game.chat");
+  const te = useTranslations("Errors");
+  const down = error === "bad_message";
   const [text, setText] = useState("");
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -44,7 +50,11 @@ export function Chat({
           ))}
         </ol>
       )}
-      {canWrite ? (
+      {canWrite && down ? (
+        <p className={styles.empty} role="status">
+          {t("unavailable")}
+        </p>
+      ) : canWrite ? (
         <form
           className={styles.chatForm}
           onSubmit={(e) => {
@@ -66,6 +76,11 @@ export function Chat({
           <button type="submit" className={styles.chatSend} aria-label={t("send")} disabled={!text.trim()}>
             <SendHorizontal size={18} strokeWidth={2.2} aria-hidden />
           </button>
+          {error && (
+            <p className={styles.chatError} role="status">
+              {te(error)}
+            </p>
+          )}
         </form>
       ) : (
         <p className={styles.empty}>{t("spectatorHint")}</p>

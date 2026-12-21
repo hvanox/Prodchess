@@ -10,11 +10,13 @@ import styles from "./Game.module.css";
 
 export function Results({
   results,
+  aborted = false,
   game,
   colors,
   onClose,
 }: {
   results: SeatResult[];
+  aborted?: boolean;
   game: GameSnapshot;
   colors: readonly string[];
   onClose: () => void;
@@ -33,8 +35,9 @@ export function Results({
     <section className={styles.results} role="dialog" aria-modal="false" aria-labelledby="results-title">
       <div className={styles.resultsCard}>
         <h2 id="results-title" ref={heading} tabIndex={-1} className={styles.resultsTitle}>
-          {t("title")}
+          {aborted ? t("aborted") : t("title")}
         </h2>
+        {aborted && <p className={styles.resultsNote}>{t("abortedText")}</p>}
         <table className={styles.resultsTable}>
           <thead>
             <tr>

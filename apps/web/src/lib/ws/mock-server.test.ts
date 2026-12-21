@@ -1,4 +1,4 @@
-import type { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
+import type { IncomingMessage } from "./incoming";
 import { describe, expect, it } from "vitest";
 import { createMockGameSocket } from "./mock-server";
 
@@ -10,7 +10,8 @@ function harness(gameId = "mock-1v1") {
     onMessage: (m) => got.push(m),
     botDelayMs: 0,
     now: () => 1000,
-    schedule: (fn) => void queue.push(fn),
+    // run short timers in order; the 30 s first-move abort is covered by its own test below
+    schedule: (fn, ms) => void (ms < 10_000 && queue.push(fn)),
   });
   const flush = (max = 200) => {
     for (let i = 0; i < max && queue.length; i++) queue.shift()!();
@@ -73,5 +74,38 @@ describe("mock game server", () => {
   it("knows only its demo games", () => {
     const { got } = harness("nope");
     expect(got[0]).toEqual({ t: "error", d: { code: "game_not_found" } });
+  });
+});
+
+describe("mock first move (B6)", () => {
+  it("cancels a 1v1 when you make no first move within 30 s", () => {
+    const got: IncomingMessage[] = [];
+    const timers: { at: number; fn: () => void }[] = [];
+    let clock = 0;
+    const sock = createMockGameSocket({
+      onMessage: (m) => got.push(m),
+      botDelayMs: 0,
+      now: () => clock,
+      schedule: (fn, ms) => void timers.push({ at: clock + ms, fn }),
+    });
+    const run = (until: number) => {
+      for (;;) {
+        timers.sort((a, b) => a.at - b.at);
+        const next = timers[0];
+        if (!next || next.at > until) break;
+        timers.shift();
+        clock = next.at;
+        next.fn();
+      }
+      clock = until;
+    };
+    sock.send({ t: "game.watch", d: { gameId: "mock-1v1" } });
+    run(29_000);
+    const snap = got.find((m) => m.t === "game.snapshot");
+    expect(snap?.t === "game.snapshot" && snap.d.seats[0].clockMs).toBe(180_000);
+    expect(got.some((m) => m.t === "game.over")).toBe(false);
+    run(31_000);
+    const over = got.find((m) => m.t === "game.over");
+    expect(over?.t === "game.over" && "aborted" in over.d && over.d.aborted).toBe(true);
   });
 });

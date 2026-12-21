@@ -2,7 +2,8 @@
  * Dev stand-in for the Go game server (NEXT_PUBLIC_API_MOCK=1). Same interface as createGameSocket.
  * Seats and users come from the ws fixtures; positions start from the standard set-up and the other
  * seats move with the board showcase's demo moves (pawns and knights only — not real rules).
- * Games: mock-ffa8 (you + 7 bots), mock-2v2, mock-1v1, mock-watch (spectate a 1v1 between bots).
+ * Games: mock-ffa8 (you + 7 bots), mock-ffa4, mock-2v2, mock-4v4, mock-1v1, mock-watch (spectate a 1v1 between bots).
+ * Queue and lobby messages go to mock-matchmaking, which leads into these games.
  */
 import {
   type BoardGeometry,
@@ -17,9 +18,11 @@ import {
 import snapshotFixture from "@prod-chess/contracts/fixtures/ws/s2c/game.snapshot.ffa8.json";
 import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "@/lib/board-fixtures";
 import { applyMove, demoMoves, startingPieces } from "@/components/board/demo";
-import { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
+import { IncomingMessage } from "./incoming";
 import type { GameSocket, SocketOptions } from "./socket";
+import { createMockMatchmaking } from "./mock-matchmaking";
 
+export const FIRST_MOVE_MS = 30_000;
 const POINTS: Record<string, number> = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
 const FIXTURE_USERS = (snapshotFixture.d.seats as SeatState[]).map((s) => s.user);
 
@@ -34,7 +37,9 @@ type MockGame = {
 
 const SETUPS: Record<string, { mode: Mode; geometry: BoardGeometry; you: number | null; teams: boolean }> = {
   "mock-ffa8": { mode: "ffa", geometry: POLY_N8_BOARD, you: 0, teams: false },
+  "mock-ffa4": { mode: "ffa", geometry: POLY_N4_BOARD, you: 0, teams: false },
   "mock-2v2": { mode: "2v2", geometry: POLY_N4_BOARD, you: 0, teams: true },
+  "mock-4v4": { mode: "4v4", geometry: POLY_N8_BOARD, you: 0, teams: true },
   "mock-1v1": { mode: "1v1", geometry: CLASSIC_BOARD, you: 0, teams: false },
   "mock-watch": { mode: "1v1", geometry: CLASSIC_BOARD, you: null, teams: false },
 };
@@ -117,7 +122,7 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
       ...g.snap,
       seats: g.snap.seats.map((s, i) => ({
         ...s,
-        clockMs: i === g.snap.turnSeat && !g.over ? Math.max(0, g.clocks[i] - elapsed) : g.clocks[i],
+        clockMs: i === g.snap.turnSeat && !g.over && g.snap.round > 1 ? Math.max(0, g.clocks[i] - elapsed) : g.clocks[i],
       })),
       legalMoves: !g.over && g.snap.turnSeat === g.you ? legalFor(g, g.you) : [],
     };
@@ -129,6 +134,20 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
       if (g.snap.seats[s].status === "alive") return s;
     }
     return from;
+  }
+
+  /** B6: a 1v1 where you make no first move within 30 s is cancelled: unrated, both place 1. */
+  function armAbort(g: MockGame) {
+    if (g.snap.mode !== "1v1" || g.you == null || g.snap.turnSeat !== g.you || g.snap.round !== 1) return;
+    const ply = g.snap.ply;
+    schedule(() => {
+      if (closed || g.over || g.snap.ply !== ply) return;
+      g.over = true;
+      emit({
+        t: "game.over",
+        d: { gameId: g.snap.gameId, aborted: true, results: g.snap.seats.map((s) => ({ seat: s.seat, place: 1, points: 0 })) },
+      });
+    }, FIRST_MOVE_MS);
   }
 
   function finish(g: MockGame) {
@@ -152,8 +171,11 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
   }
 
   function play(g: MockGame, seat: number, move: LegalMove) {
-    const elapsed = now() - g.turnStartedAt;
-    g.clocks[seat] = Math.max(0, g.clocks[seat] - elapsed) + g.snap.timeControl.incrementSec * 1000;
+    // B6: a seat's clock starts only after its own first move (round 1 is free)
+    if (g.snap.round > 1) {
+      const elapsed = now() - g.turnStartedAt;
+      g.clocks[seat] = Math.max(0, g.clocks[seat] - elapsed) + g.snap.timeControl.incrementSec * 1000;
+    }
     const events: GameEvent[] = [];
     const victim = g.snap.pieces.find((p) => p.cell === move.to);
     if (victim) {
@@ -204,8 +226,11 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
     }, botDelay);
   }
 
+  const matchmaking = createMockMatchmaking({ emit, schedule, isClosed: () => closed });
+
   function handle(m: ClientMessage) {
     if (m.t === "ping") return emit({ t: "pong", d: {} });
+    if (matchmaking.handle(m)) return;
     if (m.t === "game.watch") {
       let g = games.get(m.d.gameId);
       if (!g) {
@@ -214,6 +239,7 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
         g = created;
         games.set(m.d.gameId, g);
         driveBots(g);
+        armAbort(g);
       }
       return emit({ t: "game.snapshot", d: snapshotFor(g) });
     }
@@ -233,7 +259,7 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
     if (m.t === "game.resign" && g.you != null && !g.over) {
       // Leaving without a move: game.update (same ply, `out` event), as the server does in B5.
       const events: GameEvent[] = [];
-      g.clocks[g.snap.turnSeat] = Math.max(0, g.clocks[g.snap.turnSeat] - (now() - g.turnStartedAt));
+      if (g.snap.round > 1) g.clocks[g.snap.turnSeat] = Math.max(0, g.clocks[g.snap.turnSeat] - (now() - g.turnStartedAt));
       eliminate(g, g.you, "resign", events);
       if (g.snap.turnSeat === g.you) g.snap.turnSeat = nextAlive(g, g.you);
       g.turnStartedAt = now();
@@ -252,11 +278,21 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
     }
   }
 
-  schedule(() => {
+  const open = () => {
     if (closed) return;
     opts.onStatus?.("open");
     opts.onOpen?.();
-  }, 0);
+  };
+  schedule(open, 0);
+
+  // Mock only: `__pcMockDrop(ms)` in the console plays a lost connection, so reconnecting states can be seen.
+  if (typeof window !== "undefined") {
+    (window as unknown as { __pcMockDrop?: (ms?: number) => void }).__pcMockDrop = (ms = 8000) => {
+      if (closed) return;
+      opts.onStatus?.("reconnecting");
+      setTimeout(open, ms);
+    };
+  }
 
   return {
     send: (m) => !closed && handle(m),
