@@ -59,13 +59,15 @@ describe("positionsFor", () => {
   });
 });
 
-describe("ReplayRecord", () => {
-  it("reads a record with or without chat", async () => {
-    const { ReplayRecord, timeAt } = await import("./record");
+describe("GameRecord for replay", () => {
+  it("requires the chat that the server stores with the game", async () => {
+    const { GameRecord } = await import("@prod-chess/contracts");
+    const { timeAt } = await import("./time");
     const rec = (await import("@prod-chess/contracts/fixtures/rest/game.record.json")).default;
-    expect(ReplayRecord.parse(rec).chat).toEqual([]);
-    const lines = [{ seat: null, username: "lotti_fan", text: "go", atMs: 5100 }];
-    expect(ReplayRecord.parse({ ...rec, chat: lines }).chat).toEqual(lines);
+    expect(Array.isArray(GameRecord.parse(rec).chat)).toBe(true);
+    const withoutChat: Record<string, unknown> = { ...rec };
+    delete withoutChat.chat;
+    expect(GameRecord.safeParse(withoutChat).success).toBe(false);
     const moves = [{ atMs: 1000 }, { atMs: 3000 }];
     expect([0, 1, 2].map((p) => timeAt(moves, p))).toEqual([0, 1000, Number.POSITIVE_INFINITY]);
   });

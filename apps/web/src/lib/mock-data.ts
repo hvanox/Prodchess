@@ -15,7 +15,7 @@ import type {
 } from "@prod-chess/contracts";
 import { demoMoves, startingPieces } from "@/components/board/demo";
 import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "./board-fixtures";
-import type { ReplayRecord } from "./replay/record";
+import type { GameRecord as ReplayRecord } from "@prod-chess/contracts";
 import { positionsFor } from "./replay/replay";
 
 export const MOCK_PLAYERS = [
