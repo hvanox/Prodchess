@@ -179,6 +179,12 @@
 .free:focus-visible .sit {
   opacity: 1;
 }
+/* No hover on touch screens: the label stays visible there. */
+@media (hover: none) {
+  .free:not(:disabled) .sit {
+    opacity: 1;
+  }
+}
 .free:active:not(:disabled) {
   transform: scale(0.99);
 }

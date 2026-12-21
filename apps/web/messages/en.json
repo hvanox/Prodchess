@@ -245,6 +245,7 @@
     "start": "Start the game",
     "startHint": "You can start once every seat is taken.",
     "readyHint": "Everyone is seated — ready to start.",
+    "offlineHint": "No connection to the server — reconnecting, the button will come back on its own.",
     "waitHost": "Waiting for the host to start the game.",
     "loading": "Joining the lobby…",
     "starting": "The game is starting…",

@@ -3,11 +3,12 @@
 import { User } from "@prod-chess/contracts";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, errorKey, type FailureCode } from "@/lib/api";
 import { validateAuth, type AuthField, type AuthMode, type FieldError } from "@/lib/auth-validate";
+import { readNext, withNext } from "@/lib/next-path";
 import { useSession } from "@/lib/session/SessionProvider";
 import styles from "./Auth.module.css";
 
@@ -17,6 +18,8 @@ const FIELD_OF: Partial<Record<FailureCode, AuthField>> = {
   invalid_username: "username",
   weak_password: "password",
 };
+
+const noSubscribe = () => () => {};
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const t = useTranslations("Auth");
@@ -29,6 +32,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<AuthField, FieldError | FailureCode>>>({});
   const [formError, setFormError] = useState<FailureCode | null>(null);
+  // The page that sent the person here (an invite link), kept across login ⇄ register.
+  const next = useSyncExternalStore(noSubscribe, readNext, () => "/");
 
   const message = (code: FieldError | FailureCode) => (code === "required" ? t("required") : te(code));
 
@@ -50,7 +55,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     try {
       const user = await api(`/auth/${mode}`, User, { method: "POST", body: values });
       setUser(user);
-      router.replace("/");
+      router.replace(readNext());
     } catch (err) {
       const code = errorKey(err);
       const field = FIELD_OF[code];
@@ -123,7 +128,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       </Button>
       <p className={styles.switch}>
         {isLogin ? t("noAccount") : t("haveAccount")}{" "}
-        <Link href={isLogin ? "/register" : "/login"}>{isLogin ? t("toRegister") : t("toLogin")}</Link>
+        <Link href={withNext(isLogin ? "/register" : "/login", next)}>{isLogin ? t("toRegister") : t("toLogin")}</Link>
       </p>
     </form>
   );

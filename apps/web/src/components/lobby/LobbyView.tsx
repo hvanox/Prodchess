@@ -182,7 +182,7 @@ function Room({
                 >
                   {t("start")}
                 </Button>
-                <p className={styles.hint}>{ready ? t("readyHint") : t("startHint")}</p>
+                <p className={styles.hint}>{!online ? t("offlineHint") : ready ? t("readyHint") : t("startHint")}</p>
               </>
             ) : (
               <p className={styles.status}>{t("waitHost")}</p>
@@ -205,7 +205,11 @@ function CodeCard({ code }: { code: string }) {
 
   const copy = (what: "link" | "code") => {
     const text = what === "code" ? code : window.location.href;
-    void navigator.clipboard?.writeText(text).then(() => setCopied(what));
+    // A refused clipboard (no permission, insecure page) leaves the code on screen to copy by hand.
+    navigator.clipboard?.writeText(text).then(
+      () => setCopied(what),
+      () => setCopied(null),
+    );
   };
 
   return (
