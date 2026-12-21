@@ -7,7 +7,7 @@ import type {
   Piece,
   SeatResult,
 } from "@prod-chess/contracts";
-import type { IncomingMessage } from "@/lib/ws/incoming";
+import type { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
 
 export type LogEntry = { id: number; ply: number; event: GameEvent };
 export type ChatEntry = { id: number; seat: number | null; username: string; text: string; at: string };

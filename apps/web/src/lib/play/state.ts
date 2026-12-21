@@ -1,5 +1,5 @@
 import type { ErrorCode, LobbyState } from "@prod-chess/contracts";
-import type { IncomingMessage as ServerMessage } from "@/lib/ws/incoming";
+import type { ServerMessage } from "@prod-chess/contracts";
 import type { PlayChoice } from "./options";
 
 /** Request ids, so an error frame is tied to the queue or lobby request and not to a game. */

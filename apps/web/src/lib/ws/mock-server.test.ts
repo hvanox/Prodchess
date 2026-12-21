@@ -1,4 +1,4 @@
-import type { IncomingMessage } from "./incoming";
+import type { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
 import { describe, expect, it } from "vitest";
 import { createMockGameSocket } from "./mock-server";
 

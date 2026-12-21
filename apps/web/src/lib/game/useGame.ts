@@ -1,7 +1,7 @@
 "use client";
 
 import type { ClientMessage, LegalMove } from "@prod-chess/contracts";
-import type { IncomingMessage } from "@/lib/ws/incoming";
+import type { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { createGameSocket, defaultSocketUrl, type GameSocket, type SocketStatus } from "@/lib/ws/socket";
 import { CHAT_RID, gameReducer, initialGameState } from "./reducer";

@@ -6,7 +6,6 @@ import overJson from "@prod-chess/contracts/fixtures/ws/s2c/game.over.json";
 import chatJson from "@prod-chess/contracts/fixtures/ws/s2c/game.chat.json";
 import staleJson from "@prod-chess/contracts/fixtures/ws/s2c/error.stale_ply.json";
 import notTurnJson from "@prod-chess/contracts/fixtures/ws/s2c/error.not_your_turn.json";
-import { IncomingMessage as IncomingB6 } from "@/lib/ws/incoming";
 import { clockFor, gameReducer, initialGameState, viewPieces, type GameState } from "./reducer";
 
 const msg = (j: unknown) => IncomingMessage.parse(j);
@@ -106,7 +105,7 @@ describe("gameReducer", () => {
   });
 
   it("marks an aborted game (nobody made a first move) apart from a normal result", () => {
-    const aborted = IncomingB6.parse({
+    const aborted = IncomingMessage.parse({
       t: "game.over",
       d: { gameId: "g_ffa8", aborted: true, results: [{ seat: 0, place: 1, points: 0 }, { seat: 1, place: 1, points: 0 }] },
     });
