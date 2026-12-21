@@ -292,8 +292,10 @@ func (a *actor) finishIfOver(t time.Time) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := a.m.store.Finish(ctx, a.id, results, t, a.aborted); err != nil {
+	if rated, err := a.m.store.Finish(ctx, a.id, results, t, a.aborted); err != nil {
 		slog.Error("game finish write failed", "game", a.id, "err", err)
+	} else {
+		results = rated
 	}
 	for s := range a.subs {
 		_ = s.Send("game.over", contracts.GameOver{GameID: a.id, Aborted: a.aborted, Results: results})
