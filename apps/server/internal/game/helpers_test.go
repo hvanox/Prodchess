@@ -123,13 +123,15 @@ func (m *memStore) Append(_ context.Context, id string, r LogRecord) error {
 	return nil
 }
 
-func (m *memStore) Finish(_ context.Context, id string, res []contracts.SeatResult, _ time.Time, aborted bool) error {
+func (m *memStore) Finish(_ context.Context, id string, res []contracts.SeatResult, _ time.Time, aborted bool) ([]contracts.SeatResult, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.finished[id] = res
 	m.aborted[id] = aborted
-	return nil
+	return res, nil
 }
+
+func (m *memStore) AppendChat(context.Context, string, contracts.ChatLine) error { return nil }
 
 func (m *memStore) LoadLive(context.Context) ([]SavedGame, error) {
 	m.mu.Lock()

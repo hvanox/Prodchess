@@ -212,7 +212,7 @@ func TestNeverConnectedPlayerTimesOut(t *testing.T) {
 	e.clock.Advance(31 * time.Second) // seat 2's first-move window
 	e.watch(t, -1)
 	up := last[contracts.GameUpdate](t, s0, "game.update")
-	if up.Events[0].Seat != 2 || *up.Events[0].Reason != "disconnect" {
+	if up.Events[0].Seat != 2 || *up.Events[0].Reason != "no_first_move" {
 		t.Fatalf("update %+v", up)
 	}
 }
@@ -299,5 +299,24 @@ func TestFlagAgainstBareKingIsDraw(t *testing.T) {
 	}
 	if snap := last[contracts.GameSnapshot](t, e.watch(t, 1), "game.snapshot"); snap.Seats[0].Status != "alive" || snap.Seats[1].Status != "alive" {
 		t.Fatalf("draw statuses %+v", snap.Seats)
+	}
+}
+
+func TestSpectatorFollowsLiveGame(t *testing.T) {
+	e := newEnv(t, "ffa", 4, blitz)
+	for i := range 4 {
+		e.watch(t, i)
+	}
+	spec := e.watch(t, -1)
+	if err := e.move(0, 0, "s0r2c5", "s0r4c5"); err != nil {
+		t.Fatal(err)
+	}
+	mv := last[contracts.GameMoved](t, spec, "game.moved")
+	if mv.Ply != 1 || mv.LegalMoves != nil {
+		t.Fatalf("spectator frame %+v", mv)
+	}
+	_ = e.m.Resign(&e.users[3], e.id)
+	if up := last[contracts.GameUpdate](t, spec, "game.update"); *up.Events[0].Reason != "resign" {
+		t.Fatalf("spectator update %+v", up)
 	}
 }

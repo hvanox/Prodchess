@@ -120,11 +120,20 @@ type SeatResult struct {
 	RatingDelta *float64 `json:"ratingDelta,omitempty"`
 }
 
+// ChatLine is a stored chat message (Seat nil for spectators).
+type ChatLine struct {
+	Seat     *int   `json:"seat"`
+	Username string `json:"username"`
+	Text     string `json:"text"`
+	AtMs     int64  `json:"atMs"`
+}
+
 type GameRecord struct {
 	Summary     GameSummary  `json:"summary"`
 	TimeControl TimeControl  `json:"timeControl"`
 	Moves       []MoveRecord `json:"moves"`
 	Results     []SeatResult `json:"results"` // nullable: nil encodes as null
+	Chat        []ChatLine   `json:"chat"`
 }
 
 type LeaderboardItem struct {

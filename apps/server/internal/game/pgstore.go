@@ -3,12 +3,16 @@ package game
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"math"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/prod-chess/server/internal/contracts"
+	"github.com/prod-chess/server/internal/rating"
 )
 
 // PGStore keeps games in Postgres (tables games, game_seats, game_log).
@@ -42,18 +46,103 @@ func (s *PGStore) Append(ctx context.Context, id string, r LogRecord) error {
 	return err
 }
 
-func (s *PGStore) Finish(ctx context.Context, id string, results []contracts.SeatResult, endedAt time.Time, aborted bool) error {
-	b, err := json.Marshal(results)
+func (s *PGStore) AppendChat(ctx context.Context, id string, l contracts.ChatLine) error {
+	_, err := s.DB.Exec(ctx, `INSERT INTO game_chat (game_id, seat, username, text, at_ms) VALUES ($1, $2, $3, $4, $5)`,
+		id, l.Seat, l.Username, l.Text, l.AtMs)
+	return err
+}
+
+func (s *PGStore) Finish(ctx context.Context, id string, results []contracts.SeatResult, endedAt time.Time, aborted bool) ([]contracts.SeatResult, error) {
+	out := slices.Clone(results)
+	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		var mode contracts.Mode
+		var rated bool
+		if err := tx.QueryRow(ctx, `SELECT mode, rated FROM games WHERE id = $1 FOR UPDATE`, id).Scan(&mode, &rated); err != nil {
+			return err
+		}
+		if rated && !aborted {
+			if err := rateTx(ctx, tx, id, mode, out); err != nil {
+				return err
+			}
+		}
+		b, err := json.Marshal(out)
+		if err != nil {
+			return err
+		}
+		status := "finished"
+		if aborted {
+			status = "aborted"
+		}
+		_, err = tx.Exec(ctx, `UPDATE games SET status = $2, ended_at = $3, results = $4, rated = rated AND NOT $5 WHERE id = $1`,
+			id, status, endedAt, b, aborted)
+		return err
+	})
+	if err != nil {
+		return results, err
+	}
+	return out, nil
+}
+
+// rateTx updates every seat's rating in mode and fills RatingDelta. Rating rows are created
+// if missing and locked in user-id order, so concurrent finishes cannot lose an update.
+func rateTx(ctx context.Context, tx pgx.Tx, id string, mode contracts.Mode, results []contracts.SeatResult) error {
+	rows, err := tx.Query(ctx, `SELECT user_id::text FROM game_seats WHERE game_id = $1 ORDER BY seat`, id)
 	if err != nil {
 		return err
 	}
-	status := "finished"
-	if aborted {
-		status = "aborted"
+	userIDs, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return err
 	}
-	_, err = s.DB.Exec(ctx, `UPDATE games SET status = $4, ended_at = $2, results = $3, rated = rated AND NOT $5 WHERE id = $1`,
-		id, endedAt, b, status, aborted)
-	return err
+	if len(userIDs) != len(results) {
+		return fmt.Errorf("rate %s: %d seats, %d results", id, len(userIDs), len(results))
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO ratings (user_id, mode) SELECT unnest($1::uuid[]), $2 ON CONFLICT DO NOTHING`, userIDs, mode); err != nil {
+		return err
+	}
+	rows, err = tx.Query(ctx, `SELECT user_id::text, rating, rd, volatility FROM ratings
+		WHERE mode = $2 AND user_id = ANY($1::uuid[]) ORDER BY user_id FOR UPDATE`, userIDs, mode)
+	if err != nil {
+		return err
+	}
+	byUser := map[string]rating.Player{}
+	for rows.Next() {
+		var uid string
+		var p rating.Player
+		if err := rows.Scan(&uid, &p.R, &p.RD, &p.Vol); err != nil {
+			rows.Close()
+			return err
+		}
+		byUser[uid] = p
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	before := make([]rating.Player, len(results))
+	places := make([]int, len(results))
+	someoneLost := false
+	for _, r := range results {
+		before[r.Seat] = byUser[userIDs[r.Seat]]
+		places[r.Seat] = r.Place
+		someoneLost = someoneLost || r.Place > 1
+	}
+	after := rating.Rate(mode, before, places)
+	for i := range results {
+		seat := results[i].Seat
+		delta := math.Round((after[seat].R-before[seat].R)*10) / 10
+		results[i].RatingDelta = &delta
+		win := 0
+		if results[i].Place == 1 && someoneLost {
+			win = 1
+		}
+		// the stored rating moves by exactly the reported (rounded) delta
+		if _, err := tx.Exec(ctx, `UPDATE ratings SET rating = rating + $3, rd = $4, volatility = $5, games = games + 1, wins = wins + $6
+			WHERE user_id = $1 AND mode = $2`, userIDs[seat], mode, delta, after[seat].RD, after[seat].Vol, win); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *PGStore) LoadLive(ctx context.Context) ([]SavedGame, error) {

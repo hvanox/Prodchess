@@ -9,6 +9,7 @@ import (
 
 	"github.com/prod-chess/server/internal/auth"
 	"github.com/prod-chess/server/internal/contracts"
+	"github.com/prod-chess/server/internal/ws"
 )
 
 // SessionCookie is the contract name of the session cookie.
@@ -24,6 +25,7 @@ type authAPI struct {
 var codeStatus = map[string]int{
 	"bad_message": 400, "invalid_username": 400, "weak_password": 400,
 	"unauthorized": 401, "bad_credentials": 401, "user_not_found": 404, "username_taken": 409,
+	"game_not_found": 404, "lobby_not_found": 404,
 }
 
 // fail maps service errors to contract responses. Unexpected errors are logged and sent as
@@ -33,6 +35,13 @@ func fail(w http.ResponseWriter, r *http.Request, err error) {
 	if errors.As(err, &ce) {
 		if st, ok := codeStatus[string(ce)]; ok {
 			writeError(w, st, contracts.ErrorCode(ce))
+			return
+		}
+	}
+	var we ws.CodeError
+	if errors.As(err, &we) {
+		if st, ok := codeStatus[string(we)]; ok {
+			writeError(w, st, contracts.ErrorCode(we))
 			return
 		}
 	}

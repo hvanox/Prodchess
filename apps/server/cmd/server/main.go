@@ -15,6 +15,7 @@ import (
 	"github.com/prod-chess/server/internal/contracts"
 	"github.com/prod-chess/server/internal/db"
 	"github.com/prod-chess/server/internal/game"
+	"github.com/prod-chess/server/internal/history"
 	"github.com/prod-chess/server/internal/httpapi"
 	"github.com/prod-chess/server/internal/match"
 	"github.com/prod-chess/server/internal/ws"
@@ -49,6 +50,7 @@ func main() {
 		}
 		defer pool.Close()
 		deps.Auth = &auth.Service{DB: pool}
+		deps.History = &history.Service{DB: pool}
 		hub.Auth = httpapi.SessionUser(deps.Auth)
 		games := game.NewManager(&game.PGStore{DB: pool}, nil)
 		games.Register(hub)

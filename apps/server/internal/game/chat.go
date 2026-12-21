@@ -1,6 +1,8 @@
 package game
 
 import (
+	"context"
+	"log/slog"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -58,6 +60,11 @@ func (a *actor) chat(u contracts.User, text string) error {
 	out := contracts.GameChatRecv{GameID: a.id, Username: u.Username, Text: text, At: now.UTC().Format(chatTimeFormat)}
 	if seat := a.seatOf(&u); seat >= 0 {
 		out.Seat = ptr(seat)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := a.m.store.AppendChat(ctx, a.id, contracts.ChatLine{Seat: out.Seat, Username: u.Username, Text: text, AtMs: ms(now.Sub(a.started))}); err != nil {
+		slog.Error("game chat write failed", "game", a.id, "err", err)
 	}
 	for s := range a.subs {
 		_ = s.Send("game.chat", out)

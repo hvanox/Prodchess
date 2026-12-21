@@ -1,0 +1,12 @@
+{
+  "t": "game.update",
+  "d": {
+    "gameId": "g_ffa4",
+    "ply": 1,
+    "turnSeat": 2,
+    "round": 1,
+    "clocksMs": [180000, 180000, 180000, 180000],
+    "legalMoves": [{ "from": "s2r2c5", "to": "s2r3c5" }],
+    "events": [{ "k": "out", "seat": 1, "reason": "no_first_move", "by": null, "points": 0 }]
+  }
+}

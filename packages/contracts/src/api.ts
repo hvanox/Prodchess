@@ -96,11 +96,23 @@ export const SeatResult = z.strictObject({
 });
 export type SeatResult = z.infer<typeof SeatResult>;
 
+/** A chat message as kept for replay. seat is null for spectators. */
+export const ChatLine = z.strictObject({
+  seat: z.number().int().min(0).max(7).nullable(),
+  username: z.string(),
+  text: z.string(),
+  /** ms since game start */
+  atMs: z.number().int().min(0),
+});
+export type ChatLine = z.infer<typeof ChatLine>;
+
 export const GameRecord = z.strictObject({
   summary: GameSummary,
   timeControl: TimeControl,
   moves: z.array(MoveRecord),
   results: z.array(SeatResult).nullable(),
+  /** game chat in order, for replay */
+  chat: z.array(ChatLine),
 });
 export type GameRecord = z.infer<typeof GameRecord>;
 
