@@ -1,0 +1,210 @@
+/* ---------- podium ---------- */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  margin: 8px 0 40px;
+}
+.podiumGhost {
+  height: 220px;
+  margin: 8px 0 40px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.step {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.stepWho {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+.stepWho b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stepWho:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.block {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 96px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+}
+.step[data-place="1"] .block {
+  height: 120px;
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.step[data-place="3"] .block {
+  height: 84px;
+  background: var(--surface);
+}
+/* The place number sits huge and cut off at the left, as on the reference. */
+.blockRank {
+  position: absolute;
+  bottom: -0.18em;
+  left: 4px;
+  font-size: 7rem;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.12;
+}
+.blockRating {
+  position: relative;
+  font-size: clamp(2rem, 1.4rem + 1.8vw, 3rem);
+  font-weight: 600;
+  letter-spacing: var(--track-tight);
+}
+
+.yourPlace {
+  margin: -16px 0 16px;
+  text-align: right;
+}
+.yourLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--lime);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.yourLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- players page ---------- */
+.find {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+.findLabel {
+  font-weight: 700;
+}
+.findRow {
+  display: flex;
+  gap: 8px;
+}
+.findInput {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+}
+.findInput::placeholder {
+  color: var(--ink-3);
+}
+.findInput:hover {
+  border-color: rgb(255 255 255 / 0.45);
+}
+.findInput:focus-visible {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 4px var(--lime-glow);
+}
+.findInput[aria-invalid] {
+  border-color: var(--danger);
+}
+.findMsg {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-small);
+}
+.topHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.miniRow {
+  display: grid;
+  grid-template-columns: 24px 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 16px;
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.miniRow:hover {
+  background: var(--surface-2);
+}
+.miniRow b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.miniRating {
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .podium {
+    gap: 6px;
+  }
+  .block {
+    height: 72px;
+  }
+  .step[data-place="1"] .block {
+    height: 92px;
+  }
+  .step[data-place="3"] .block {
+    height: 64px;
+  }
+  .blockRank {
+    font-size: 4.5rem;
+  }
+  .blockRating {
+    font-size: 1.375rem;
+  }
+  .stepWho b {
+    font-size: var(--fs-small);
+  }
+  .mini {
+    grid-template-columns: 1fr;
+  }
+  .yourPlace {
+    margin-top: 0;
+    text-align: left;
+  }
+}

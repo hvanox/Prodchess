@@ -1,0 +1,189 @@
+/* Shared by the profile, rating, replay and live pages. */
+.page {
+  padding-block: 40px 96px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 32px;
+}
+.title {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: var(--track-display);
+  overflow-wrap: anywhere;
+}
+.lead {
+  max-width: 56ch;
+  margin: 14px 0 0;
+  color: var(--ink-2);
+  font-size: 1.125rem;
+}
+.sectionTitle {
+  margin: 0 0 16px;
+  font-size: var(--fs-h3);
+  letter-spacing: var(--track-tight);
+}
+.section {
+  margin-top: 48px;
+}
+.muted {
+  color: var(--ink-3);
+}
+.card {
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+/* ---------- loading / error / not found ---------- */
+.status {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding-block: 24px;
+}
+.statusText {
+  margin: 0;
+  color: var(--ink-2);
+}
+.skeleton {
+  height: 64px;
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  animation: pulse 1.4s var(--ease-in-out) infinite;
+}
+.skeletonList {
+  display: grid;
+  gap: 8px;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+.gone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 32px;
+  min-height: 52vh;
+}
+.goneLotti {
+  width: clamp(140px, 16vw, 220px);
+  height: auto;
+}
+
+/* ---------- tabs (rating modes) ---------- */
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.tab:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+/* Selected tab is inverted ink, like the chips on Play: lime stays for the one action and the leader. */
+.tab[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ---------- player rows (rating table, history) ---------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  padding: 0 12px 12px;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-align: left;
+}
+.table td {
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.table tr[data-you] td {
+  background: var(--surface);
+}
+.right {
+  text-align: right !important;
+}
+.rankCell {
+  width: 56px;
+  color: var(--ink-3);
+}
+.playerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.playerLink:hover span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bigNum {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.youTag {
+  margin-left: 8px;
+  color: var(--lime);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Many rows carry a badge, so it stays neutral: rated reads brighter, casual quieter. */
+.badge[data-tone="rated"] {
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .gone {
+    grid-template-columns: 1fr;
+  }
+  .goneLotti {
+    display: none;
+  }
+}
