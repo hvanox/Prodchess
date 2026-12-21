@@ -1,0 +1,225 @@
+.onAir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: var(--fs-small);
+}
+.onAir i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 4px var(--lime-glow);
+  animation: blink 2.4s var(--ease-in-out) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onAir i {
+    animation: none;
+  }
+}
+
+/* ---------- summary card: the count and a split by mode ---------- */
+.summary,
+.summaryGhost {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 32px 48px;
+  min-height: 168px;
+  margin-bottom: 32px;
+  padding: 32px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+}
+.countNum {
+  color: var(--lime);
+  font-size: clamp(4rem, 3rem + 4vw, 6rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: var(--track-tight);
+}
+.countText {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.byMode {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.byMode li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "glyph num"
+    "name name";
+  align-items: center;
+  gap: 10px;
+  padding: 6px 20px;
+  /* columns divided by hairlines, not cards inside the card */
+  border-left: 1px solid var(--line);
+}
+.byMode li span {
+  grid-area: name;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.byMode li b {
+  grid-area: num;
+  justify-self: end;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+.byMode li[data-empty] b {
+  color: var(--ink-3);
+}
+.byModeGlyph {
+  grid-area: glyph;
+  width: 32px;
+  height: 32px;
+}
+
+/* ---------- list ---------- */
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 40px 140px minmax(0, 1fr) 112px 200px auto;
+  align-items: center;
+  gap: 18px;
+  min-height: 80px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+li:first-child > .row {
+  border-top: 0;
+}
+.row:hover {
+  background: var(--surface);
+}
+.row > :nth-child(4) {
+  justify-self: start;
+}
+.rowGlyph {
+  width: 40px;
+  height: 40px;
+}
+.faces {
+  display: flex;
+}
+.face {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.face + .face {
+  margin-left: -10px;
+}
+.rowMain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rowPlayers {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ago {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  text-align: right;
+  white-space: nowrap;
+}
+.watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.watch svg {
+  color: var(--lime);
+}
+.row:hover .watch {
+  background: var(--surface-hover);
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.stale {
+  margin: 16px 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+
+@media (max-width: 1000px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+  .byMode li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+  .faces,
+  .row > :nth-child(4),
+  .ago {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .summary {
+    padding: 24px;
+  }
+  .byMode {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+  .byMode li:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .row {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .rowGlyph {
+    width: 32px;
+    height: 32px;
+  }
+  .watch {
+    padding: 0 12px;
+  }
+}

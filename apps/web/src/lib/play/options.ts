@@ -53,3 +53,10 @@ export function queuePayload(c: PlayChoice) {
 export function lobbyPayload(c: PlayChoice, rated: boolean) {
   return { mode: c.mode, ...(c.mode === "ffa" ? { n: c.n === "any" ? 8 : c.n } : {}), timeControl: c.timeControl, rated };
 }
+
+/** "Play again" after a game: the Play page opened on the same mode, clock and board size. */
+export function playAgainHref(g: { mode: Mode; n: number; timeControl: TimeControl }): string {
+  const q = new URLSearchParams({ mode: g.mode, tc: timeKey(g.timeControl) });
+  if (g.mode === "ffa") q.set("n", String(g.n));
+  return `/play?${q}`;
+}

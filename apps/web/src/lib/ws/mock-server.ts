@@ -42,6 +42,8 @@ const SETUPS: Record<string, { mode: Mode; geometry: BoardGeometry; you: number 
   "mock-4v4": { mode: "4v4", geometry: POLY_N8_BOARD, you: 0, teams: true },
   "mock-1v1": { mode: "1v1", geometry: CLASSIC_BOARD, you: 0, teams: false },
   "mock-watch": { mode: "1v1", geometry: CLASSIC_BOARD, you: null, teams: false },
+  "mock-watch-ffa8": { mode: "ffa", geometry: POLY_N8_BOARD, you: null, teams: false },
+  "mock-watch-2v2": { mode: "2v2", geometry: POLY_N4_BOARD, you: null, teams: true },
 };
 
 export const MOCK_GAME_IDS = Object.keys(SETUPS);

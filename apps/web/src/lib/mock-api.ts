@@ -4,14 +4,12 @@
  */
 import type { z } from "zod";
 import user from "@prod-chess/contracts/fixtures/rest/user.json";
-import profile from "@prod-chess/contracts/fixtures/rest/profile.json";
-import live from "@prod-chess/contracts/fixtures/rest/live.json";
-import games from "@prod-chess/contracts/fixtures/rest/games.page.json";
-import leaderboard from "@prod-chess/contracts/fixtures/rest/leaderboard.json";
 import { CLASSIC_BOARD as classic, POLY_N4_BOARD as poly4, POLY_N8_BOARD as poly8 } from "./board-fixtures";
 import { ApiFailure, type ApiInit } from "./api";
 import { CreateLobbyRequest } from "@prod-chess/contracts";
 import { createLobby, getLobby } from "./ws/mock-lobby-store";
+import { gamesPageFor, leaderboardFor, liveGames, profileFor, recordFor } from "./mock-data";
+import { Mode } from "@prod-chess/contracts";
 
 const KEY = "pc_mock_user";
 const TAKEN = new Set(["hqyoto", "misshanya", "brownie", "shiro"]);
@@ -51,10 +49,19 @@ function route(path: string, init: ApiInit): unknown {
     if (!name) throw new ApiFailure("unauthorized", 401);
     return asUser(name);
   }
-  if (/^\/users\/[^/]+$/.test(p)) return { ...profile, user: asUser(decodeURIComponent(p.split("/")[2])) };
-  if (/^\/users\/[^/]+\/games$/.test(p)) return games;
-  if (p === "/live") return live;
-  if (p === "/leaderboard") return { ...leaderboard, mode: q.get("mode") ?? leaderboard.mode };
+  if (/^\/users\/[^/]+$/.test(p)) {
+    const found = profileFor(decodeURIComponent(p.split("/")[2]));
+    if (!found) throw new ApiFailure("user_not_found", 404);
+    return found;
+  }
+  if (/^\/users\/[^/]+\/games$/.test(p)) return gamesPageFor(decodeURIComponent(p.split("/")[2]), q.get("cursor"));
+  if (/^\/games\/[^/]+$/.test(p)) {
+    const rec = recordFor(decodeURIComponent(p.split("/")[2]));
+    if (!rec) throw new ApiFailure("game_not_found", 404);
+    return rec;
+  }
+  if (p === "/live") return liveGames();
+  if (p === "/leaderboard") return leaderboardFor(Mode.safeParse(q.get("mode")).data ?? "ffa");
   if (p === "/boards/classic") return classic;
   if (p === "/lobbies" && init.method === "POST") {
     const name = session.get();

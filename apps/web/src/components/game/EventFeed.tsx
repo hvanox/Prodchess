@@ -11,21 +11,32 @@ export function useEventText(game: GameSnapshot | null) {
   const t = useTranslations("Game.events");
   const tp = useTranslations("Board.pieces");
   const name = (seat: number) => game?.seats[seat]?.user.username ?? `#${seat + 1}`;
+  // Points are an FFA and team mechanic; classic 1v1 shows captures without them.
+  const scored = game?.mode !== "1v1";
   return (e: GameEvent): { seat: number; text: string; points?: number } => {
     switch (e.k) {
       case "check":
         return { seat: e.seat, text: t("check", { seat: name(e.seat), by: e.by.map(name).join(", ") }) };
       case "capture":
-        return { seat: e.seat, text: t("capture", { seat: name(e.seat), victim: name(e.victim), piece: tp(e.piece) }), points: e.points };
+        return { seat: e.seat, text: t("capture", { seat: name(e.seat), victim: name(e.victim), piece: tp(e.piece) }), points: scored ? e.points : undefined };
       case "out":
-        return { seat: e.seat, text: t(e.reason, { seat: name(e.seat) }), points: e.points || undefined };
+        // reasons include no_first_move (B7): out for not moving within the first-move window
+        return { seat: e.seat, text: t(e.reason, { seat: name(e.seat) }), points: scored ? e.points || undefined : undefined };
       case "promote":
         return { seat: e.seat, text: t("promote", { seat: name(e.seat), piece: tp(e.piece) }) };
     }
   };
 }
 
-export function EventFeed({ log, game, colors }: { log: LogEntry[]; game: GameSnapshot | null; colors: readonly string[] }) {
+export function EventFeed({
+  log,
+  game,
+  colors,
+}: {
+  log: LogEntry[];
+  game: GameSnapshot | null;
+  colors: readonly string[];
+}) {
   const t = useTranslations("Game.events");
   const text = useEventText(game);
   const list = useRef<HTMLOListElement>(null);

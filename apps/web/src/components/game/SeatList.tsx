@@ -21,7 +21,11 @@ export function SeatList({
 }) {
   const t = useTranslations("Game");
   return (
-    <ol className={styles.seats} data-dense={game.seats.length >= 6 ? "" : undefined}>
+    <ol
+      className={styles.seats}
+      data-dense={game.seats.length >= 6 ? "" : undefined}
+      data-unscored={game.mode === "1v1" ? "" : undefined}
+    >
       {game.seats.map((s: SeatState) => {
         const active = !finished && s.status === "alive" && game.turnSeat === s.seat;
         const ms = clock(s.seat);
@@ -47,9 +51,11 @@ export function SeatList({
                 {s.status === "out" && <span className={styles.outTag}>{t("out")}</span>}
               </span>
             </span>
-            <span className={`num ${styles.seatPoints}`} title={t("pointsLabel")}>
-              {s.points}
-            </span>
+            {game.mode !== "1v1" && (
+              <span className={`num ${styles.seatPoints}`} title={t("pointsLabel")}>
+                {s.points}
+              </span>
+            )}
             <span className={`num ${styles.clock}`} role="timer" aria-label={t("clockLabel", { name })}>
               {formatClock(ms)}
             </span>

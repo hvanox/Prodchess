@@ -1,6 +1,6 @@
 import { ClientMessage, CreateLobbyRequest } from "@prod-chess/contracts";
 import { describe, expect, it } from "vitest";
-import { lobbyPayload, normalizeCode, parsePlayParams, queuePayload, seatsFor } from "./options";
+import { lobbyPayload, normalizeCode, parsePlayParams, playAgainHref, queuePayload, seatsFor } from "./options";
 
 const q = (s: string) => new URLSearchParams(s);
 
@@ -39,5 +39,14 @@ describe("payloads", () => {
   });
   it("counts seats per mode", () => {
     expect([seatsFor("1v1", 8), seatsFor("2v2", 8), seatsFor("4v4", 4), seatsFor("ffa", 6), seatsFor("ffa", "any")]).toEqual([2, 4, 8, 6, null]);
+  });
+});
+
+describe("playAgainHref", () => {
+  it("keeps the mode and clock of the game just played", () => {
+    expect(playAgainHref({ mode: "1v1", n: 2, timeControl: { initialSec: 180, incrementSec: 5 } })).toBe("/play?mode=1v1&tc=3%2B5");
+  });
+  it("adds the board size for FFA", () => {
+    expect(playAgainHref({ mode: "ffa", n: 6, timeControl: { initialSec: 60, incrementSec: 0 } })).toBe("/play?mode=ffa&tc=1%2B0&n=6");
   });
 });

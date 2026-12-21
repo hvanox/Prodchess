@@ -5,8 +5,11 @@
 import type { BoardGeometry, CellId, LegalMove, Piece, PieceType } from "@prod-chess/contracts";
 
 const BACK: PieceType[] = ["R", "N", "B", "Q", "K", "B", "N", "R"];
+/** Poly back rank by column c2..c9, as the server sets it (king c5, queen c6). */
+const POLY_BACK: PieceType[] = ["R", "N", "B", "K", "Q", "B", "N", "R"];
 const FILES = "abcdefgh";
 
+/** The starting layout, the same as the server's (replays rebuild positions from it). */
 export function startingPieces(g: BoardGeometry): Piece[] {
   const out: Piece[] = [];
   if (g.variant === "classic") {
@@ -20,7 +23,7 @@ export function startingPieces(g: BoardGeometry): Piece[] {
   }
   for (let s = 0; s < g.n; s++) {
     for (let c = 2; c <= 9; c++) {
-      out.push({ cell: `s${s}r1c${c}`, type: BACK[c - 2], seat: s, dead: false });
+      out.push({ cell: `s${s}r1c${c}`, type: POLY_BACK[c - 2], seat: s, dead: false });
       out.push({ cell: `s${s}r2c${c}`, type: "P", seat: s, dead: false });
     }
   }

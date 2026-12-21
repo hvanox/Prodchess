@@ -141,6 +141,10 @@
   border-radius: var(--radius-inner);
   transition: background-color var(--dur) var(--ease-out);
 }
+/* Classic 1v1 has no points column. */
+.seats[data-unscored] .seat {
+  grid-template-columns: 22px 28px minmax(0, 1fr) 64px;
+}
 .seats[data-dense] .seat {
   min-height: 36px;
   padding-block: 2px;
@@ -422,8 +426,9 @@
   height: 8px;
   border-radius: 2px;
 }
+/* Gains in ink, not an army colour: those mean "whose" (DESIGN.md). */
 .resultsTable td[data-sign="+"] {
-  color: var(--p4);
+  color: var(--ink);
 }
 .resultsTable td[data-sign="-"] {
   color: var(--danger);

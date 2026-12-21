@@ -1,0 +1,189 @@
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+}
+.who {
+  min-width: 0;
+}
+.since {
+  margin: 10px 0 0;
+  color: var(--ink-2);
+}
+.stats {
+  display: flex;
+  gap: 32px;
+  margin: 0;
+}
+.stats div {
+  display: grid;
+  gap: 4px;
+}
+.stats dt {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.stats dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ratings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rating {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "glyph mode"
+    "value value"
+    "games games";
+  align-items: center;
+  gap: 12px 12px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.ratingGlyph {
+  grid-area: glyph;
+  width: 36px;
+  height: 36px;
+}
+.ratingMode {
+  grid-area: mode;
+  font-weight: 700;
+}
+.ratingValue {
+  grid-area: value;
+  margin-top: 6px;
+  font-size: var(--fs-stat);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--track-tight);
+}
+.ratingGames {
+  grid-area: games;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.rating[data-empty] .ratingValue {
+  color: var(--ink-3);
+}
+
+.games {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 150px 120px 112px 18px;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+li:first-child > .game {
+  border-top: 0;
+}
+.game:hover {
+  background: var(--surface);
+}
+.gameGlyph {
+  width: 40px;
+  height: 40px;
+}
+.gameMode {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.gamePlayers {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.outcome {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.outcome[data-kind="win"] {
+  color: var(--lime);
+}
+.outcome[data-kind="loss"] {
+  color: var(--ink-3);
+}
+.gameDate {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  text-align: right;
+}
+.gameArrow {
+  color: var(--ink-3);
+}
+.moreRow {
+  margin-top: 20px;
+}
+
+@media (max-width: 1000px) {
+  .ratings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .stats {
+    grid-column: 1 / -1;
+    gap: 24px;
+  }
+  .stats dd {
+    font-size: 1.5rem;
+  }
+  .game {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "glyph mode outcome"
+      "glyph badge date";
+    gap: 4px 12px;
+    padding-block: 12px;
+  }
+  .gameGlyph {
+    grid-area: glyph;
+    width: 32px;
+    height: 32px;
+  }
+  .gameMode {
+    grid-area: mode;
+  }
+  .outcome {
+    grid-area: outcome;
+    text-align: right;
+  }
+  .game > :nth-child(4) {
+    grid-area: badge;
+    justify-self: start;
+  }
+  .gameDate {
+    grid-area: date;
+  }
+  .gameArrow {
+    display: none;
+  }
+}
