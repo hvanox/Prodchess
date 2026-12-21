@@ -11,7 +11,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { useLobby } from "@/lib/play/hooks";
 import { normalizeCode, timeKey } from "@/lib/play/options";
 import { canStart, filled, isFull } from "@/lib/play/state";
-import { CLASSIC_COLORS, PLAYER_COLORS, seatChipStyle } from "@/lib/players";
+import { CLASSIC_COLORS, PLAYER_COLORS, seatChipStyle, seatTextColor } from "@/lib/players";
 import { useSession } from "@/lib/session/SessionProvider";
 import styles from "./Lobby.module.css";
 
@@ -84,7 +84,12 @@ function Room({
   const seatTile = (s: LobbyState["seats"][number]) => {
     const color = colors[s.seat % colors.length];
     const chip = (
-      <span className={`${styles.seatNo} num`} style={seatChipStyle(color)} aria-hidden>
+      <span
+        className={`${styles.seatNo} num`}
+        // A free seat shows its colour as an outline, with the number at full contrast.
+        style={s.user ? seatChipStyle(color) : { boxShadow: `inset 0 0 0 2px ${color}`, color: seatTextColor(color) }}
+        aria-hidden
+      >
         {s.seat + 1}
       </span>
     );
@@ -197,6 +202,7 @@ function Room({
 function CodeCard({ code }: { code: string }) {
   const t = useTranslations("Lobby");
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!copied) return;
     const id = setTimeout(() => setCopied(null), 1800);
@@ -205,11 +211,17 @@ function CodeCard({ code }: { code: string }) {
 
   const copy = (what: "link" | "code") => {
     const text = what === "code" ? code : window.location.href;
-    // A refused clipboard (no permission, insecure page) leaves the code on screen to copy by hand.
-    navigator.clipboard?.writeText(text).then(
-      () => setCopied(what),
-      () => setCopied(null),
-    );
+    // A refused or missing clipboard (no permission, insecure page) says so, instead of silently doing nothing.
+    const done = () => {
+      setFailed(false);
+      setCopied(what);
+    };
+    const fail = () => {
+      setCopied(null);
+      setFailed(true);
+    };
+    if (!navigator.clipboard) return fail();
+    navigator.clipboard.writeText(text).then(done, fail);
   };
 
   return (
@@ -234,6 +246,9 @@ function CodeCard({ code }: { code: string }) {
           {copied === "code" ? t("copied") : t("copyCode")}
         </Button>
       </div>
+      <p className={`${styles.hint} ${styles.copyNote}`} role="status">
+        {failed ? t("copyFailed") : null}
+      </p>
     </section>
   );
 }

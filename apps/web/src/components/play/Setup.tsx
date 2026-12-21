@@ -93,7 +93,7 @@ export function Setup({
             );
           })}
         </div>
-        <p className={styles.groupHint}>
+        <p className={`${styles.groupHint} num`}>
           {t("timeHint", { min: choice.timeControl.initialSec / 60, inc: choice.timeControl.incrementSec })}
         </p>
       </fieldset>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeNext, withNext } from "./next-path";
+import { herePath, safeNext, withNext } from "./next-path";
 
 describe("safeNext", () => {
   it("keeps an in-site path with its query", () => {
@@ -20,5 +20,15 @@ describe("withNext", () => {
   it("leaves the link bare when the return path is home or unsafe", () => {
     expect(withNext("/register", "/")).toBe("/register");
     expect(withNext("/register", "//evil.example")).toBe("/register");
+    expect(withNext("/login", "/login")).toBe("/login");
+    expect(withNext("/login", "/register?next=%2Fplay")).toBe("/login");
+  });
+});
+
+describe("herePath", () => {
+  it("drops the locale prefix", () => {
+    expect(herePath("/ru/lobby/K7Q2ZP")).toBe("/lobby/K7Q2ZP");
+    expect(herePath("/en")).toBe("/");
+    expect(herePath("/lobby/K7Q2ZP")).toBe("/lobby/K7Q2ZP");
   });
 });

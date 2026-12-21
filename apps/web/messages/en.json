@@ -233,6 +233,7 @@
     "copyLink": "Copy link",
     "copyCode": "Copy code",
     "copied": "Copied",
+    "copyFailed": "Couldn't copy. Copy the address from the browser bar, or read out the code.",
     "rated": "Rated",
     "casual": "Unrated",
     "team": "Team {n}",

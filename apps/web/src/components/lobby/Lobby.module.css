@@ -160,7 +160,7 @@
     transform var(--dur-fast) var(--ease-out);
 }
 .free .seatNo {
-  opacity: 0.55;
+  background: transparent;
 }
 .freeText {
   color: var(--ink-3);
@@ -225,6 +225,10 @@
 }
 .copyRow > button {
   justify-content: flex-start;
+}
+/* The live region stays in the tree (so it is announced) but takes no room while empty. */
+.copyNote:empty {
+  margin-top: -14px;
 }
 .wide {
   width: 100%;
