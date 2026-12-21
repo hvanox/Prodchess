@@ -1,6 +1,6 @@
 "use client";
 
-import { GameRecord, type Piece } from "@prod-chess/contracts";
+import type { Piece } from "@prod-chess/contracts";
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
@@ -10,9 +10,10 @@ import { startingPieces } from "@/components/board/demo";
 import { Avatar } from "@/components/ui/Avatar";
 import { Link } from "@/i18n/navigation";
 import { geometryFor } from "@/lib/boards";
-import { formatClock } from "@/lib/game/format";
-import { CLASSIC_COLORS, PLAYER_COLORS, seatChipStyle } from "@/lib/players";
-import { positionsFor } from "@/lib/replay/replay";
+import { formatElapsed } from "@/lib/game/format";
+import { CLASSIC_COLORS, PLAYER_COLORS, seatChipStyle, seatTextColor } from "@/lib/players";
+import { ReplayRecord, timeAt } from "@/lib/replay/record";
+import { describeMove, positionsFor } from "@/lib/replay/replay";
 import { useApi } from "@/lib/useApi";
 import { Gone, LoadError, Skeleton } from "./Status";
 import styles from "./Records.module.css";
@@ -21,7 +22,7 @@ import r from "./Replay.module.css";
 export function ReplayView() {
   const t = useTranslations("Replay");
   const { id } = useParams<{ id: string }>();
-  const rec = useApi(`/games/${encodeURIComponent(id)}`, GameRecord);
+  const rec = useApi(`/games/${encodeURIComponent(id)}`, ReplayRecord);
 
   if (rec.status === "error" && rec.error === "game_not_found") {
     return <Gone title={t("notFoundTitle")} text={t("notFoundText")} back={{ href: "/live", label: t("toLive") }} />;
@@ -51,7 +52,7 @@ function outSeats(pieces: readonly Piece[]): number[] {
   return [...seats].filter(([, dead]) => dead).map(([seat]) => seat);
 }
 
-function Replay({ record }: { record: GameRecord }) {
+function Replay({ record }: { record: ReplayRecord }) {
   const t = useTranslations("Replay");
   const tm = useTranslations("Modes");
   const tp = useTranslations("Board.pieces");
@@ -67,6 +68,8 @@ function Replay({ record }: { record: GameRecord }) {
   const scored = summary.mode !== "1v1";
   const name = (seat: number) => summary.players.find((p) => p.seat === seat)?.username ?? `#${seat + 1}`;
   const list = useRef<HTMLOListElement>(null);
+  const chatList = useRef<HTMLOListElement>(null);
+  const [pane, setPane] = useState<"moves" | "chat">("moves");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -89,6 +92,15 @@ function Replay({ record }: { record: GameRecord }) {
     const top = row.offsetTop - box.offsetTop;
     if (top < box.scrollTop || top + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 2;
   }, [ply]);
+
+  // Chat follows the board: only what had been said by this point of the game.
+  const now = timeAt(moves, ply);
+  const said = record.chat.filter((c) => c.atMs <= now);
+  const later = record.chat.length - said.length;
+  useEffect(() => {
+    const box = chatList.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [said.length, pane]);
 
   const last = ply > 0 ? moves[ply - 1] : null;
   const pieces = positions[ply];
@@ -144,16 +156,40 @@ function Replay({ record }: { record: GameRecord }) {
         </div>
         <p className={r.keys}>{t("keys")}</p>
 
-        <section className={r.panel} aria-labelledby="moves-title">
-          <h2 id="moves-title" className={r.panelTitle}>
-            {t("moves")}
-          </h2>
-          {total === 0 ? (
+        <section className={r.panel} aria-label={pane === "moves" ? t("moves") : t("chat")}>
+          <div className={r.paneTabs} role="tablist">
+            <button type="button" role="tab" id="tab-moves" aria-controls="pane-moves" aria-selected={pane === "moves"} className={r.paneTab} onClick={() => setPane("moves")}>
+              {t("moves")} <span className="num">{total}</span>
+            </button>
+            <button type="button" role="tab" id="tab-chat" aria-controls="pane-chat" aria-selected={pane === "chat"} className={r.paneTab} onClick={() => setPane("chat")}>
+              {t("chat")} <span className="num">{record.chat.length}</span>
+            </button>
+          </div>
+          {pane === "chat" ? (
+            <div id="pane-chat" role="tabpanel" aria-labelledby="tab-chat" className={r.paneBody}>
+              {said.length === 0 ? (
+                <p className={styles.muted}>{record.chat.length ? t("chatLater") : t("chatEmpty")}</p>
+              ) : (
+                <ol ref={chatList} className={r.chat}>
+                  {said.map((c, i) => (
+                    <li key={i} className={r.chatLine}>
+                      <span className={`num ${r.moveAt}`}>{formatElapsed(c.atMs)}</span>
+                      <span>
+                        <b style={c.seat == null ? undefined : { color: seatTextColor(colors[c.seat]) }}>{c.username}</b>
+                        {c.seat == null && <span className={r.spectator}> · {t("spectator")}</span>} {c.text}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {later > 0 && said.length > 0 && <p className={r.later}>{t("chatMore", { count: later })}</p>}
+            </div>
+          ) : total === 0 ? (
             <p className={styles.muted}>{t("noMoves")}</p>
           ) : (
-            <ol ref={list} className={r.moves}>
+            <ol ref={list} id="pane-moves" role="tabpanel" aria-labelledby="tab-moves" className={r.moves}>
               {moves.map((m, i) => {
-                const type = positions[i].find((p) => p.cell === m.from)?.type;
+                const f = describeMove(positions[i], m);
                 return (
                   <li key={m.ply}>
                     <button type="button" className={r.move} onClick={() => go(i + 1)} aria-current={i + 1 === ply ? "step" : undefined}>
@@ -161,11 +197,18 @@ function Replay({ record }: { record: GameRecord }) {
                       <i style={seatChipStyle(colors[m.seat])} aria-hidden />
                       <span className={r.moveWho}>{name(m.seat)}</span>
                       <span className={`num ${r.moveCells}`}>
-                        {type ? `${tp(type)} ` : ""}
-                        {m.from}–{m.to}
-                        {m.promo ? ` = ${tp(m.promo)}` : ""}
+                        {/* Poly cell ids mean nothing to people: there the board highlight shows where, the line says what. */}
+                        {f.piece ? tp(f.piece) : ""}
+                        {f.classic ? ` ${m.from}–${m.to}` : ""}
+                        {f.victim && (
+                          <>
+                            {" × "}
+                            <span style={{ color: seatTextColor(colors[f.victim.seat]) }}>{tp(f.victim.type)}</span>
+                          </>
+                        )}
+                        {f.promo ? ` = ${tp(f.promo)}` : ""}
                       </span>
-                      <span className={`num ${r.moveAt}`}>{formatClock(m.atMs)}</span>
+                      <span className={`num ${r.moveAt}`}>{formatElapsed(m.atMs)}</span>
                     </button>
                   </li>
                 );

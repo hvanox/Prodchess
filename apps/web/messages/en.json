@@ -284,7 +284,7 @@
     "win": "Win",
     "loss": "Loss",
     "draw": "Draw",
-    "place": "{place} of {of}",
+    "place": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {of}",
     "rated": "Rated",
     "casual": "Casual",
     "replay": "Replay: {mode}, {date}",
@@ -294,7 +294,9 @@
     "loadError": "Couldn't load the profile",
     "retry": "Try again",
     "you": "you",
-    "loading": "Loading the profile…"
+    "loading": "Loading the profile…",
+    "with": "with {names}",
+    "against": "against {names}"
   },
   "Rating": {
     "title": "Rating",
@@ -333,7 +335,12 @@
     "retry": "Try again",
     "rated": "Rated",
     "casual": "Casual",
-    "noMoves": "No moves were made in this game."
+    "noMoves": "No moves were made in this game.",
+    "chat": "Chat",
+    "chatEmpty": "Nobody wrote in the chat in this game.",
+    "chatLater": "Nothing had been said in the chat by this point.",
+    "chatMore": "{count, plural, one {# more message} other {# more messages}} later in the game",
+    "spectator": "spectator"
   },
   "Live": {
     "title": "Live",

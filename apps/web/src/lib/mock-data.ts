@@ -4,7 +4,6 @@
  */
 import type {
   BoardGeometry,
-  GameRecord,
   GameSummary,
   GamesPage,
   Leaderboard,
@@ -16,6 +15,7 @@ import type {
 } from "@prod-chess/contracts";
 import { demoMoves, startingPieces } from "@/components/board/demo";
 import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "./board-fixtures";
+import type { ReplayRecord } from "./replay/record";
 import { positionsFor } from "./replay/replay";
 
 export const MOCK_PLAYERS = [
@@ -117,7 +117,9 @@ export function gamesPageFor(username: string, cursor: string | null): GamesPage
   return { items, nextCursor: to < TOTAL ? `c_${to}` : null };
 }
 
-export function recordFor(id: string): GameRecord | null {
+const CHATTER = ["gl hf", "ого, вилка", "смотри на ферзя", "кто-нибудь видел слона?", "gg wp"];
+
+export function recordFor(id: string): ReplayRecord | null {
   const m = /^rec-(1v1|2v2|4v4|ffa)-(\d)-(\d+)-(.+)$/.exec(id);
   if (!m) return null;
   const s = summary(m[4], Number(m[3]));
@@ -128,9 +130,20 @@ export function recordFor(id: string): GameRecord | null {
   const seats = s.players.length;
   for (let ply = 0, guard = 0; moves.length < 36 && guard < 200; guard++) {
     const seat = ply % seats;
-    // Prefer a capture now and then so replays show pieces leaving the board.
-    const legal = demoMoves(g, pieces, seat).filter((mv) => pieces.find((p) => p.cell === mv.to)?.type !== "K");
     ply++;
+    if (!pieces.some((p) => p.seat === seat && !p.dead)) continue; // an army that is out does not move
+    // Prefer a capture now and then so replays show pieces leaving the board.
+    let legal = demoMoves(g, pieces, seat).filter((mv) => pieces.find((p) => p.cell === mv.to)?.type !== "K");
+    // The poly demo only pushes pawns, so stage the rest: a piece takes an enemy piece every few moves,
+    // and the last-placed seat loses its king late in the game (its army then greys out).
+    if (g.variant !== "classic" && moves.length >= 6 && moves.length % 5 === 0) {
+      const enemy = (q: Piece) => q.seat !== seat && !q.dead && (s.players[q.seat]?.team == null || s.players[q.seat].team !== s.players[seat].team);
+      const hunter = pieces.find((q) => q.seat === seat && !q.dead && q.type !== "P" && q.type !== "K");
+      const last = s.players.reduce((a, b) => ((b.place ?? 0) > (a.place ?? 0) ? b : a));
+      const king = moves.length === 30 ? pieces.find((q) => q.type === "K" && q.seat === last.seat && enemy(q)) : undefined;
+      const prey = king ?? pieces.filter((q) => enemy(q) && q.type !== "K")[Math.floor(r() * 16)];
+      if (hunter && prey) legal = [{ from: hunter.cell, to: prey.cell }];
+    }
     if (!legal.length) continue;
     const caps = legal.filter((mv) => pieces.some((p) => p.cell === mv.to));
     const pick = caps.length && r() < 0.5 ? caps[Math.floor(r() * caps.length)] : legal[Math.floor(r() * legal.length)];
@@ -155,7 +168,18 @@ export function recordFor(id: string): GameRecord | null {
     points: s.mode === "1v1" ? 0 : Math.max(0, 30 - (p.place ?? 1) * 4 + (p.seat % 3)),
     ...(s.rated ? { ratingDelta: Math.round((mid - (p.place ?? 1)) * 18) } : {}),
   }));
-  return { summary: s, timeControl: { initialSec: 180, incrementSec: 5 }, moves, results };
+  // A few lines from players and one from a spectator, spread over the game; the last after the final move.
+  const end = moves.at(-1)?.atMs ?? 0;
+  const chat = CHATTER.map((text, k) => {
+    const seat = k === 3 ? null : s.players[(k * 3) % seats].seat;
+    return {
+      seat,
+      username: seat == null ? "lotti_fan" : s.players[seat].username,
+      text,
+      atMs: k === CHATTER.length - 1 ? end + 1500 : Math.round((end * (k + 0.5)) / CHATTER.length),
+    };
+  });
+  return { summary: s, timeControl: { initialSec: 180, incrementSec: 5 }, moves, results, chat };
 }
 
 /** Live games point at the mock spectator tables, so "watch" opens a running board. */

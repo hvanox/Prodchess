@@ -34,11 +34,12 @@ describe("EventFeed", () => {
     wrap(<EventFeed log={log} game={duel} colors={PLAYER_COLORS} />);
     expect(screen.getByRole("listitem").textContent).toBe("hqyoto забирает у misshanya: пешка");
   });
-  it("reads a disconnect in a game cancelled before the first move as no first move", () => {
+  it("tells a missed first move from a disconnect", () => {
     const duel = { ...snap, mode: "1v1" as const, seats: snap.seats.slice(0, 2) };
-    const log = [{ id: 1, ply: 0, event: { k: "out" as const, seat: 1, reason: "disconnect" as const, by: null, points: 0 } }];
-    wrap(<EventFeed log={log} game={duel} colors={PLAYER_COLORS} aborted />);
-    expect(screen.getByRole("listitem").textContent).toBe("misshanya не сделал первый ход");
+    const out = (reason: string) => ({ k: "out" as const, seat: 1, reason: reason as "disconnect", by: null, points: 0 });
+    // no_first_move arrives with the B7 contract; the cast stands in until it is merged
+    wrap(<EventFeed log={[{ id: 1, ply: 0, event: out("no_first_move") }, { id: 2, ply: 0, event: out("disconnect") }]} game={duel} colors={PLAYER_COLORS} />);
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["misshanya не сделал первый ход", "misshanya отключился"]);
   });
   it("says it is quiet when nothing happened", () => {
     wrap(<EventFeed log={[]} game={snap} colors={PLAYER_COLORS} />);

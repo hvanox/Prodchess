@@ -105,6 +105,70 @@
   font-size: var(--fs-small);
   font-weight: 700;
 }
+.paneTabs {
+  display: flex;
+  gap: 4px;
+  margin: -4px 0 8px -6px;
+}
+.paneTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+.paneTab span {
+  font-weight: 500;
+}
+.paneTab:hover {
+  color: var(--ink);
+}
+.paneTab[aria-selected="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.paneBody {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.chat {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.chatLine {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+.chatLine .moveAt {
+  padding-top: 2px;
+}
+.spectator {
+  color: var(--ink-3);
+}
+.later {
+  margin: 8px 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+}
 .moves {
   display: grid;
   align-content: start;
@@ -139,7 +203,9 @@
 .move[aria-current] {
   background: var(--surface-hover);
   color: var(--ink);
-  box-shadow: inset 2px 0 0 var(--lime);
+}
+.move[aria-current] .moveNo {
+  color: var(--lime);
 }
 .move i {
   width: 8px;
@@ -184,8 +250,9 @@
   padding: 2px 6px;
   border-top: 1px solid var(--line);
 }
+/* Gains in ink, not an army colour: those mean "whose" (DESIGN.md). */
 .results td[data-sign="+"] {
-  color: var(--p4);
+  color: var(--ink);
 }
 .results td[data-sign="-"] {
   color: var(--danger);

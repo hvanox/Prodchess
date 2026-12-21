@@ -7,8 +7,7 @@ import type { LogEntry } from "@/lib/game/reducer";
 import { seatChipStyle } from "@/lib/players";
 import styles from "./Game.module.css";
 
-/** `aborted`: a 1v1 cancelled before the first move; the server reports that as a disconnect. */
-export function useEventText(game: GameSnapshot | null, aborted = false) {
+export function useEventText(game: GameSnapshot | null) {
   const t = useTranslations("Game.events");
   const tp = useTranslations("Board.pieces");
   const name = (seat: number) => game?.seats[seat]?.user.username ?? `#${seat + 1}`;
@@ -20,11 +19,9 @@ export function useEventText(game: GameSnapshot | null, aborted = false) {
         return { seat: e.seat, text: t("check", { seat: name(e.seat), by: e.by.map(name).join(", ") }) };
       case "capture":
         return { seat: e.seat, text: t("capture", { seat: name(e.seat), victim: name(e.victim), piece: tp(e.piece) }), points: scored ? e.points : undefined };
-      case "out": {
-        // TODO(B7 merge): drop the disconnect mapping once OutReason carries no_first_move itself.
-        const reason = aborted && e.reason === "disconnect" ? "no_first_move" : e.reason;
-        return { seat: e.seat, text: t(reason, { seat: name(e.seat) }), points: scored ? e.points || undefined : undefined };
-      }
+      case "out":
+        // reasons include no_first_move (B7): out for not moving within the first-move window
+        return { seat: e.seat, text: t(e.reason, { seat: name(e.seat) }), points: scored ? e.points || undefined : undefined };
       case "promote":
         return { seat: e.seat, text: t("promote", { seat: name(e.seat), piece: tp(e.piece) }) };
     }
@@ -35,15 +32,13 @@ export function EventFeed({
   log,
   game,
   colors,
-  aborted = false,
 }: {
   log: LogEntry[];
   game: GameSnapshot | null;
   colors: readonly string[];
-  aborted?: boolean;
 }) {
   const t = useTranslations("Game.events");
-  const text = useEventText(game, aborted);
+  const text = useEventText(game);
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const el = list.current;

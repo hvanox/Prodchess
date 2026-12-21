@@ -186,7 +186,7 @@ function OutcomeTag({ outcome }: { outcome: Outcome | null }) {
   if (!outcome) return <span className={p.outcome}>—</span>;
   if (outcome.kind === "place")
     return (
-      <span className={`${p.outcome} num`} data-kind={outcome.place === 1 ? "win" : "place"}>
+      <span className={p.outcome} data-kind={outcome.place === 1 ? "win" : "place"}>
         {t("place", { place: outcome.place, of: outcome.of })}
       </span>
     );
@@ -202,14 +202,23 @@ function GameRow({ game, username }: { game: GameSummary; username: string }) {
   const tm = useTranslations("Modes");
   const format = useFormatter();
   const date = new Date(game.startedAt);
+  const me = game.players.find((x) => x.username === username);
   const others = game.players.filter((x) => x.username !== username);
+  const names = (xs: typeof others) => xs.map((x) => x.username).join(", ");
+  const mates = others.filter((x) => me?.team != null && x.team === me.team);
+  const rivals = others.filter((x) => !mates.includes(x));
+  // Teams: who was with you and who against; FFA: the table; 1v1: the opponent.
+  const line =
+    game.mode === "ffa"
+      ? others.map((x) => x.username).join(" · ")
+      : [mates.length ? t("with", { names: names(mates) }) : null, t("against", { names: names(rivals) })].filter(Boolean).join(" · ");
   return (
     <li>
       <Link href={`/replay/${encodeURIComponent(game.id)}`} className={p.game} aria-label={t("replay", { mode: tm(game.mode), date: format.dateTime(date, { day: "numeric", month: "long" }) })}>
         <ModeGlyph mode={game.mode} n={game.mode === "ffa" ? game.n : undefined} className={p.gameGlyph} />
         <span className={p.gameMode}>
           <b>{tm(game.mode)}</b>
-          <span className={p.gamePlayers}>{others.map((x) => x.username).join(" · ")}</span>
+          <span className={p.gamePlayers}>{line}</span>
         </span>
         <OutcomeTag outcome={outcomeFor(game, username)} />
         <span className={styles.badge} data-tone={game.rated ? "rated" : undefined}>

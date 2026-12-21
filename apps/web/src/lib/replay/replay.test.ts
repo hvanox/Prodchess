@@ -58,3 +58,29 @@ describe("positionsFor", () => {
     expect(at(after, "s1r1c5")).toEqual(p("s1r1c5", "Q", 0));
   });
 });
+
+describe("ReplayRecord", () => {
+  it("reads a record with or without chat", async () => {
+    const { ReplayRecord, timeAt } = await import("./record");
+    const rec = (await import("@prod-chess/contracts/fixtures/rest/game.record.json")).default;
+    expect(ReplayRecord.parse(rec).chat).toEqual([]);
+    const lines = [{ seat: null, username: "lotti_fan", text: "go", atMs: 5100 }];
+    expect(ReplayRecord.parse({ ...rec, chat: lines }).chat).toEqual(lines);
+    const moves = [{ atMs: 1000 }, { atMs: 3000 }];
+    expect([0, 1, 2].map((p) => timeAt(moves, p))).toEqual([0, 1000, Number.POSITIVE_INFINITY]);
+  });
+});
+
+describe("describeMove", () => {
+  it("names the mover, the piece taken and a promotion", async () => {
+    const { describeMove } = await import("./replay");
+    expect(describeMove([p("s0r3c5", "N", 0), p("s1r4c4", "Q", 1)], mv(0, 0, "s0r3c5", "s1r4c4"))).toEqual({
+      piece: "N",
+      victim: p("s1r4c4", "Q", 1),
+      promo: null,
+      classic: false,
+    });
+    expect(describeMove([p("e5", "P", 0), p("d5", "P", 1)], mv(0, 0, "e5", "d6")).victim).toEqual(p("d5", "P", 1));
+    expect(describeMove([p("a7", "P", 0)], mv(0, 0, "a7", "a8", "Q"))).toMatchObject({ piece: "P", victim: null, promo: "Q", classic: true });
+  });
+});

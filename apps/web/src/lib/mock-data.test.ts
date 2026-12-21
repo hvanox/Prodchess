@@ -1,7 +1,8 @@
-import { GameRecord, GamesPage, Leaderboard, LiveGames, Profile } from "@prod-chess/contracts";
+import { GamesPage, Leaderboard, LiveGames, Profile } from "@prod-chess/contracts";
 import { describe, expect, it } from "vitest";
 import { startingPieces } from "@/components/board/demo";
-import { CLASSIC_BOARD } from "./board-fixtures";
+import { CLASSIC_BOARD, POLY_N8_BOARD } from "./board-fixtures";
+import { ReplayRecord } from "./replay/record";
 import { positionsFor } from "./replay/replay";
 import { gamesPageFor, leaderboardFor, liveGames, MOCK_MISSING_USER, profileFor, recordFor } from "./mock-data";
 
@@ -30,7 +31,8 @@ describe("mock data", () => {
 
   it("builds a contract-valid record for every game in the history", () => {
     for (const g of gamesPageFor("brownie", null).items) {
-      const rec = GameRecord.parse(recordFor(g.id));
+      const rec = ReplayRecord.parse(recordFor(g.id));
+      expect(rec.chat.length).toBeGreaterThan(0);
       expect(rec.summary).toEqual(g);
       expect(rec.moves.length).toBeGreaterThan(10);
       expect(rec.results).toHaveLength(g.players.length);
@@ -53,6 +55,13 @@ describe("mock data", () => {
         if (mover?.type === "P" && /^[a-h][18]$/.test(m.to)) expect(m.promo).toBe("Q");
       });
     }
+  });
+
+  it("shows captures and a greyed-out army in poly replays", () => {
+    const rec = ReplayRecord.parse(recordFor("rec-ffa-8-2-hqyoto"));
+    const end = positionsFor(startingPieces(POLY_N8_BOARD), rec.moves).at(-1)!;
+    expect(end.length).toBeLessThan(16 * 8);
+    expect(end.some((p) => p.dead)).toBe(true);
   });
 
   it("lists live games as contract data", () => {

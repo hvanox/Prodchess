@@ -63,3 +63,16 @@ export function positionsFor(start: Piece[], moves: readonly MoveRecord[]): Piec
   for (const m of moves) out.push(step(out[out.length - 1], m));
   return out;
 }
+
+export type MoveFacts = { piece: Piece["type"] | null; victim: Piece | null; promo: Piece["type"] | null; classic: boolean };
+
+/** What a move did, from the position before it: which piece moved, what it took, what it became. */
+export function describeMove(before: readonly Piece[], m: MoveRecord): MoveFacts {
+  const mover = before.find((p) => p.cell === m.from) ?? null;
+  let victim = before.find((p) => p.cell === m.to) ?? null;
+  if (!victim && mover) {
+    const ep = enPassantVictim(mover, m.from, m.to, false);
+    victim = ep ? (before.find((p) => p.cell === ep) ?? null) : null;
+  }
+  return { piece: mover?.type ?? null, victim, promo: m.promo ?? null, classic: CLASSIC.test(m.from) };
+}
