@@ -1,7 +1,7 @@
 "use client";
 
 import { Flag, Trophy, WifiOff } from "lucide-react";
-import { GameRecord } from "@prod-chess/contracts";
+import { GameRecord, type GameSnapshot } from "@prod-chess/contracts";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +11,7 @@ import { Gone, LoadError } from "@/components/records/Status";
 import { useRouter } from "@/i18n/navigation";
 import { useBoard } from "@/lib/boards";
 import { verdictFor } from "@/lib/game/outcome";
-import { checkCells, clockFor, viewPieces } from "@/lib/game/reducer";
+import { checkCells, clockFor, type GameState, viewPieces } from "@/lib/game/reducer";
 import { useGame, useNow } from "@/lib/game/useGame";
 import { CLASSIC_COLORS, PLAYER_COLORS } from "@/lib/players";
 import { useApi } from "@/lib/useApi";
@@ -32,7 +32,6 @@ export function GameView() {
   const [showResults, setShowResults] = useState(true);
   const resultsButton = useRef<HTMLButtonElement>(null);
   const g = state.game;
-  const now = useNow(!!g && state.clock.running);
 
   useEffect(() => {
     if (!state.error) return;
@@ -158,24 +157,36 @@ export function GameView() {
               </Button>
             )}
           </div>
-          {yourTurn && state.firstMove && (
-            <p className={styles.firstMove}>
-              {t(g.mode === "1v1" ? "firstMoveAbort" : "firstMoveOut", {
-                s: Math.max(0, Math.ceil((state.firstMove.ms - (now - state.firstMove.at)) / 1000)),
-              })}
-            </p>
-          )}
+          {yourTurn && state.firstMove && <FirstMoveHint duel={g.mode === "1v1"} deadline={state.firstMove.at + state.firstMove.ms} />}
           <div className={styles.toast} role="alert">
             {state.error && te(state.error)}
           </div>
         </header>
 
-        <SeatList game={g} colors={colors} clock={(seat) => clockFor(state, seat, now)} finished={!!state.results} />
+        <Clocks state={state} game={g} colors={colors} />
 
         <EventFeed log={state.log} game={g} colors={colors} />
         <Chat entries={state.chat} colors={colors} canWrite={!spectator} error={state.chatError} onSend={chat} />
       </aside>
     </div>
+  );
+}
+
+// The clocks tick five times a second. They keep the beat to themselves, so that the board, up to
+// a few hundred cells, is drawn again only when the position changes.
+
+function Clocks({ state, game, colors }: { state: GameState; game: GameSnapshot; colors: readonly string[] }) {
+  const now = useNow(state.clock.running);
+  return <SeatList game={game} colors={colors} clock={(seat) => clockFor(state, seat, now)} finished={!!state.results} />;
+}
+
+function FirstMoveHint({ duel, deadline }: { duel: boolean; deadline: number }) {
+  const t = useTranslations("Game");
+  const now = useNow(true);
+  return (
+    <p className={styles.firstMove}>
+      {t(duel ? "firstMoveAbort" : "firstMoveOut", { s: Math.max(0, Math.ceil((deadline - now) / 1000)) })}
+    </p>
   );
 }
 
