@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -32,8 +33,13 @@ const (
 
 type lobby struct {
 	state contracts.LobbyState
-	subs  map[game.Sink]string // socket → user id
-	used  time.Time            // last join or change, for sweep
+	subs  map[game.Sink]string   // socket → user id
+	used  time.Time              // last join or change, for sweep
+	away  map[string]*time.Timer // user id → when their grace runs out
+}
+
+func newLobbyOf(st contracts.LobbyState) *lobby {
+	return &lobby{state: st, subs: map[game.Sink]string{}, away: map[string]*time.Timer{}, used: time.Now()}
 }
 
 // present reports whether the user has an open socket in the lobby.
@@ -111,7 +117,7 @@ func (l *Lobbies) Create(ctx context.Context, host contracts.User, req contracts
 		}
 	}
 	st.ID = "l_" + strings.ToLower(st.Code) + strings.ToLower(randomCode())
-	lb := &lobby{state: st, subs: map[game.Sink]string{}, used: time.Now()}
+	lb := newLobbyOf(st)
 	l.byCode[st.Code] = lb
 	l.persist(ctx, lb)
 	return contracts.CreateLobbyResponse{ID: st.ID, Code: st.Code}, nil
@@ -160,8 +166,17 @@ func (l *Lobbies) find(ctx context.Context, code string) (*lobby, error) {
 	if json.Unmarshal(raw, &st) != nil || st.Code != code {
 		return nil, errLobbyNotFound
 	}
-	lb := &lobby{state: st, subs: map[game.Sink]string{}, used: time.Now()}
+	lb := newLobbyOf(st)
 	l.byCode[code] = lb
+	// the server restarted: whoever does not come back must not hold a seat for ever
+	if l.Grace > 0 {
+		l.expire(lb, st.HostID, l.Grace)
+		for _, seat := range st.Seats {
+			if seat.User != nil {
+				l.expire(lb, seat.User.ID, l.Grace)
+			}
+		}
+	}
 	return lb, nil
 }
 
@@ -195,7 +210,9 @@ func (l *Lobbies) Get(ctx context.Context, code string) (contracts.LobbyState, e
 	if err != nil {
 		return contracts.LobbyState{}, err
 	}
-	return lb.state, nil
+	st := lb.state
+	st.Seats = slices.Clone(st.Seats) // the caller reads it after the lock is gone
+	return st, nil
 }
 
 // Join subscribes a socket to the lobby and sends it the state. Joining does not take a seat.
@@ -216,6 +233,10 @@ func (l *Lobbies) Join(s game.Sink, u *contracts.User, code string) error {
 	}
 	if _, ok := lb.subs[s]; !ok {
 		lb.subs[s] = u.ID
+		if t := lb.away[u.ID]; t != nil { // back in time
+			t.Stop()
+			delete(lb.away, u.ID)
+		}
 		lb.used = time.Now()
 		l.ofSink[s] = lb.state.Code
 		go func() {
@@ -317,13 +338,27 @@ func (l *Lobbies) unsubscribe(lb *lobby, s game.Sink, grace time.Duration) {
 		l.removeUser(lb, uid)
 		return
 	}
-	time.AfterFunc(grace, func() {
+	l.expire(lb, uid, grace)
+}
+
+// expire removes an absent user after grace; joining again calls it off. Caller holds l.mu.
+func (l *Lobbies) expire(lb *lobby, uid string, grace time.Duration) {
+	if t := lb.away[uid]; t != nil {
+		t.Stop()
+	}
+	var t *time.Timer
+	t = time.AfterFunc(grace, func() {
 		l.mu.Lock()
 		defer l.mu.Unlock()
-		if l.byCode[lb.state.Code] == lb && !lb.present(uid) {
+		if lb.away[uid] != t { // came back, or left anew with a timer of its own
+			return
+		}
+		delete(lb.away, uid)
+		if l.byCode[lb.state.Code] == lb {
 			l.removeUser(lb, uid)
 		}
 	})
+	lb.away[uid] = t
 }
 
 // removeUser frees the user's seat; the host role passes to the lowest seated player; a lobby

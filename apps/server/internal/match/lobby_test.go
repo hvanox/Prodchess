@@ -241,3 +241,38 @@ func TestLobbyForgottenWhenNobodyCame(t *testing.T) {
 		t.Fatal("abandoned lobby still in memory")
 	}
 }
+
+// Each absence gets a full grace period: the timer of an earlier one must not end a later one.
+func TestLobbyGraceStartsAnew(t *testing.T) {
+	e := newLobby(t, 1, lobby4v4)
+	e.l.Grace = 300 * time.Millisecond
+	drop := func() {
+		e.sinks[0].cancel()
+		waitFor(t, func() bool { e.l.mu.Lock(); defer e.l.mu.Unlock(); return len(e.l.ofSink) == 0 })
+		e.sinks[0] = newSink()
+	}
+	e.join(t, 0)
+	drop()
+	time.Sleep(50 * time.Millisecond)
+	e.join(t, 0)
+	time.Sleep(150 * time.Millisecond)
+	drop()
+	time.Sleep(200 * time.Millisecond) // 400 ms after the first drop, 200 ms after the second
+	if _, err := e.l.Get(context.Background(), e.code); err != nil {
+		t.Fatalf("lobby closed by the first absence: %v", err)
+	}
+}
+
+func TestLobbyAfterRestartFreesSeatsOfThoseWhoDoNotReturn(t *testing.T) {
+	e := newLobby(t, 2, contracts.CreateLobbyRequest{Mode: "1v1", TimeControl: blitz})
+	e.join(t, 0)
+	e.join(t, 1)
+	_ = e.seat(1, 1)
+	e.l = &Lobbies{RDB: e.l.RDB, Games: e.games, Grace: 50 * time.Millisecond}
+	e.sinks[0] = newSink()
+	e.join(t, 0) // only the host is back
+	waitFor(t, func() bool {
+		st, err := e.l.Get(context.Background(), e.code)
+		return err == nil && st.Seats[1].User == nil && st.Seats[0].User != nil && st.HostID == "u0"
+	})
+}
