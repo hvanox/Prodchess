@@ -32,7 +32,7 @@ func NewRouter(d Deps) http.Handler {
 	mux.HandleFunc("GET /api/v1/boards/classic", classicBoardHandler)
 	mux.HandleFunc("GET /api/v1/boards/poly", polyBoardHandler)
 	if d.Auth != nil {
-		a := &authAPI{svc: d.Auth, secure: d.SecureCookies}
+		a := &authAPI{svc: d.Auth, secure: d.SecureCookies, logins: newThrottle()}
 		mux.HandleFunc("POST /api/v1/auth/register", a.register)
 		mux.HandleFunc("POST /api/v1/auth/login", a.login)
 		mux.HandleFunc("POST /api/v1/auth/logout", a.logout)
