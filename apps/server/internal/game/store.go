@@ -27,6 +27,15 @@ type LogRecord struct {
 	Reason   string // for "out"
 	AtMs     int64  // since game start
 	ClocksMs []int64
+	// Outs are the seats knocked out by this entry, mates included. For the replay only:
+	// recovery works them out again from the rules.
+	Outs []Out
+}
+
+// Out is one elimination as journaled.
+type Out struct {
+	Seat   int    `json:"seat"`
+	Reason string `json:"reason"`
 }
 
 // SavedGame is a game as persisted: enough to rebuild it by replaying Log.

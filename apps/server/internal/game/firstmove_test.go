@@ -106,3 +106,43 @@ func TestNeverConnectedWaitsForFirstMoveWindow(t *testing.T) {
 		t.Fatalf("update %+v", up)
 	}
 }
+
+// Illegal moves must not buy more time for the first move.
+func TestIllegalMovesDoNotExtendFirstMoveWindow(t *testing.T) {
+	e := newEnv(t, "1v1", 2, blitz)
+	w := e.watch(t, 0)
+	e.watch(t, 1)
+	for range 3 {
+		e.clock.Advance(9 * time.Second)
+		if err := e.move(0, 0, "e2", "e5"); err != ErrIllegal {
+			t.Fatalf("e2e5: %v", err)
+		}
+	}
+	e.clock.Advance(4 * time.Second)
+	e.watch(t, -1)
+	if over := last[contracts.GameOver](t, w, "game.over"); !over.Aborted {
+		t.Fatalf("game over %+v", over)
+	}
+}
+
+// Someone else dropping out must not restart the window of the player to move either; the next
+// player gets a full one.
+func TestFirstMoveWindowOnlyRestartsWithTheTurn(t *testing.T) {
+	e := newEnv(t, "ffa", 4, blitz)
+	w := e.watch(t, 0)
+	e.clock.Advance(20 * time.Second)
+	if err := e.m.Resign(&e.users[2], e.id); err != nil {
+		t.Fatal(err)
+	}
+	e.clock.Advance(11 * time.Second)
+	e.watch(t, -1)
+	up := last[contracts.GameUpdate](t, w, "game.update")
+	if up.Events[0].Seat != 0 || *up.Events[0].Reason != "no_first_move" || up.TurnSeat != 1 {
+		t.Fatalf("update %+v", up)
+	}
+	e.clock.Advance(28 * time.Second)
+	e.watch(t, -1)
+	if got := w.take("game.update"); got != nil {
+		t.Fatalf("seat 1 lost its window early: %s", got[0].D)
+	}
+}

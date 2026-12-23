@@ -3,7 +3,7 @@
  * Errors: non-2xx with body ApiError ({ "error": ErrorCode }).
  *
  * POST /auth/register   RegisterRequest  → 201 User (+cookie) | 409 username_taken | 400 invalid_username, weak_password
- * POST /auth/login      LoginRequest     → 200 User (+cookie) | 401 bad_credentials
+ * POST /auth/login      LoginRequest     → 200 User (+cookie) | 401 bad_credentials | 429 rate_limited
  * POST /auth/logout                      → 204
  * GET  /me                               → 200 User | 401 unauthorized
  * GET  /users/{username}                 → 200 Profile | 404 user_not_found
@@ -17,7 +17,7 @@
  * GET  /live                             → 200 LiveGames
  */
 import { z } from "zod";
-import { CellId, Mode, PieceType, TimeControl } from "./board";
+import { CellId, Mode, OutReason, PieceType, TimeControl } from "./board";
 
 export const User = z.strictObject({
   id: z.string().min(1),
@@ -106,6 +106,14 @@ export const ChatLine = z.strictObject({
 });
 export type ChatLine = z.infer<typeof ChatLine>;
 
+/** An elimination, mates included: after `ply` moves this seat was out and its army turned grey. */
+export const OutRecord = z.strictObject({
+  ply: z.number().int().min(0),
+  seat: z.number().int().min(0).max(7),
+  reason: OutReason,
+});
+export type OutRecord = z.infer<typeof OutRecord>;
+
 export const GameRecord = z.strictObject({
   summary: GameSummary,
   timeControl: TimeControl,
@@ -113,6 +121,8 @@ export const GameRecord = z.strictObject({
   results: z.array(SeatResult).nullable(),
   /** game chat in order, for replay */
   chat: z.array(ChatLine),
+  /** eliminations in order */
+  outs: z.array(OutRecord),
 });
 export type GameRecord = z.infer<typeof GameRecord>;
 

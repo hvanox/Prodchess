@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 import { LobbyState, SeatResult, User } from "./api";
-import { CellId, Mode, PieceType, TimeControl } from "./board";
+import { CellId, Mode, OutReason, PieceType, TimeControl } from "./board";
 import { ErrorCode } from "./errors";
 
 const Seat = z.number().int().min(0).max(7);
@@ -48,10 +48,6 @@ export const GameSnapshot = z.strictObject({
   yourSeat: Seat.nullable(),
 });
 export type GameSnapshot = z.infer<typeof GameSnapshot>;
-
-/** no_first_move: the player did not make a first move within the first-move window (30 s) */
-export const OutReason = z.enum(["mate", "stalemate", "king_captured", "resign", "flag", "disconnect", "no_first_move"]);
-export type OutReason = z.infer<typeof OutReason>;
 
 export const GameEvent = z.discriminatedUnion("k", [
   z.strictObject({ k: z.literal("check"), seat: Seat, by: z.array(Seat).min(1) }),
@@ -121,12 +117,21 @@ export const GameUpdate = env(
     events: z.array(GameEvent),
   }),
 );
+/** Why a 1v1 game was drawn. flag_no_material: time ran out, but the opponent had nothing to mate with. */
+export const DrawReason = z.enum([
+  "stalemate", "threefold", "fivefold", "fifty_moves", "seventy_five_moves", "insufficient_material", "flag_no_material",
+]);
+export type DrawReason = z.infer<typeof DrawReason>;
+
+/** Sent once when the game ends, and after the snapshot to anyone who starts watching a finished game. */
 export const GameOver = env(
   "game.over",
   z.strictObject({
     gameId: z.string(),
     /** true when a 1v1 game was cancelled because a player never made a first move: unrated, everyone place 1 */
     aborted: z.boolean().optional(),
+    /** set only when a 1v1 game was drawn */
+    draw: DrawReason.optional(),
     results: z.array(SeatResult),
   }),
 );

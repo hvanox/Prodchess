@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -214,5 +215,45 @@ func TestChatInRecord(t *testing.T) {
 	other := f.game(t, 9, "1v1", f.users, true, nil, false)
 	if rec, _ := f.svc.Game(context.Background(), other); rec.Chat == nil {
 		t.Fatal("chat must be an empty list, not null")
+	}
+}
+
+// Resignations and mates both reach the replay, tied to the move they followed.
+func TestGameRecordOuts(t *testing.T) {
+	f := newFixture(t, 4)
+	ctx := context.Background()
+	m := game.NewManager(f.store, nil)
+	id, err := m.Create(ctx, game.Spec{Mode: "ffa", N: 4, TimeControl: blitz, Players: f.users})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Resign(&f.users[3], id); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Move(&f.users[0], contracts.GameMove{GameID: id, From: "s0r2c5", To: "s0r3c5"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Resign(&f.users[1], id); err != nil {
+		t.Fatal(err)
+	}
+	// a game journaled before outs were kept falls back to the entry itself
+	if _, err := f.pool.Exec(ctx, `UPDATE game_log SET outs = NULL WHERE game_id = $1 AND seq = 1`, id); err != nil {
+		t.Fatal(err)
+	}
+	rec, err := f.svc.Game(ctx, id)
+	want := []contracts.OutRecord{{Ply: 0, Seat: 3, Reason: "resign"}, {Ply: 1, Seat: 1, Reason: "resign"}}
+	if err != nil || !slices.Equal(rec.Outs, want) || len(rec.Moves) != 1 {
+		t.Fatalf("outs %+v, moves %d, %v", rec.Outs, len(rec.Moves), err)
+	}
+
+	mate, _ := m.Create(ctx, game.Spec{Mode: "1v1", TimeControl: blitz, Players: f.users[:2]})
+	for i, mv := range [][2]contracts.CellID{{"f2", "f3"}, {"e7", "e5"}, {"g2", "g4"}, {"d8", "h4"}} {
+		if err := m.Move(&f.users[i%2], contracts.GameMove{GameID: mate, From: mv[0], To: mv[1], Ply: i}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec, err = f.svc.Game(ctx, mate)
+	if err != nil || !slices.Equal(rec.Outs, []contracts.OutRecord{{Ply: 4, Seat: 0, Reason: "mate"}}) {
+		t.Fatalf("mate outs %+v %v", rec.Outs, err)
 	}
 }

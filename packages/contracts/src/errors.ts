@@ -17,6 +17,8 @@ export const ERROR_CODES = [
   "lobby_not_found",
   "rate_limited",
   "user_not_found",
+  /** lobby.start while a seated player has no open connection */
+  "player_offline",
   /** unexpected server failure (HTTP 500); the client shows a generic "try again" */
   "internal",
 ] as const;

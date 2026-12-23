@@ -148,5 +148,12 @@
       "text": "go go go",
       "atMs": 5100
     }
+  ],
+  "outs": [
+    {
+      "ply": 1,
+      "seat": 7,
+      "reason": "resign"
+    }
   ]
 }

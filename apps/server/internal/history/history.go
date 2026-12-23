@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/prod-chess/server/internal/contracts"
+	"github.com/prod-chess/server/internal/game"
 	"github.com/prod-chess/server/internal/ws"
 )
 
@@ -190,17 +191,33 @@ func (s *Service) Game(ctx context.Context, id string) (contracts.GameRecord, er
 	if r.status != "live" {
 		rec.Results = r.results
 	}
-	mq, err := s.DB.Query(ctx, `SELECT seat, from_cell, to_cell, promo, at_ms FROM game_log WHERE game_id = $1 AND kind = 'move' ORDER BY seq`, id)
+	mq, err := s.DB.Query(ctx, `SELECT kind, seat, coalesce(from_cell, ''), coalesce(to_cell, ''), promo, coalesce(reason, ''), at_ms, outs
+		FROM game_log WHERE game_id = $1 ORDER BY seq`, id)
 	if err != nil {
 		return rec, err
 	}
-	rec.Moves = []contracts.MoveRecord{}
+	rec.Moves, rec.Outs = []contracts.MoveRecord{}, []contracts.OutRecord{}
 	for mq.Next() {
 		var m contracts.MoveRecord
+		var kind, reason string
 		var promo *string
-		if err := mq.Scan(&m.Seat, &m.From, &m.To, &promo, &m.AtMs); err != nil {
+		var outs []game.Out
+		if err := mq.Scan(&kind, &m.Seat, &m.From, &m.To, &promo, &reason, &m.AtMs, &outs); err != nil {
 			mq.Close()
 			return rec, err
+		}
+		if kind == "out" && len(outs) == 0 { // journaled before outs were kept
+			outs = []game.Out{{Seat: m.Seat, Reason: reason}}
+		}
+		plies := len(rec.Moves)
+		if kind == "move" {
+			plies++
+		}
+		for _, o := range outs {
+			rec.Outs = append(rec.Outs, contracts.OutRecord{Ply: plies, Seat: o.Seat, Reason: o.Reason})
+		}
+		if kind != "move" {
+			continue
 		}
 		if promo != nil {
 			p := contracts.PieceType(*promo)
