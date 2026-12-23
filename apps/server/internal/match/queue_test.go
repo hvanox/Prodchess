@@ -217,3 +217,26 @@ func waitFor(t *testing.T, cond func() bool) {
 	}
 	t.Fatal("condition not reached")
 }
+
+// gone removes a player's socket behind the queue's back, as if it closed while Tick was popping.
+func (e *qenv) gone(i int) {
+	e.q.mu.Lock()
+	delete(e.q.sinks, e.users[i].ID)
+	e.q.mu.Unlock()
+}
+
+func TestQueuePartnerGoneDoesNotLoseTheOthers(t *testing.T) {
+	e := newQueues(t, 3, nil)
+	e.join(t, 0, qj("1v1", ""))
+	e.join(t, 1, qj("1v1", ""))
+	e.gone(0)
+	e.tick()
+	if len(e.games.specs) != 0 || e.sinks[1].matched() != "" {
+		t.Fatal("matched with a player who left")
+	}
+	e.join(t, 2, qj("1v1", ""))
+	e.tick()
+	if len(e.games.specs) != 1 || e.sinks[1].matched() != "g_1" || e.sinks[2].matched() != "g_1" {
+		t.Fatalf("the waiting player was dropped from the queue: %+v", e.games.specs)
+	}
+}

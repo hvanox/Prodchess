@@ -20,6 +20,7 @@ import (
 var (
 	errLobbyNotFound = ws.CodeError("lobby_not_found")
 	errLobbyFull     = ws.CodeError("lobby_full")
+	errPlayerOffline = ws.CodeError("player_offline")
 	lobbyCode        = regexp.MustCompile(`^[A-Z0-9]{6}$`)
 )
 
@@ -32,6 +33,17 @@ const (
 type lobby struct {
 	state contracts.LobbyState
 	subs  map[game.Sink]string // socket → user id
+	used  time.Time            // last join or change, for sweep
+}
+
+// present reports whether the user has an open socket in the lobby.
+func (lb *lobby) present(userID string) bool {
+	for _, id := range lb.subs {
+		if id == userID {
+			return true
+		}
+	}
+	return false
 }
 
 // Lobbies are private games joined by link or 6-character code. State lives in memory
@@ -39,6 +51,9 @@ type lobby struct {
 type Lobbies struct {
 	RDB   *redis.Client
 	Games Creator
+	// Grace keeps the seat (and the lobby) of a player whose last socket closed, so a page
+	// reload or a network blip does not throw them out. Zero frees the seat at once.
+	Grace time.Duration
 
 	mu     sync.Mutex
 	byCode map[string]*lobby
@@ -81,6 +96,7 @@ func (l *Lobbies) Create(ctx context.Context, host contracts.User, req contracts
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.init()
+	l.sweep()
 	for {
 		st.Code = randomCode()
 		if _, taken := l.byCode[st.Code]; taken {
@@ -95,7 +111,7 @@ func (l *Lobbies) Create(ctx context.Context, host contracts.User, req contracts
 		}
 	}
 	st.ID = "l_" + strings.ToLower(st.Code) + strings.ToLower(randomCode())
-	lb := &lobby{state: st, subs: map[game.Sink]string{}}
+	lb := &lobby{state: st, subs: map[game.Sink]string{}, used: time.Now()}
 	l.byCode[st.Code] = lb
 	l.persist(ctx, lb)
 	return contracts.CreateLobbyResponse{ID: st.ID, Code: st.Code}, nil
@@ -104,6 +120,15 @@ func (l *Lobbies) Create(ctx context.Context, host contracts.User, req contracts
 func (l *Lobbies) init() {
 	if l.byCode == nil {
 		l.byCode, l.ofSink = map[string]*lobby{}, map[game.Sink]string{}
+	}
+}
+
+// sweep forgets lobbies nobody has been in for lobbyTTL; their Redis copy has expired by then.
+func (l *Lobbies) sweep() {
+	for code, lb := range l.byCode {
+		if len(lb.subs) == 0 && time.Since(lb.used) > lobbyTTL {
+			delete(l.byCode, code)
+		}
 	}
 }
 
@@ -135,12 +160,13 @@ func (l *Lobbies) find(ctx context.Context, code string) (*lobby, error) {
 	if json.Unmarshal(raw, &st) != nil || st.Code != code {
 		return nil, errLobbyNotFound
 	}
-	lb := &lobby{state: st, subs: map[game.Sink]string{}}
+	lb := &lobby{state: st, subs: map[game.Sink]string{}, used: time.Now()}
 	l.byCode[code] = lb
 	return lb, nil
 }
 
 func (l *Lobbies) persist(ctx context.Context, lb *lobby) {
+	lb.used = time.Now()
 	b, _ := json.Marshal(lb.state)
 	if err := l.RDB.Set(ctx, keyLobby+lb.state.Code, b, lobbyTTL).Err(); err != nil {
 		slog.Error("lobby: persist", "code", lb.state.Code, "err", err)
@@ -185,11 +211,12 @@ func (l *Lobbies) Join(s game.Sink, u *contracts.User, code string) error {
 	}
 	if old, ok := l.ofSink[s]; ok && old != lb.state.Code {
 		if prev := l.byCode[old]; prev != nil {
-			l.leaveLocked(context.Background(), prev, s)
+			l.unsubscribe(prev, s, 0)
 		}
 	}
 	if _, ok := lb.subs[s]; !ok {
 		lb.subs[s] = u.ID
+		lb.used = time.Now()
 		l.ofSink[s] = lb.state.Code
 		go func() {
 			<-s.Context().Done()
@@ -226,12 +253,12 @@ func (l *Lobbies) Seat(s game.Sink, u *contracts.User, req contracts.LobbySeatRe
 		}
 	}
 	l.place(st, *u, req.Seat)
-	l.persist(s.Context(), lb)
+	l.persist(context.Background(), lb) // the change stands even if this socket is closing
 	l.broadcast(lb)
 	return nil
 }
 
-// Start (host only, every seat taken) creates the game and sends everyone queue.matched.
+// Start (host only, every seat taken by a player who is here) creates the game and sends everyone queue.matched.
 func (l *Lobbies) Start(s game.Sink, u *contracts.User) error {
 	if u == nil {
 		return errUnauthorized
@@ -250,6 +277,9 @@ func (l *Lobbies) Start(s game.Sink, u *contracts.User) error {
 	for i, seat := range st.Seats {
 		if seat.User == nil {
 			return errBadMessage
+		}
+		if !lb.present(seat.User.ID) {
+			return errPlayerOffline
 		}
 		players[i] = *seat.User
 	}
@@ -270,26 +300,46 @@ func (l *Lobbies) leave(s game.Sink) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if lb, ok := l.byCode[l.ofSink[s]]; ok {
-		l.leaveLocked(context.Background(), lb, s)
+		l.unsubscribe(lb, s, l.Grace)
 	}
 }
 
-// leaveLocked unsubscribes s. A user with no socket left loses their seat; the host role
-// passes to the lowest seated player; a lobby with nobody seated is closed.
-func (l *Lobbies) leaveLocked(ctx context.Context, lb *lobby, s game.Sink) {
+// unsubscribe removes s from the lobby. A user with no socket left there is removed too,
+// after grace unless they come back first. Caller holds l.mu.
+func (l *Lobbies) unsubscribe(lb *lobby, s game.Sink, grace time.Duration) {
 	uid := lb.subs[s]
 	delete(lb.subs, s)
 	delete(l.ofSink, s)
-	for _, other := range lb.subs {
-		if other == uid {
-			return
-		}
+	if lb.present(uid) {
+		return
 	}
+	if grace <= 0 {
+		l.removeUser(lb, uid)
+		return
+	}
+	time.AfterFunc(grace, func() {
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		if l.byCode[lb.state.Code] == lb && !lb.present(uid) {
+			l.removeUser(lb, uid)
+		}
+	})
+}
+
+// removeUser frees the user's seat; the host role passes to the lowest seated player; a lobby
+// with nobody seated is closed. Caller holds l.mu.
+func (l *Lobbies) removeUser(lb *lobby, uid string) {
+	ctx := context.Background()
+	held := lb.state.HostID == uid
 	st := &lb.state
 	for i := range st.Seats {
 		if st.Seats[i].User != nil && st.Seats[i].User.ID == uid {
 			st.Seats[i].User, st.Seats[i].Team = nil, nil
+			held = true
 		}
+	}
+	if !held {
+		return // only looking on: nothing changes for the others
 	}
 	if st.HostID == uid {
 		st.HostID = ""
