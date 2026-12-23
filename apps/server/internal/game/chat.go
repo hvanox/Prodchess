@@ -25,7 +25,7 @@ var (
 )
 
 // Chat sends a message to everyone watching the game. Players and signed-in spectators may
-// write (spectators with seat null). Messages are not stored yet.
+// write (spectators with seat null).
 func (m *Manager) Chat(user *contracts.User, msg contracts.GameChatSend) error {
 	if user == nil {
 		return ErrUnauthorized

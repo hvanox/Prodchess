@@ -1,6 +1,7 @@
 package game
 
 import (
+	"context"
 	"errors"
 	"testing"
 	"time"
@@ -318,5 +319,82 @@ func TestSpectatorFollowsLiveGame(t *testing.T) {
 	_ = e.m.Resign(&e.users[3], e.id)
 	if up := last[contracts.GameUpdate](t, spec, "game.update"); *up.Events[0].Reason != "resign" {
 		t.Fatalf("spectator update %+v", up)
+	}
+}
+
+func TestWatchFinishedGameSendsResult(t *testing.T) {
+	e := newEnv(t, "1v1", 2, blitz)
+	if err := e.m.Resign(&e.users[0], e.id); err != nil {
+		t.Fatal(err)
+	}
+	s := e.watch(t, 1) // e.g. a page reload after the game
+	if snap := last[contracts.GameSnapshot](t, s, "game.snapshot"); snap.Seats[0].Status != "out" {
+		t.Fatalf("snapshot %+v", snap.Seats)
+	}
+	if over := last[contracts.GameOver](t, s, "game.over"); over.Results[1].Place != 1 || over.Results[0].Place != 2 || over.Draw != "" {
+		t.Fatalf("game over %+v", over)
+	}
+}
+
+// The server can stop between journaling the last move and storing the result.
+func TestRecoverStoresResultOfDecidedGame(t *testing.T) {
+	for _, reason := range []string{"resign", "no_first_move"} {
+		e := newEnv(t, "1v1", 2, blitz)
+		if err := e.store.Append(context.Background(), e.id, LogRecord{Seq: 1, Kind: "out", Seat: 0, Reason: reason, ClocksMs: []int64{180000, 180000}}); err != nil {
+			t.Fatal(err)
+		}
+		m := NewManager(e.store, e.clock)
+		if n, err := m.Recover(context.Background()); n != 1 || err != nil {
+			t.Fatalf("recovered %d, %v", n, err)
+		}
+		s := newSink()
+		if err := m.Watch(s, nil, e.id); err != nil {
+			t.Fatal(err)
+		}
+		over := last[contracts.GameOver](t, s, "game.over")
+		if len(e.store.finished[e.id]) != 2 || over.Aborted != (reason == "no_first_move") || e.store.aborted[e.id] != over.Aborted {
+			t.Fatalf("%s: stored %+v, over %+v", reason, e.store.finished[e.id], over)
+		}
+	}
+}
+
+func TestDrawReason(t *testing.T) {
+	e := newEnv(t, "1v1", 2, blitz)
+	s := e.watch(t, -1)
+	shuffle := [][2]string{{"g1", "f3"}, {"g8", "f6"}, {"f3", "g1"}, {"f6", "g8"}}
+	for i := range 8 {
+		if err := e.move(i%2, i, shuffle[i%4][0], shuffle[i%4][1]); err != nil {
+			t.Fatalf("ply %d: %v", i, err)
+		}
+	}
+	if over := last[contracts.GameOver](t, s, "game.over"); over.Draw != "threefold" || over.Results[0].Place != 1 || over.Results[1].Place != 1 {
+		t.Fatalf("game over %+v", over)
+	}
+}
+
+func TestJournalKeepsMates(t *testing.T) {
+	e := newEnv(t, "1v1", 2, blitz)
+	foolsMate(t, e.m, e.users, e.id)
+	log := e.store.games[e.id].Log
+	if o := log[len(log)-1].Outs; len(o) != 1 || o[0] != (Out{Seat: 0, Reason: "mate"}) {
+		t.Fatalf("outs %+v", o)
+	}
+}
+
+func TestStopKeepsGamesForTheNextServer(t *testing.T) {
+	e := newEnv(t, "1v1", 2, blitz)
+	if err := e.move(0, 0, "e2", "e4"); err != nil {
+		t.Fatal(err)
+	}
+	e.m.Stop()
+	if err := e.move(1, 1, "e7", "e5"); err != ErrNotFound {
+		t.Fatalf("move after stop: %v", err)
+	}
+	m := NewManager(e.store, e.clock)
+	if n, err := m.Recover(context.Background()); n != 1 || err != nil {
+		t.Fatalf("recovered %d, %v", n, err)
+	}
+	if err := m.Move(&e.users[1], contracts.GameMove{GameID: e.id, From: "e7", To: "e5", Ply: 1}); err != nil {
+		t.Fatalf("move on the next server: %v", err)
 	}
 }

@@ -17,7 +17,8 @@ import {
 } from "@prod-chess/contracts";
 import snapshotFixture from "@prod-chess/contracts/fixtures/ws/s2c/game.snapshot.ffa8.json";
 import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "@/lib/board-fixtures";
-import { applyMove, demoMoves, startingPieces } from "@/components/board/demo";
+import { demoMoves } from "@/components/board/demo";
+import { applyMove, startingPieces } from "@/lib/game/position";
 import { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
 import type { GameSocket, SocketOptions } from "./socket";
 import { createMockMatchmaking } from "./mock-matchmaking";
@@ -118,6 +119,9 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
     schedule(() => !closed && opts.onMessage(msg), 0);
   };
 
+  const firstMoveWindow = (g: MockGame) =>
+    g.over || g.snap.round > 1 ? {} : { firstMoveMs: Math.max(0, FIRST_MOVE_MS - (now() - g.turnStartedAt)) };
+
   function snapshotFor(g: MockGame): GameSnapshot {
     const elapsed = now() - g.turnStartedAt;
     return {
@@ -127,6 +131,7 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
         clockMs: i === g.snap.turnSeat && !g.over && g.snap.round > 1 ? Math.max(0, g.clocks[i] - elapsed) : g.clocks[i],
       })),
       legalMoves: !g.over && g.snap.turnSeat === g.you ? legalFor(g, g.you) : [],
+      ...firstMoveWindow(g),
     };
   }
 
@@ -208,6 +213,7 @@ export function createMockGameSocket(opts: MockOptions): GameSocket {
         round: g.snap.round,
         ...(yourTurn ? { legalMoves: legalFor(g, g.you!) } : {}),
         events,
+        ...firstMoveWindow(g),
       },
     });
     driveBots(g);

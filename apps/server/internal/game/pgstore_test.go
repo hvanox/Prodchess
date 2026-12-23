@@ -69,6 +69,11 @@ func TestRecoverAfterRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := last[contracts.GameSnapshot](t, after, "game.snapshot")
+	// downtime is not charged: the player to move gets a whole first-move window again
+	if *want.FirstMoveMs != 26_000 || *got.FirstMoveMs != 30_000 {
+		t.Fatalf("first-move window %d before, %d after", *want.FirstMoveMs, *got.FirstMoveMs)
+	}
+	want.FirstMoveMs, got.FirstMoveMs = nil, nil
 	if !reflect.DeepEqual(want, got) {
 		t.Fatalf("snapshot after restart differs\nwant %+v\n got %+v", want, got)
 	}

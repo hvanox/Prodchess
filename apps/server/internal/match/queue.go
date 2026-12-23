@@ -69,6 +69,9 @@ type Queues struct {
 	Ratings RatingSource // nil: everyone 1500
 	Clock   game.Clock
 
+	// opMu serialises Join and Leave, so a closing socket cannot undo a fresh join.
+	opMu sync.Mutex
+
 	mu    sync.Mutex
 	sinks map[string]map[game.Sink]bool // userID → sockets that joined
 	users map[string]contracts.User
@@ -138,16 +141,9 @@ func (q *Queues) Join(ctx context.Context, s game.Sink, u contracts.User, req co
 	if err != nil {
 		return err
 	}
-	if old, err := q.RDB.Get(ctx, keyUser+u.ID).Result(); err == nil && old != key {
-		q.RDB.ZRem(ctx, keyQueue+old, u.ID)
-	}
-	pipe := q.RDB.TxPipeline()
-	pipe.Set(ctx, keyUser+u.ID, key, 0)
-	pipe.ZAddNX(ctx, keyQueue+key, redis.Z{Score: float64(q.Clock.Now().UnixMilli()), Member: u.ID})
-	pipe.SAdd(ctx, keyQueues, key)
-	if _, err := pipe.Exec(ctx); err != nil {
-		return err
-	}
+	q.opMu.Lock()
+	defer q.opMu.Unlock()
+	// The socket is registered first: Tick may match the player the moment Redis has them.
 	q.mu.Lock()
 	if q.sinks == nil {
 		q.sinks, q.users = map[string]map[game.Sink]bool{}, map[string]contracts.User{}
@@ -160,28 +156,46 @@ func (q *Queues) Join(ctx context.Context, s game.Sink, u contracts.User, req co
 	q.users[u.ID] = u
 	q.mu.Unlock()
 	if fresh {
-		go func() {
-			<-s.Context().Done()
-			q.dropSink(u, s)
-		}()
+		context.AfterFunc(s.Context(), func() { q.dropSink(u, s) })
 	}
-	return nil
+	if old, err := q.RDB.Get(ctx, keyUser+u.ID).Result(); err == nil && old != key {
+		q.RDB.ZRem(ctx, keyQueue+old, u.ID)
+	}
+	pipe := q.RDB.TxPipeline()
+	pipe.Set(ctx, keyUser+u.ID, key, 0)
+	pipe.ZAddNX(ctx, keyQueue+key, redis.Z{Score: float64(q.Clock.Now().UnixMilli()), Member: u.ID})
+	pipe.SAdd(ctx, keyQueues, key)
+	_, err = pipe.Exec(ctx)
+	return err
 }
 
 // dropSink forgets a closed socket; a player with no sockets left leaves the queue.
 func (q *Queues) dropSink(u contracts.User, s game.Sink) {
+	q.opMu.Lock()
+	defer q.opMu.Unlock()
 	q.mu.Lock()
-	set := q.sinks[u.ID]
-	delete(set, s)
-	empty := set != nil && len(set) == 0
+	delete(q.sinks[u.ID], s)
+	empty := len(q.sinks[u.ID]) == 0
 	q.mu.Unlock()
 	if empty {
-		_ = q.Leave(context.Background(), u)
+		if err := q.leave(context.Background(), u); err != nil {
+			slog.Error("matchmaking: leave", "err", err)
+		}
 	}
 }
 
 // Leave takes u out of whatever queue they are in.
 func (q *Queues) Leave(ctx context.Context, u contracts.User) error {
+	q.opMu.Lock()
+	defer q.opMu.Unlock()
+	return q.leave(ctx, u)
+}
+
+func (q *Queues) leave(ctx context.Context, u contracts.User) error {
+	q.mu.Lock()
+	delete(q.sinks, u.ID)
+	delete(q.users, u.ID)
+	q.mu.Unlock()
 	key, err := q.RDB.Get(ctx, keyUser+u.ID).Result()
 	if err == redis.Nil {
 		return nil
@@ -189,12 +203,11 @@ func (q *Queues) Leave(ctx context.Context, u contracts.User) error {
 	if err != nil {
 		return err
 	}
-	q.RDB.ZRem(ctx, keyQueue+key, u.ID)
-	q.RDB.Del(ctx, keyUser+u.ID)
-	q.mu.Lock()
-	delete(q.sinks, u.ID)
-	q.mu.Unlock()
-	return nil
+	pipe := q.RDB.TxPipeline()
+	pipe.ZRem(ctx, keyQueue+key, u.ID)
+	pipe.Del(ctx, keyUser+u.ID)
+	_, err = pipe.Exec(ctx)
+	return err
 }
 
 func (q *Queues) queued(userID string) bool {
@@ -247,28 +260,42 @@ func (q *Queues) Run(ctx context.Context) {
 	}
 }
 
+// requeue puts players back after a match fell through because someone in it had just left.
+func (q *Queues) requeue(ctx context.Context, key string, players []contracts.User) {
+	slog.Warn("matchmaking: a waiter left while being matched", "queue", key, "requeued", len(players))
+	for _, u := range players {
+		if err := q.RDB.ZAddNX(ctx, keyQueue+key, redis.Z{Score: float64(q.Clock.Now().UnixMilli()), Member: u.ID}).Err(); err != nil {
+			slog.Error("matchmaking: requeue", "err", err)
+		}
+	}
+}
+
 func (q *Queues) start(ctx context.Context, key string, mode contracts.Mode, tc contracts.TimeControl, ids []string) {
 	q.mu.Lock()
 	players := make([]contracts.User, 0, len(ids))
 	sinks := map[game.Sink]bool{}
 	for _, id := range ids {
-		if u, ok := q.users[id]; ok {
-			players = append(players, u)
+		if len(q.sinks[id]) > 0 {
+			players = append(players, q.users[id])
 		}
+	}
+	if len(players) != len(ids) {
+		q.mu.Unlock()
+		q.requeue(ctx, key, players)
+		return
+	}
+	for _, id := range ids {
 		for s := range q.sinks[id] {
 			sinks[s] = true
 		}
 		delete(q.sinks, id)
+		delete(q.users, id)
 	}
 	q.mu.Unlock()
 	for _, id := range ids {
 		if cur, _ := q.RDB.Get(ctx, keyUser+id).Result(); cur == key {
 			q.RDB.Del(ctx, keyUser+id)
 		}
-	}
-	if len(players) != len(ids) {
-		slog.Warn("matchmaking: waiter without a session", "queue", key)
-		return
 	}
 	players = seat(ctx, mode, players, q.Ratings)
 	id, err := q.Games.Create(ctx, game.Spec{Mode: mode, N: len(players), TimeControl: tc, Rated: true, Players: players})
@@ -319,7 +346,7 @@ func seat(ctx context.Context, mode contracts.Mode, players []contracts.User, ra
 	return out
 }
 
-// RegisterQueue wires queue.join and queue.leave.
+// Register wires queue.join and queue.leave.
 func (q *Queues) Register(h *ws.Hub) {
 	h.Register("queue.join", func(c *ws.Conn, d json.RawMessage) error {
 		if c.User() == nil {

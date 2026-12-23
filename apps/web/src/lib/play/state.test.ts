@@ -23,6 +23,9 @@ describe("queueReducer", () => {
     const refused = msg({ t: "error", d: { code: "rate_limited" }, rid: "queue-1" });
     expect(queueReducer(searching, { type: "server", msg: refused })).toEqual({ status: "idle", error: "rate_limited" });
   });
+  it("stops when the match itself fell through: that error carries no rid", () => {
+    expect(queueReducer(searching, { type: "server", msg: msg({ t: "error", d: { code: "internal" } }) })).toEqual({ status: "idle", error: "internal" });
+  });
   it("leave returns to idle", () => {
     expect(queueReducer(searching, { type: "leave" })).toEqual(initialQueue);
   });
@@ -40,6 +43,12 @@ describe("lobbyReducer", () => {
     expect(err.error).toBe("lobby_full");
     expect(lobbyReducer(err, { type: "dismiss" }).error).toBeNull();
     expect(lobbyReducer(initialLobby, { type: "server", msg: msg(matchedJson), code: lobby.code }).matched).toBe("g_ffa8");
+  });
+  it("empties the room when the server closes the lobby, unless the game has begun", () => {
+    const inRoom = lobbyReducer(initialLobby, { type: "server", msg: msg(lobbyJson), code: lobby.code });
+    const closed = msg({ t: "error", d: { code: "lobby_not_found" } });
+    expect(lobbyReducer(inRoom, { type: "server", msg: closed, code: lobby.code })).toMatchObject({ lobby: null, error: "lobby_not_found" });
+    expect(lobbyReducer({ ...inRoom, matched: "g1" }, { type: "server", msg: closed, code: lobby.code }).lobby).not.toBeNull();
   });
   it("lets only the host start, and only when every seat is taken", () => {
     expect(mySeat(lobby, "u2")).toBe(2);

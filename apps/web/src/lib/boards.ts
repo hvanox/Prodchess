@@ -1,11 +1,10 @@
-import type { BoardGeometry } from "@prod-chess/contracts";
-import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "./board-fixtures";
+import { BoardGeometry, type Mode } from "@prod-chess/contracts";
+import { useApi } from "./useApi";
 
-/**
- * Board geometry for a game. The server serves it at GET /boards/{classic|poly?n=}; the web app uses the same
- * generator output from the contract fixtures (N=4, N=8), falling back to N=8.
- */
-export function geometryFor(mode: string, n: number): BoardGeometry {
-  if (mode === "1v1") return CLASSIC_BOARD;
-  return n === 4 ? POLY_N4_BOARD : POLY_N8_BOARD;
+/** Where the server serves the board of a game. Its geometry never changes, so the browser caches it. */
+export const boardPath = (mode: Mode, n: number) => (mode === "1v1" ? "/boards/classic" : `/boards/poly?n=${n}`);
+
+/** Board geometry for a game: classic, or the polygon with one sector per seat. Waits while `game` is null. */
+export function useBoard(game: { mode: Mode; n: number } | null) {
+  return useApi(game ? boardPath(game.mode, game.n) : null, BoardGeometry);
 }

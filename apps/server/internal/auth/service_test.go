@@ -114,3 +114,19 @@ func TestProfileDefaults(t *testing.T) {
 	_, err = s.Profile(ctx, "ghost")
 	wantCode(t, err, "user_not_found")
 }
+
+func TestSignInSweepsExpiredSessions(t *testing.T) {
+	s := newService(t)
+	ctx := context.Background()
+	if _, _, err := s.Register(ctx, "frank", "password1"); err != nil {
+		t.Fatal(err)
+	}
+	s.Now = func() time.Time { return time.Now().Add(SessionTTL + time.Minute) }
+	if _, _, err := s.Login(ctx, "frank", "password1"); err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	if err := s.DB.QueryRow(ctx, `SELECT count(*) FROM sessions`).Scan(&n); err != nil || n != 1 {
+		t.Fatalf("%d sessions kept, %v", n, err)
+	}
+}

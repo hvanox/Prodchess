@@ -112,3 +112,51 @@ func TestConnUserFromAuth(t *testing.T) {
 		c.CloseNow()
 	}
 }
+
+func TestWSRateLimit(t *testing.T) {
+	c, ctx := dial(t, NewHub())
+	limited := false
+	for range rateBurst + 40 {
+		if got := roundTrip(t, ctx, c, `not even json`); strings.Contains(got, "rate_limited") {
+			if got != `{"t":"error","d":{"code":"rate_limited"}}` {
+				t.Fatalf("got %s", got)
+			}
+			limited = true
+			break
+		}
+	}
+	if !limited {
+		t.Fatal("a flood of frames was never refused")
+	}
+	time.Sleep(200 * time.Millisecond)
+	if got := roundTrip(t, ctx, c, `{"t":"ping","d":{}}`); got != `{"t":"pong","d":{}}` {
+		t.Fatalf("not let back in: %s", got)
+	}
+}
+
+// A client that stops answering (here: never reads, so never pongs) is dropped.
+func TestWSDropsSilentPeer(t *testing.T) {
+	closed := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		go keepAlive(r.Context(), c, 10*time.Millisecond, 50*time.Millisecond)
+		_, _, _ = c.Read(r.Context())
+		close(closed)
+	}))
+	defer srv.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	c, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(srv.URL, "http"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.CloseNow()
+	select {
+	case <-closed:
+	case <-ctx.Done():
+		t.Fatal("silent peer kept")
+	}
+}

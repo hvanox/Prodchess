@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -20,6 +21,7 @@ const maxBody = 4 << 10
 type authAPI struct {
 	svc    *auth.Service
 	secure bool
+	logins *throttle
 }
 
 var codeStatus = map[string]int{
@@ -44,6 +46,9 @@ func fail(w http.ResponseWriter, r *http.Request, err error) {
 			writeError(w, st, contracts.ErrorCode(we))
 			return
 		}
+	}
+	if errors.Is(err, context.Canceled) {
+		return // the client went away
 	}
 	slog.Error("request failed", "path", r.URL.Path, "err", err)
 	writeError(w, http.StatusInternalServerError, "internal")
@@ -86,11 +91,17 @@ func (a *authAPI) login(w http.ResponseWriter, r *http.Request) {
 	if !decodeStrict(w, r, &req) {
 		return
 	}
+	client := clientAddr(r)
+	if !a.logins.take(client, req.Username) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited")
+		return
+	}
 	u, tok, err := a.svc.Login(r.Context(), req.Username, req.Password)
 	if err != nil {
 		fail(w, r, err)
 		return
 	}
+	a.logins.succeed(client, req.Username)
 	a.setSession(w, tok)
 	writeJSON(w, http.StatusOK, u)
 }

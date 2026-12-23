@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { LiveView } from "@/components/records/LiveView";
+import { publicMetadata } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Live");
-  return { title: t("title") };
-}
+export const generateMetadata = () => publicMetadata("live");
 
 export default function Page() {
   return <LiveView />;

@@ -20,6 +20,13 @@ const (
 	maxMessageBytes = 16 << 10 // 16 KiB
 	sendBuffer      = 64
 	writeTimeout    = 5 * time.Second
+	// A peer that vanished without closing (phone off the network) is noticed by an unanswered
+	// ping. Browsers answer by themselves, also in throttled background tabs.
+	pingEvery   = 20 * time.Second
+	pingTimeout = 10 * time.Second
+	// Client frames: rateBurst at once, then ratePerSec. Far above what play needs.
+	ratePerSec = 20
+	rateBurst  = 60
 )
 
 // CodeError is returned by handlers to reply with error{code}.
@@ -34,6 +41,7 @@ type HandlerFunc func(c *Conn, d json.RawMessage) error
 type Hub struct {
 	mu       sync.RWMutex
 	handlers map[string]HandlerFunc
+	conns    map[*Conn]struct{}
 	// OriginPatterns are host patterns allowed for cross-origin upgrades (e.g. "localhost:3000").
 	OriginPatterns []string
 	// Auth resolves the socket's user from the upgrade request (session cookie); nil result
@@ -42,7 +50,7 @@ type Hub struct {
 }
 
 func NewHub() *Hub {
-	h := &Hub{handlers: map[string]HandlerFunc{}}
+	h := &Hub{handlers: map[string]HandlerFunc{}, conns: map[*Conn]struct{}{}}
 	h.Register("ping", func(c *Conn, _ json.RawMessage) error { return c.Send("pong", contracts.Empty{}) })
 	return h
 }
@@ -59,6 +67,25 @@ func (h *Hub) handler(t string) (HandlerFunc, bool) {
 	defer h.mu.RUnlock()
 	fn, ok := h.handlers[t]
 	return fn, ok
+}
+
+// Close drops every socket: clients reconnect on their own, to the next server.
+func (h *Hub) Close() {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	for c := range h.conns {
+		c.close()
+	}
+}
+
+func (h *Hub) track(c *Conn, on bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if on {
+		h.conns[c] = struct{}{}
+	} else {
+		delete(h.conns, c)
+	}
 }
 
 // Conn is one client socket. Send is safe for concurrent use.
@@ -121,7 +148,10 @@ func Handler(h *Hub) http.Handler {
 		if h.Auth != nil {
 			c.user = h.Auth(r)
 		}
+		h.track(c, true)
+		defer h.track(c, false)
 		go c.writeLoop(ws, cancel)
+		go keepAlive(ctx, ws, pingEvery, pingTimeout)
 		h.readLoop(ctx, ws, c)
 		c.close()
 		ws.CloseNow()
@@ -149,11 +179,52 @@ func (c *Conn) writeLoop(ws *websocket.Conn, cancel context.CancelFunc) {
 	}
 }
 
+// keepAlive closes the socket when a ping goes unanswered; the read loop then ends.
+func keepAlive(ctx context.Context, ws *websocket.Conn, every, timeout time.Duration) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			pctx, cancel := context.WithTimeout(ctx, timeout)
+			err := ws.Ping(pctx)
+			cancel()
+			if err != nil {
+				ws.CloseNow()
+				return
+			}
+		}
+	}
+}
+
+// bucket is a token bucket for one socket's incoming frames.
+type bucket struct {
+	tokens float64
+	at     time.Time
+}
+
+func (b *bucket) take(now time.Time) bool {
+	b.tokens = min(rateBurst, b.tokens+now.Sub(b.at).Seconds()*ratePerSec)
+	b.at = now
+	if b.tokens < 1 {
+		return false
+	}
+	b.tokens--
+	return true
+}
+
 func (h *Hub) readLoop(ctx context.Context, ws *websocket.Conn, c *Conn) {
+	limit := bucket{tokens: rateBurst, at: time.Now()}
 	for {
 		typ, data, err := ws.Read(ctx)
 		if err != nil {
 			return
+		}
+		if !limit.take(time.Now()) { // refused unread, whatever it was
+			c.sendError("rate_limited", nil)
+			continue
 		}
 		if typ != websocket.MessageText {
 			c.sendError("bad_message", nil)

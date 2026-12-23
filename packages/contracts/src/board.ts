@@ -6,6 +6,10 @@ export type Mode = z.infer<typeof Mode>;
 export const PieceType = z.enum(["K", "Q", "R", "B", "N", "P"]);
 export type PieceType = z.infer<typeof PieceType>;
 
+/** no_first_move: the player did not make a first move within the first-move window (30 s) */
+export const OutReason = z.enum(["mate", "stalemate", "king_captured", "resign", "flag", "disconnect", "no_first_move"]);
+export type OutReason = z.infer<typeof OutReason>;
+
 /**
  * Cell ids:
  * - classic 8×8: algebraic, "a1".."h8"

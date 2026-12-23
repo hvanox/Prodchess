@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/prod-chess/server/internal/contracts"
 	"github.com/prod-chess/server/internal/ws"
@@ -191,3 +192,87 @@ func TestLobbyCodeLookup(t *testing.T) {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+func TestLobbySurvivesReload(t *testing.T) {
+	e := newLobby(t, 2, contracts.CreateLobbyRequest{Mode: "1v1", TimeControl: blitz})
+	e.l.Grace = 60 * time.Millisecond
+	e.join(t, 0)
+	e.sinks[0].cancel() // the host reloads the page…
+	waitFor(t, func() bool { e.l.mu.Lock(); defer e.l.mu.Unlock(); return len(e.l.ofSink) == 0 })
+	e.sinks[0] = newSink()
+	e.join(t, 0) // …and is back within the grace period
+	time.Sleep(120 * time.Millisecond)
+	st, err := e.l.Get(context.Background(), e.code)
+	if err != nil || st.HostID != "u0" || st.Seats[0].User == nil {
+		t.Fatalf("host lost the lobby: %+v %v", st, err)
+	}
+	e.sinks[0].cancel() // gone for good
+	waitFor(t, func() bool {
+		_, err := e.l.Get(context.Background(), e.code)
+		return errors.Is(err, ws.CodeError("lobby_not_found"))
+	})
+}
+
+func TestLobbyDoesNotStartWithoutAPlayer(t *testing.T) {
+	e := newLobby(t, 2, contracts.CreateLobbyRequest{Mode: "1v1", TimeControl: blitz})
+	e.l.Grace = time.Minute
+	e.join(t, 0)
+	e.join(t, 1)
+	_ = e.seat(1, 1)
+	e.sinks[1].cancel()
+	waitFor(t, func() bool { e.l.mu.Lock(); defer e.l.mu.Unlock(); return len(e.l.ofSink) == 1 })
+	if err := e.l.Start(e.sinks[0], &e.users[0]); !errors.Is(err, ws.CodeError("player_offline")) {
+		t.Fatalf("start: %v", err)
+	}
+	e.sinks[1] = newSink()
+	e.join(t, 1)
+	if err := e.l.Start(e.sinks[0], &e.users[0]); err != nil {
+		t.Fatalf("start once back: %v", err)
+	}
+}
+
+func TestLobbyForgottenWhenNobodyCame(t *testing.T) {
+	e := newLobby(t, 1, lobby4v4)
+	e.l.byCode[e.code].used = time.Now().Add(-lobbyTTL - time.Minute)
+	if _, err := e.l.Create(context.Background(), e.users[0], lobby4v4); err != nil {
+		t.Fatal(err)
+	}
+	if _, kept := e.l.byCode[e.code]; kept {
+		t.Fatal("abandoned lobby still in memory")
+	}
+}
+
+// Each absence gets a full grace period: the timer of an earlier one must not end a later one.
+func TestLobbyGraceStartsAnew(t *testing.T) {
+	e := newLobby(t, 1, lobby4v4)
+	e.l.Grace = 300 * time.Millisecond
+	drop := func() {
+		e.sinks[0].cancel()
+		waitFor(t, func() bool { e.l.mu.Lock(); defer e.l.mu.Unlock(); return len(e.l.ofSink) == 0 })
+		e.sinks[0] = newSink()
+	}
+	e.join(t, 0)
+	drop()
+	time.Sleep(50 * time.Millisecond)
+	e.join(t, 0)
+	time.Sleep(150 * time.Millisecond)
+	drop()
+	time.Sleep(200 * time.Millisecond) // 400 ms after the first drop, 200 ms after the second
+	if _, err := e.l.Get(context.Background(), e.code); err != nil {
+		t.Fatalf("lobby closed by the first absence: %v", err)
+	}
+}
+
+func TestLobbyAfterRestartFreesSeatsOfThoseWhoDoNotReturn(t *testing.T) {
+	e := newLobby(t, 2, contracts.CreateLobbyRequest{Mode: "1v1", TimeControl: blitz})
+	e.join(t, 0)
+	e.join(t, 1)
+	_ = e.seat(1, 1)
+	e.l = &Lobbies{RDB: e.l.RDB, Games: e.games, Grace: 50 * time.Millisecond}
+	e.sinks[0] = newSink()
+	e.join(t, 0) // only the host is back
+	waitFor(t, func() bool {
+		st, err := e.l.Get(context.Background(), e.code)
+		return err == nil && st.Seats[1].User == nil && st.Seats[0].User != nil && st.HostID == "u0"
+	})
+}

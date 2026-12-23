@@ -485,3 +485,9 @@
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
+/* iOS zooms the page into any field with text under 16px */
+@media (pointer: coarse) {
+  .chatInput {
+    font-size: 1rem;
+  }
+}

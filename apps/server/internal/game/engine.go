@@ -37,6 +37,8 @@ type Engine interface {
 	Pieces() []contracts.Piece
 	// Results is nil until the game is over.
 	Results() []contracts.SeatResult
+	// DrawReason says why a 1v1 game was drawn; "" while it runs, when somebody won, and in other modes.
+	DrawReason() string
 }
 
 // Seats returns the number of seats for a mode (n is used for FFA only).
@@ -84,6 +86,8 @@ func (e *polyEngine) Alive(s int) bool                { return e.g.Alive(s) }
 func (e *polyEngine) Points(s int) int                { return e.g.Points(s) }
 func (e *polyEngine) Pieces() []contracts.Piece       { return e.g.Pieces() }
 func (e *polyEngine) Results() []contracts.SeatResult { return e.g.Results() }
+
+func (e *polyEngine) DrawReason() string { return "" }
 
 func (e *polyEngine) Eliminate(s int, reason string) []contracts.GameEvent {
 	return e.g.Eliminate(s, reason)
@@ -157,6 +161,16 @@ func (e *classicEngine) winner() *int {
 		return &w
 	}
 	return e.g.Outcome().Winner
+}
+
+func (e *classicEngine) DrawReason() string {
+	switch {
+	case e.draw:
+		return "flag_no_material"
+	case e.loser < 0 && e.g.Outcome().Over && e.g.Outcome().Winner == nil:
+		return e.g.Outcome().Reason
+	}
+	return ""
 }
 
 func (e *classicEngine) Alive(s int) bool {

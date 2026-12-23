@@ -18,6 +18,10 @@ COPY packages/contracts/package.json packages/contracts/
 RUN pnpm install --frozen-lockfile
 COPY apps/web apps/web
 COPY packages packages
+# Both are baked into the build: the pages (canonical links, sitemap, previews) and the proxy to the Go server.
+ARG SITE_URL=http://localhost:3000
+ARG SERVER_URL=http://server:8080
+ENV SITE_URL=$SITE_URL SERVER_URL=$SERVER_URL
 RUN pnpm --filter web build
 
 FROM base AS prod

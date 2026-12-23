@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
+	"log/slog"
 	"regexp"
 	"sync"
 	"time"
@@ -136,7 +137,14 @@ func (s *Service) startSession(ctx context.Context, userID string) (string, erro
 	tok := base64.RawURLEncoding.EncodeToString(b)
 	_, err := s.DB.Exec(ctx, `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)`,
 		hashToken(tok), userID, s.now().Add(SessionTTL))
-	return tok, err
+	if err != nil {
+		return "", err
+	}
+	// expired sessions are of no use to anyone; sign-ins are rare enough to sweep them here
+	if _, err := s.DB.Exec(ctx, `DELETE FROM sessions WHERE expires_at <= $1`, s.now()); err != nil {
+		slog.Warn("expired sessions not swept", "err", err)
+	}
+	return tok, nil
 }
 
 // Logout deletes the session; unknown tokens are not an error.

@@ -20,13 +20,12 @@ export function Chat({
   entries: ChatEntry[];
   colors: readonly string[];
   canWrite: boolean;
-  /** last chat send the server refused; bad_message means the server has no chat yet */
+  /** last chat send the server refused */
   error?: ErrorCode | null;
   onSend: (text: string) => void;
 }) {
   const t = useTranslations("Game.chat");
   const te = useTranslations("Errors");
-  const down = error === "bad_message";
   const [text, setText] = useState("");
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -45,16 +44,12 @@ export function Chat({
         <ol ref={list} className={styles.chatList}>
           {entries.map((m) => (
             <li key={m.id}>
-              <b style={{ color: m.seat != null ? seatTextColor(colors[m.seat]) : undefined }}>{m.username}</b> {m.text}
+              <b style={m.seat != null ? { color: seatTextColor(colors[m.seat]) } : undefined}>{m.username}</b> {m.text}
             </li>
           ))}
         </ol>
       )}
-      {canWrite && down ? (
-        <p className={styles.empty} role="status">
-          {t("unavailable")}
-        </p>
-      ) : canWrite ? (
+      {canWrite ? (
         <form
           className={styles.chatForm}
           onSubmit={(e) => {

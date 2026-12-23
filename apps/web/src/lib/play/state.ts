@@ -29,7 +29,8 @@ export function queueReducer(s: QueueState, a: QueueAction): QueueState {
     case "server":
       if (s.status !== "searching") return s;
       if (a.msg.t === "queue.matched") return { status: "matched", gameId: a.msg.d.gameId };
-      if (a.msg.t === "error" && a.msg.rid?.startsWith(QUEUE_RID)) return { status: "idle", error: a.msg.d.code };
+      // no rid: the match fell through on the server after it took us out of the queue
+      if (a.msg.t === "error" && (!a.msg.rid || a.msg.rid.startsWith(QUEUE_RID))) return { status: "idle", error: a.msg.d.code };
       return s;
   }
 }
@@ -50,7 +51,11 @@ export function lobbyReducer(s: LobbyView, a: { type: "server"; msg: ServerMessa
   const m = a.msg;
   if (m.t === "lobby.state") return m.d.code === a.code ? { ...s, lobby: m.d, error: null } : s;
   if (m.t === "queue.matched") return { ...s, matched: m.d.gameId };
-  if (m.t === "error" && m.rid?.startsWith(LOBBY_RID)) return { ...s, error: m.d.code };
+  if (m.t === "error" && (!m.rid || m.rid.startsWith(LOBBY_RID))) {
+    // gone (everyone left, or it started without us): drop the room, there is nothing to act on any more
+    if (m.d.code === "lobby_not_found" && !s.matched) return { ...s, lobby: null, error: m.d.code };
+    return { ...s, error: m.d.code };
+  }
   return s;
 }
 

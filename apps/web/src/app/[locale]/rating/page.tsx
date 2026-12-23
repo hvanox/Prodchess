@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { RatingView } from "@/components/records/RatingView";
+import { publicMetadata } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Rating");
-  return { title: t("title") };
-}
+export const generateMetadata = () => publicMetadata("rating");
 
 /** The mode tab lives in ?mode=, read with useSearchParams on the client. */
 export default async function Page() {

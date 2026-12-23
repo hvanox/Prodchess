@@ -6,7 +6,7 @@ import overJson from "@prod-chess/contracts/fixtures/ws/s2c/game.over.json";
 import chatJson from "@prod-chess/contracts/fixtures/ws/s2c/game.chat.json";
 import staleJson from "@prod-chess/contracts/fixtures/ws/s2c/error.stale_ply.json";
 import notTurnJson from "@prod-chess/contracts/fixtures/ws/s2c/error.not_your_turn.json";
-import { clockFor, gameReducer, initialGameState, viewPieces, type GameState } from "./reducer";
+import { checkCells, clockFor, gameReducer, initialGameState, viewPieces, type GameState } from "./reducer";
 
 const msg = (j: unknown) => IncomingMessage.parse(j);
 const snap = msg(snapshotJson);
@@ -173,13 +173,85 @@ describe("clockFor", () => {
     expect(clockFor(s, 1, 4000)).toBe(176000);
     expect(clockFor(s, 0, 1_000_000)).toBe(0);
   });
-  it("does not run a clock before that seat's first move (round 1)", () => {
-    const first = snap.t === "game.snapshot" ? { ...snap, d: { ...snap.d, round: 1 } } : snap;
+  it("does not run a clock before that seat's first move", () => {
+    const first = snap.t === "game.snapshot" ? { ...snap, d: { ...snap.d, firstMoveMs: 30_000 } } : snap;
     const s = gameReducer(initialGameState, { type: "server", msg: first, at: 1000 });
     expect(clockFor(s, 0, 9000)).toBe(s.clock.ms[0]);
   });
   it("stops after the game is over", () => {
     const s = gameReducer(afterSnapshot(1000), { type: "server", msg: msg(overJson), at: 2000 });
     expect(clockFor(s, 0, 9000)).toBe(179000);
+  });
+});
+
+describe("what the server leaves to the client", () => {
+  type Frame = Extract<IncomingMessage, { t: "game.moved" }>["d"];
+  const base = snap.t === "game.snapshot" ? snap.d : null!;
+  const duel = (cells: [string, string, number][], yourSeat: number | null = null) =>
+    gameReducer(initialGameState, {
+      type: "server",
+      at: 0,
+      msg: msg({
+        t: "game.snapshot",
+        d: {
+          ...base, gameId: "g1", mode: "1v1", n: 2, ply: 10, turnSeat: 0, legalMoves: [], yourSeat,
+          seats: base.seats.slice(0, 2).map((s) => ({ ...s, team: null, status: "alive" })),
+          pieces: cells.map(([cell, type, seat]) => ({ cell, type, seat, dead: false })),
+        },
+      }),
+    });
+  const play = (s: GameState, from: string, to: string, events: Frame["events"] = []) =>
+    gameReducer(s, {
+      type: "server",
+      at: 1,
+      msg: msg({ t: "game.moved", d: { gameId: "g1", ply: s.game!.ply + 1, move: { seat: 0, from, to }, clocksMs: [1, 1], turnSeat: 1, round: 6, events } }),
+    });
+  const cells = (s: GameState) => viewPieces(s).map((p) => p.type + p.cell).sort();
+
+  it("brings the rook along in castling, for the mover's own view and for the others", () => {
+    const start = duel([["e1", "K", 0], ["h1", "R", 0], ["e8", "K", 1]], 0);
+    const offered: GameState = { ...start, game: { ...start.game!, legalMoves: [{ from: "e1", to: "g1" }] } };
+    expect(cells(gameReducer(offered, { type: "move", move: { from: "e1", to: "g1" }, at: 0 }))).toEqual(["Ke8", "Kg1", "Rf1"]);
+    expect(cells(play(start, "e1", "g1"))).toEqual(["Ke8", "Kg1", "Rf1"]);
+  });
+  it("removes the pawn taken en passant", () => {
+    expect(cells(play(duel([["e5", "P", 0], ["d5", "P", 1]]), "e5", "d6"))).toEqual(["Pd6"]);
+  });
+  it("marks a king in check, and clears it with the next move", () => {
+    const checked = play(duel([["d1", "Q", 0], ["e8", "K", 1]]), "d1", "e2", [{ k: "check", seat: 1, by: [0] }]);
+    expect(checkCells(checked)).toEqual(["e8"]);
+    expect(checkCells(play(checked, "e2", "d2"))).toEqual([]);
+  });
+  it("keeps a mated classic king on the board, still marked", () => {
+    const mated = play(duel([["d1", "Q", 0], ["e8", "K", 1]]), "d1", "e7", [{ k: "out", seat: 1, reason: "mate", by: 0, points: 0 }]);
+    expect(cells(mated)).toEqual(["Ke8", "Qe7"]);
+    expect(checkCells(mated)).toEqual(["e8"]);
+  });
+  it("lifts a check when the player giving it leaves", () => {
+    const s = gameReducer(afterSnapshot(), { type: "server", msg: moved, at: 2000 });
+    expect(s.checks).toEqual([{ seat: 3, by: [0, 6] }]);
+    const left = (state: GameState, seat: number) =>
+      gameReducer(state, {
+        type: "server", at: 3,
+        msg: msg({ t: "game.update", d: { gameId: "g_ffa8", ply: 42, turnSeat: 1, round: 6, clocksMs: Array(8).fill(1), events: [{ k: "out", seat, reason: "resign", by: null, points: 0 }] } }),
+      });
+    expect(left(s, 6).checks).toEqual([{ seat: 3, by: [0] }]);
+    expect(left(left(s, 6), 0).checks).toEqual([]);
+  });
+  it("fills in earlier chat and the last move after a reload, without doubling live lines", () => {
+    let s = duel([["e4", "P", 0]]);
+    s = gameReducer(s, { type: "server", at: 1, msg: msg({ t: "game.chat", d: { gameId: "g1", seat: 0, username: "a", text: "hi", at: "2026-12-20T18:00:05.000Z" } }) });
+    s = gameReducer(s, {
+      type: "history", gameId: "g1", startedAt: "2026-12-20T18:00:00.000Z", plies: 10, lastMove: { from: "e2", to: "e4" },
+      chat: [{ seat: 1, username: "b", text: "gl", atMs: 1000 }, { seat: 0, username: "a", text: "hi", atMs: 5001 }],
+    });
+    expect(s.chat.map((c) => c.text)).toEqual(["gl", "hi"]);
+    expect(s.lastMove).toEqual({ from: "e2", to: "e4" });
+  });
+  it("knows a draw and its reason, and a game the server no longer runs", () => {
+    const drawn = gameReducer(duel([]), { type: "server", at: 1, msg: msg({ t: "game.over", d: { gameId: "g1", draw: "stalemate", results: [] } }) });
+    expect(drawn.draw).toBe("stalemate");
+    const gone = gameReducer(initialGameState, { type: "server", at: 1, msg: msg({ t: "error", d: { code: "game_not_found" } }) });
+    expect(gameReducer(gone, { type: "dismissError" }).missing).toBe(true);
   });
 });

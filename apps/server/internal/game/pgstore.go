@@ -40,9 +40,9 @@ func (s *PGStore) Append(ctx context.Context, id string, r LogRecord) error {
 	if r.Promo != nil {
 		promo = ptr(string(*r.Promo))
 	}
-	_, err := s.DB.Exec(ctx, `INSERT INTO game_log (game_id, seq, kind, seat, from_cell, to_cell, promo, reason, at_ms, clocks_ms)
-		VALUES ($1, $2, $3, $4, NULLIF($5, ''), NULLIF($6, ''), $7, NULLIF($8, ''), $9, $10)`,
-		id, r.Seq, r.Kind, r.Seat, string(r.From), string(r.To), promo, r.Reason, r.AtMs, r.ClocksMs)
+	_, err := s.DB.Exec(ctx, `INSERT INTO game_log (game_id, seq, kind, seat, from_cell, to_cell, promo, reason, at_ms, clocks_ms, outs)
+		VALUES ($1, $2, $3, $4, NULLIF($5, ''), NULLIF($6, ''), $7, NULLIF($8, ''), $9, $10, $11)`,
+		id, r.Seq, r.Kind, r.Seat, string(r.From), string(r.To), promo, r.Reason, r.AtMs, r.ClocksMs, r.Outs)
 	return err
 }
 

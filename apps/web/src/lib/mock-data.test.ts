@@ -1,6 +1,6 @@
 import { GamesPage, Leaderboard, LiveGames, Profile } from "@prod-chess/contracts";
 import { describe, expect, it } from "vitest";
-import { startingPieces } from "@/components/board/demo";
+import { startingPieces } from "./game/position";
 import { CLASSIC_BOARD, POLY_N8_BOARD } from "./board-fixtures";
 import { GameRecord as ReplayRecord } from "@prod-chess/contracts";
 import { positionsFor } from "./replay/replay";

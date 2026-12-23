@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -64,6 +64,10 @@ export function AccountSlot() {
       {open && (
         <div id={menuId} className={styles.menu}>
           <p className={styles.menuName}>@{username}</p>
+          <Link href={`/players/${encodeURIComponent(username)}`} className={styles.menuItem} onClick={() => setOpen(false)}>
+            <UserRound size={16} strokeWidth={2.2} aria-hidden />
+            {t("profile")}
+          </Link>
           <button
             type="button"
             className={styles.menuItem}

@@ -26,7 +26,7 @@ const (
 var ErrorCodes = []ErrorCode{
 	"bad_message", "unauthorized", "not_your_turn", "player_out", "illegal_move", "stale_ply",
 	"game_not_found", "username_taken", "invalid_username", "weak_password", "bad_credentials",
-	"lobby_full", "lobby_not_found", "rate_limited", "user_not_found", "internal",
+	"lobby_full", "lobby_not_found", "rate_limited", "user_not_found", "player_offline", "internal",
 }
 
 // ---- board ----
@@ -134,6 +134,14 @@ type GameRecord struct {
 	Moves       []MoveRecord `json:"moves"`
 	Results     []SeatResult `json:"results"` // nullable: nil encodes as null
 	Chat        []ChatLine   `json:"chat"`
+	Outs        []OutRecord  `json:"outs"`
+}
+
+// OutRecord is an elimination after Ply moves.
+type OutRecord struct {
+	Ply    int    `json:"ply"`
+	Seat   int    `json:"seat"`
+	Reason string `json:"reason"`
 }
 
 type LeaderboardItem struct {
@@ -229,6 +237,8 @@ type GameSnapshot struct {
 	Round       int         `json:"round"`
 	LegalMoves  []LegalMove `json:"legalMoves"`
 	YourSeat    *int        `json:"yourSeat"`
+	// FirstMoveMs is left of the first-move window of the seat to move; absent once it has moved.
+	FirstMoveMs *int64 `json:"firstMoveMs,omitempty"`
 }
 
 // GameEvent is a flat union keyed by K ("check" | "capture" | "out" | "promote").
@@ -295,6 +305,8 @@ type GameMoved struct {
 	Round      int         `json:"round"`
 	LegalMoves []LegalMove `json:"legalMoves,omitempty"`
 	Events     []GameEvent `json:"events"`
+	// FirstMoveMs is left of the first-move window of the seat to move; absent once it has moved.
+	FirstMoveMs *int64 `json:"firstMoveMs,omitempty"`
 }
 
 // GameUpdate is a state change without a move (resign, flag, disconnect).
@@ -306,12 +318,16 @@ type GameUpdate struct {
 	Round      int         `json:"round"`
 	LegalMoves []LegalMove `json:"legalMoves,omitempty"`
 	Events     []GameEvent `json:"events"`
+	// FirstMoveMs is left of the first-move window of the seat to move; absent once it has moved.
+	FirstMoveMs *int64 `json:"firstMoveMs,omitempty"`
 }
 
 type GameOver struct {
 	GameID string `json:"gameId"`
 	// Aborted: a 1v1 game cancelled before both players moved (unrated).
-	Aborted bool         `json:"aborted,omitempty"`
+	Aborted bool `json:"aborted,omitempty"`
+	// Draw is why a 1v1 game was drawn; empty when somebody won.
+	Draw    string       `json:"draw,omitempty"`
 	Results []SeatResult `json:"results"`
 }
 

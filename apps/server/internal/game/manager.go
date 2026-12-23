@@ -6,6 +6,8 @@ import (
 	"encoding/base32"
 	"fmt"
 	"log/slog"
+	"maps"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -30,8 +32,9 @@ type Manager struct {
 	// FirstMoveTimeout is how long a seat may take over its first move (clock not running yet).
 	FirstMoveTimeout time.Duration
 
-	mu    sync.Mutex
-	games map[string]*actor
+	mu      sync.Mutex
+	stopped bool
+	games   map[string]*actor
 	// newEngine builds the start position; tests swap it for custom positions.
 	newEngine func(contracts.Mode, int) (Engine, error)
 }
@@ -113,9 +116,24 @@ func (m *Manager) replay(g SavedGame) (Engine, error) {
 
 func (m *Manager) start(a *actor) {
 	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.stopped {
+		return // journaled already: the next server picks it up
+	}
 	m.games[a.id] = a
-	m.mu.Unlock()
 	go a.run()
+}
+
+// Stop halts every game after the command in hand, so that nothing is announced that the journal
+// misses. Call it before the store closes; Recover continues the games.
+func (m *Manager) Stop() {
+	m.mu.Lock()
+	m.stopped = true
+	games := slices.Collect(maps.Values(m.games))
+	m.mu.Unlock()
+	for _, a := range games {
+		_ = a.call(func() error { a.stopped = true; return nil })
+	}
 }
 
 func (m *Manager) remove(id string) {

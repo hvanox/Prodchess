@@ -1,0 +1,11 @@
+{
+  "t": "game.over",
+  "d": {
+    "gameId": "g_1v1",
+    "draw": "threefold",
+    "results": [
+      { "seat": 0, "place": 1, "points": 8, "ratingDelta": 1.2 },
+      { "seat": 1, "place": 1, "points": 5, "ratingDelta": -1.2 }
+    ]
+  }
+}

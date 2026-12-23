@@ -23,9 +23,11 @@ type actor struct {
 	discoAt   []time.Time // disconnect deadline per seat, zero if online
 	// firstMoved: the seat has made its first move, so its clock and disconnect timer run.
 	firstMoved []bool
+	stopped    bool // the server is going down: leave the game as journaled
 	aborted    bool // 1v1 cancelled: a player never made a first move
 	seq        int
 	overAt     time.Time
+	results    []contracts.SeatResult // final, with rating changes; set once overAt is
 	chatLog    map[string][]time.Time // recent message times per user (rate limit)
 
 	cmds chan func()
@@ -47,25 +49,31 @@ func newActor(m *Manager, g SavedGame, eng Engine) *actor {
 		copy(a.clocks, g.Log[len(g.Log)-1].ClocksMs)
 	}
 	for _, r := range g.Log {
-		if r.Kind == "move" {
+		switch {
+		case r.Kind == "move":
 			a.firstMoved[r.Seat] = true
+		case r.Reason == "no_first_move":
+			a.aborted = g.Spec.Mode == contracts.Mode1v1
 		}
 	}
 	for i := range a.discoAt {
 		a.discoAt[i] = now.Add(m.DisconnectTimeout)
 	}
-	if eng.Over() {
-		a.overAt = now
-	}
 	return a
 }
 
 func (a *actor) run() {
+	// a recovered game can already be decided: the server stopped before the result was stored
+	a.finishIfOver(a.m.clock.Now())
 	for {
 		select {
 		case f := <-a.cmds:
 			a.tick()
 			f()
+			if a.stopped {
+				close(a.quit)
+				return
+			}
 		case <-a.timer():
 			a.tick()
 		}
@@ -137,15 +145,13 @@ func (a *actor) tick() {
 	}
 }
 
-// settle charges the running clock up to t.
+// settle charges the running clock up to t. Before a seat's first move its clock stands still
+// and turnStart marks the first-move window, which nothing but a change of turn may restart.
 func (a *actor) settle(t time.Time) {
-	if a.eng.Over() {
-		return
+	if turn := a.eng.Turn(); !a.eng.Over() && a.firstMoved[turn] {
+		a.clocks[turn] = a.remaining(turn, t)
+		a.turnStart = t
 	}
-	if turn := a.eng.Turn(); a.firstMoved[turn] {
-		a.clocks[turn] = max(0, a.clocks[turn]-ms(t.Sub(a.turnStart)))
-	}
-	a.turnStart = t
 }
 
 func (a *actor) remaining(seat int, now time.Time) int64 {
@@ -153,6 +159,14 @@ func (a *actor) remaining(seat int, now time.Time) int64 {
 		return max(0, a.clocks[seat]-ms(now.Sub(a.turnStart)))
 	}
 	return a.clocks[seat]
+}
+
+// firstMoveLeft is what remains of the first-move window of the seat to move, nil when none runs.
+func (a *actor) firstMoveLeft(now time.Time) *int64 {
+	if a.eng.Over() || a.firstMoved[a.eng.Turn()] {
+		return nil
+	}
+	return ptr(max(0, ms(a.turnStart.Add(a.m.FirstMoveTimeout).Sub(now))))
 }
 
 func (a *actor) clocksAt(now time.Time) []int64 {
@@ -191,6 +205,13 @@ func (a *actor) watch(s Sink, u *contracts.User) {
 		}()
 	}
 	_ = s.Send("game.snapshot", a.snapshot(a.subs[s]))
+	if !a.overAt.IsZero() { // late watchers and reloads must not see a finished game as running
+		_ = s.Send("game.over", a.over())
+	}
+}
+
+func (a *actor) over() contracts.GameOver {
+	return contracts.GameOver{GameID: a.id, Aborted: a.aborted, Draw: a.eng.DrawReason(), Results: a.results}
 }
 
 func (a *actor) unwatch(s Sink) {
@@ -222,17 +243,18 @@ func (a *actor) move(u *contracts.User, mv contracts.GameMove) error {
 		return ErrNotYourTurn
 	}
 	now := a.m.clock.Now()
-	a.settle(now)
+	left := a.remaining(seat, now)
 	lm := contracts.LegalMove{From: mv.From, To: mv.To, Promo: mv.Promo}
 	ev, err := a.eng.Play(seat, lm)
 	if err != nil {
 		return err
 	}
+	a.clocks[seat], a.turnStart = left, now
 	if a.firstMoved[seat] {
 		a.clocks[seat] += int64(a.spec.TimeControl.IncrementSec) * 1000
 	}
 	a.firstMoved[seat] = true
-	a.record(LogRecord{Kind: "move", Seat: seat, From: mv.From, To: mv.To, Promo: mv.Promo, AtMs: ms(now.Sub(a.started)), ClocksMs: a.clocksAt(now)})
+	a.record(LogRecord{Kind: "move", Seat: seat, From: mv.From, To: mv.To, Promo: mv.Promo, AtMs: ms(now.Sub(a.started)), ClocksMs: a.clocksAt(now), Outs: outs(ev)})
 	a.broadcast(now, &contracts.MovedMove{Seat: seat, From: mv.From, To: mv.To, Promo: mv.Promo}, ev)
 	a.finishIfOver(now)
 	return nil
@@ -263,10 +285,25 @@ func (a *actor) eliminate(seat int, reason string, t time.Time) {
 		a.clocks[seat] = 0
 	}
 	a.discoAt[seat] = time.Time{}
+	turn := a.eng.Turn()
 	ev := a.eng.Eliminate(seat, reason)
-	a.record(LogRecord{Kind: "out", Seat: seat, Reason: reason, AtMs: ms(t.Sub(a.started)), ClocksMs: a.clocksAt(t)})
+	if a.eng.Turn() != turn {
+		a.turnStart = t
+	}
+	a.record(LogRecord{Kind: "out", Seat: seat, Reason: reason, AtMs: ms(t.Sub(a.started)), ClocksMs: a.clocksAt(t), Outs: outs(ev)})
 	a.broadcast(t, nil, ev)
 	a.finishIfOver(t)
+}
+
+// outs lists the eliminations among ev, for the journal.
+func outs(ev []contracts.GameEvent) []Out {
+	var out []Out
+	for _, e := range ev {
+		if e.K == "out" {
+			out = append(out, Out{Seat: e.Seat, Reason: *e.Reason})
+		}
+	}
+	return out
 }
 
 func (a *actor) record(r LogRecord) {
@@ -297,8 +334,9 @@ func (a *actor) finishIfOver(t time.Time) {
 	} else {
 		results = rated
 	}
+	a.results = results
 	for s := range a.subs {
-		_ = s.Send("game.over", contracts.GameOver{GameID: a.id, Aborted: a.aborted, Results: results})
+		_ = s.Send("game.over", a.over())
 	}
 }
 
@@ -314,17 +352,17 @@ func (a *actor) broadcast(now time.Time, mv *contracts.MovedMove, ev []contracts
 	if !a.eng.Over() {
 		legal = a.eng.LegalMoves()
 	}
-	clocks := a.clocksAt(now)
+	clocks, first := a.clocksAt(now), a.firstMoveLeft(now)
 	for s, seat := range a.subs {
 		var lm []contracts.LegalMove
 		if seat == turn && legal != nil {
 			lm = legal
 		}
 		if mv != nil {
-			_ = s.Send("game.moved", contracts.GameMoved{GameID: a.id, Ply: a.eng.Ply(), Move: *mv, ClocksMs: clocks,
+			_ = s.Send("game.moved", contracts.GameMoved{GameID: a.id, Ply: a.eng.Ply(), Move: *mv, ClocksMs: clocks, FirstMoveMs: first,
 				TurnSeat: turn, Round: a.eng.Round(), LegalMoves: lm, Events: ev})
 		} else {
-			_ = s.Send("game.update", contracts.GameUpdate{GameID: a.id, Ply: a.eng.Ply(), ClocksMs: clocks,
+			_ = s.Send("game.update", contracts.GameUpdate{GameID: a.id, Ply: a.eng.Ply(), ClocksMs: clocks, FirstMoveMs: first,
 				TurnSeat: turn, Round: a.eng.Round(), LegalMoves: lm, Events: ev})
 		}
 	}
@@ -335,7 +373,7 @@ func (a *actor) snapshot(seat int) contracts.GameSnapshot {
 	snap := contracts.GameSnapshot{
 		GameID: a.id, Mode: a.spec.Mode, N: a.spec.N, TimeControl: a.spec.TimeControl,
 		Pieces: a.eng.Pieces(), TurnSeat: a.eng.Turn(), Ply: a.eng.Ply(), Round: a.eng.Round(),
-		LegalMoves: []contracts.LegalMove{},
+		LegalMoves: []contracts.LegalMove{}, FirstMoveMs: a.firstMoveLeft(now),
 	}
 	if snap.Pieces == nil {
 		snap.Pieces = []contracts.Piece{}

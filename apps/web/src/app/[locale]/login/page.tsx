@@ -4,7 +4,7 @@ import { AuthPage } from "@/components/auth/AuthPage";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Auth");
-  return { title: t("submitLogin") };
+  return { title: t("submitLogin"), robots: { index: false } };
 }
 
 export default function Page() {

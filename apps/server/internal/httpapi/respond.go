@@ -8,7 +8,10 @@ import (
 )
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
+	h := w.Header()
+	h.Set("Content-Type", "application/json")
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("X-Robots-Tag", "noindex") // data for the pages, not a page itself
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
 }

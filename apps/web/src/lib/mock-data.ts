@@ -13,7 +13,8 @@ import type {
   Piece,
   Profile,
 } from "@prod-chess/contracts";
-import { demoMoves, startingPieces } from "@/components/board/demo";
+import { demoMoves } from "@/components/board/demo";
+import { startingPieces } from "./game/position";
 import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "./board-fixtures";
 import type { GameRecord as ReplayRecord } from "@prod-chess/contracts";
 import { positionsFor } from "./replay/replay";
@@ -179,7 +180,7 @@ export function recordFor(id: string): ReplayRecord | null {
       atMs: k === CHATTER.length - 1 ? end + 1500 : Math.round((end * (k + 0.5)) / CHATTER.length),
     };
   });
-  return { summary: s, timeControl: { initialSec: 180, incrementSec: 5 }, moves, results, chat };
+  return { summary: s, timeControl: { initialSec: 180, incrementSec: 5 }, moves, results, chat, outs: [] };
 }
 
 /** Live games point at the mock spectator tables, so "watch" opens a running board. */
