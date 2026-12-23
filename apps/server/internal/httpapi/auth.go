@@ -91,19 +91,17 @@ func (a *authAPI) login(w http.ResponseWriter, r *http.Request) {
 	if !decodeStrict(w, r, &req) {
 		return
 	}
-	if a.logins.blocked(req.Username) {
+	client := clientAddr(r)
+	if !a.logins.take(client, req.Username) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited")
 		return
 	}
 	u, tok, err := a.svc.Login(r.Context(), req.Username, req.Password)
 	if err != nil {
-		if errors.Is(err, auth.CodeError("bad_credentials")) {
-			a.logins.fail(req.Username)
-		}
 		fail(w, r, err)
 		return
 	}
-	a.logins.reset(req.Username)
+	a.logins.succeed(client, req.Username)
 	a.setSession(w, tok)
 	writeJSON(w, http.StatusOK, u)
 }
