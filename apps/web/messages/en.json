@@ -1,7 +1,23 @@
 {
   "Meta": {
     "title": "PRODchess — chess for two, four and eight",
-    "description": "Free online chess: classic 1v1, team 2v2 and 4v4, and free-for-all with up to 8 players on a polygon board."
+    "description": "Free online chess: classic 1v1, team 2v2 and 4v4, and free-for-all with up to 8 players on a polygon board.",
+    "play": {
+      "title": "Play chess online: 1v1, 2v2, 4v4 and FFA",
+      "description": "Pick a mode and a clock and we find your opponents. Or open a lobby and invite friends with a link. Free, no ads."
+    },
+    "players": {
+      "title": "Players: ratings and game history",
+      "description": "Find a PRODchess player by name: a rating for every mode, statistics and every game with a move-by-move replay."
+    },
+    "live": {
+      "title": "Live games: watch who is playing now",
+      "description": "Chess games as they happen: classic 1v1, team 2v2 and 4v4, and free-for-all with up to 8 players."
+    },
+    "rating": {
+      "title": "Player ratings by mode",
+      "description": "The best PRODchess players in 1v1, 2v2, 4v4 and free-for-all. Glicko-2 ratings, separate for every mode."
+    }
   },
   "Nav": {
     "label": "Main navigation",
@@ -128,7 +144,8 @@
     "moveTo": "Move to {cell}",
     "captureOn": "Capture on {cell}",
     "promote": "Promote the pawn to",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "polyCell": "sector {sector}, row {row}, square {col}"
   },
   "Game": {
     "title": "Game",

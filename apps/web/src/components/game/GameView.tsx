@@ -15,6 +15,7 @@ import { checkCells, clockFor, viewPieces } from "@/lib/game/reducer";
 import { useGame, useNow } from "@/lib/game/useGame";
 import { CLASSIC_COLORS, PLAYER_COLORS } from "@/lib/players";
 import { useApi } from "@/lib/useApi";
+import { usePageTitle } from "@/lib/usePageTitle";
 import { Chat } from "./Chat";
 import { EventFeed } from "./EventFeed";
 import { Results } from "./Results";
@@ -45,14 +46,7 @@ export function GameView() {
   const yourTurn = !!g && !spectator && g.turnSeat === you && g.seats[you].status === "alive" && !state.results;
 
   // People wait for their turn in another tab: say so in the tab's title.
-  useEffect(() => {
-    if (!yourTurn) return;
-    const before = document.title;
-    document.title = `● ${t("yourTurn")} · PRODchess`;
-    return () => {
-      document.title = before;
-    };
-  }, [yourTurn, t]);
+  usePageTitle(yourTurn ? `● ${t("yourTurn")} · PRODchess` : null);
 
   const colors = g?.mode === "1v1" ? CLASSIC_COLORS : PLAYER_COLORS;
 

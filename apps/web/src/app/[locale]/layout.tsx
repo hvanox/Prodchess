@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { Header } from "@/components/header/Header";
 import { SessionProvider } from "@/lib/session/SessionProvider";
 import { isLocale, LOCALES } from "@/i18n/locales";
+import { preview, SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
 const onest = Onest({ subsets: ["latin", "cyrillic"], variable: "--font-onest", display: "swap" });
@@ -18,7 +19,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Meta");
-  return { title: { default: t("title"), template: "%s · PRODchess" }, description: t("description") };
+  const locale = await rootLocale();
+  return {
+    metadataBase: new URL(SITE_URL),
+    applicationName: "PRODchess",
+    title: { default: t("title"), template: "%s · PRODchess" },
+    description: t("description"),
+    // pages without an address of their own to promote (a lobby link in a messenger) still get a picture
+    ...(isLocale(locale) ? preview(locale, t("title"), t("description")) : {}),
+  };
 }
 
 export const viewport: Viewport = { themeColor: "#0b0b0c", colorScheme: "dark" };
@@ -36,8 +45,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         </a>
         <NextIntlClientProvider>
           <SessionProvider>
-          <Header />
-          <main id="main">{children}</main>
+            <Header />
+            <main id="main">{children}</main>
           </SessionProvider>
         </NextIntlClientProvider>
       </body>

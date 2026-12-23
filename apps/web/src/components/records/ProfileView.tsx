@@ -13,6 +13,7 @@ import { api, errorKey, type FailureCode } from "@/lib/api";
 import { outcomeFor, winRate, type Outcome } from "@/lib/records";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useApi } from "@/lib/useApi";
+import { usePageTitle } from "@/lib/usePageTitle";
 import { Gone, LoadError, Skeleton } from "./Status";
 import styles from "./Records.module.css";
 import p from "./Profile.module.css";
@@ -26,6 +27,8 @@ export function ProfileView() {
   const params = useParams<{ username: string }>();
   const username = decodeURIComponent(params.username ?? "");
   const profile = useApi(`/users/${encodeURIComponent(username)}`, Profile);
+
+  usePageTitle(profile.data ? `${profile.data.user.username} · PRODchess` : null);
 
   if (profile.status === "error" && profile.error === "user_not_found") {
     return <Gone title={t("notFoundTitle")} text={t("notFoundText")} back={{ href: "/players", label: t("toPlayers") }} />;

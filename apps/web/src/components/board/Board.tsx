@@ -194,10 +194,17 @@ export function Board({
   const pieceName = (p: Piece) =>
     `${t(`pieces.${p.type}`)}, ${t("seat", { n: p.seat + 1 })}${p.dead ? `, ${t("dead")}` : ""}`;
 
+  /** "e4" reads as it is; "s3r2c5" would not, so poly cells are named by sector, row and square. */
+  function cellName(id: CellId): string {
+    const m = /^s(\d)r(\d)c(\d+)$/.exec(id);
+    return m ? t("polyCell", { sector: Number(m[1]) + 1, row: m[2], col: m[3] }) : id;
+  }
+
   function cellLabel(c: LaidCell): string {
     const p = pieceAt.get(c.id);
-    if (sel && targets.has(c.id)) return p ? t("captureOn", { cell: c.id }) : t("moveTo", { cell: c.id });
-    return p ? t("pieceOn", { piece: t(`pieces.${p.type}`), seat: t("seat", { n: p.seat + 1 }), cell: c.id }) : t("empty", { cell: c.id });
+    const cell = cellName(c.id);
+    if (sel && targets.has(c.id)) return p ? t("captureOn", { cell }) : t("moveTo", { cell });
+    return p ? t("pieceOn", { piece: t(`pieces.${p.type}`), seat: t("seat", { n: p.seat + 1 }), cell }) : t("empty", { cell });
   }
 
   const [vx, vy, vw, vh] = laid.viewBox;
