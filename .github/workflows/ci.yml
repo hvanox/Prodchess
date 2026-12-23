@@ -23,7 +23,7 @@ jobs:
       # set → DB tests run and fail loudly if the database is unreachable (never silently skipped)
       TEST_DATABASE_URL: postgres://prodchess:prodchess@localhost:5432/prodchess?sslmode=disable
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6 # v6 is the first that can fetch a sha256 repository
       - uses: actions/setup-go@v5
         with:
           go-version-file: apps/server/go.mod
@@ -37,7 +37,7 @@ jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6 # v6 is the first that can fetch a sha256 repository
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -52,6 +52,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: [server, web]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6 # v6 is the first that can fetch a sha256 repository
       - run: docker build -f deploy/server.Dockerfile --target prod -t prod-chess/server:ci .
       - run: docker build -f deploy/web.Dockerfile --target prod -t prod-chess/web:ci .
