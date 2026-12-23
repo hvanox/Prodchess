@@ -59,6 +59,20 @@ describe("positionsFor", () => {
   });
 });
 
+describe("eliminations without a capture", () => {
+  it("greys the army and lifts the king on a poly board, from that move on", () => {
+    const start = [p("s0r2c5", "P", 0), p("s1r1c5", "K", 1), p("s1r2c5", "P", 1)];
+    const [before, after] = positionsFor(start, [mv(0, 0, "s0r2c5", "s0r3c5")], [{ ply: 1, seat: 1, reason: "resign" }]);
+    expect(before).toEqual(start);
+    expect(at(after, "s1r1c5")).toBeUndefined();
+    expect(at(after, "s1r2c5")?.dead).toBe(true);
+  });
+  it("leaves the classic board as it was", () => {
+    const start = [p("e1", "K", 0), p("e8", "K", 1)];
+    expect(positionsFor(start, [], [{ ply: 0, seat: 1, reason: "resign" }])).toEqual([start]);
+  });
+});
+
 describe("GameRecord for replay", () => {
   it("requires the chat that the server stores with the game", async () => {
     const { GameRecord } = await import("@prod-chess/contracts");

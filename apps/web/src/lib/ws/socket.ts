@@ -19,6 +19,8 @@ export type SocketOptions = {
 };
 
 const PING_MS = 20_000;
+/** A ping unanswered for this long means a dead line, even if the browser has not noticed. */
+const PONG_MS = 10_000;
 const MAX_BACKOFF = 8000;
 
 /** 500 ms doubling to 8 s, ±50% jitter so a server restart is not hit by every tab at once. */
@@ -41,22 +43,61 @@ export function createGameSocket(opts: SocketOptions): GameSocket {
   let closed = false;
   let retry: ReturnType<typeof setTimeout> | null = null;
   let ping: ReturnType<typeof setInterval> | null = null;
+  /** when the ping still waiting for any frame back was sent, 0 if none */
+  let askedAt = 0;
   const queue: string[] = [];
 
   const status = (s: SocketStatus) => opts.onStatus?.(s);
 
+  function stopTimers() {
+    if (ping) clearInterval(ping);
+    if (retry) clearTimeout(retry);
+    ping = retry = null;
+  }
+
+  /** Give up on the current socket and dial again after `delay`. */
+  function redial(delay: number) {
+    stopTimers();
+    const dead = ws;
+    ws = null;
+    if (dead) {
+      // close() on a dead line only fires onclose a minute later: stop listening instead of waiting
+      dead.onopen = dead.onmessage = dead.onclose = dead.onerror = null;
+      dead.close();
+    }
+    status("reconnecting");
+    retry = setTimeout(connect, delay);
+  }
+
+  function beat() {
+    if (askedAt) return Date.now() - askedAt >= PONG_MS ? redial(0) : undefined;
+    if (ws?.readyState !== 1) return;
+    askedAt = Date.now();
+    ws.send(JSON.stringify({ t: "ping", d: {} }));
+  }
+
+  // Back from sleep or back online: find out now, not at the end of a backoff.
+  function wake() {
+    if (closed || document.visibilityState === "hidden") return;
+    if (retry) redial(0);
+    else if (ping) beat();
+  }
+
   function connect() {
+    retry = null;
     status(attempt === 0 ? "connecting" : "reconnecting");
     const sock = new Impl(opts.url);
     ws = sock;
     sock.onopen = () => {
       attempt = 0;
+      askedAt = 0;
       status("open");
       opts.onOpen?.();
       while (queue.length && sock.readyState === 1) sock.send(queue.shift()!);
-      ping = setInterval(() => sock.readyState === 1 && sock.send(JSON.stringify({ t: "ping", d: {} })), PING_MS);
+      ping = setInterval(beat, PING_MS);
     };
     sock.onmessage = (e: MessageEvent | { data: string }) => {
+      askedAt = 0;
       let raw: unknown;
       try {
         raw = JSON.parse(String(e.data));
@@ -71,11 +112,9 @@ export function createGameSocket(opts: SocketOptions): GameSocket {
       if (parsed.data.t !== "pong") opts.onMessage(parsed.data);
     };
     sock.onclose = () => {
-      if (ping) clearInterval(ping);
-      ping = null;
-      if (closed) return status("closed");
-      status("reconnecting");
-      retry = setTimeout(connect, backoffMs(attempt++, rand));
+      if (closed) return;
+      ws = null;
+      redial(backoffMs(attempt++, rand));
     };
     sock.onerror = () => {
       /* onclose follows */
@@ -83,6 +122,8 @@ export function createGameSocket(opts: SocketOptions): GameSocket {
   }
 
   connect();
+  window.addEventListener("online", wake);
+  document.addEventListener("visibilitychange", wake);
 
   return {
     send(m) {
@@ -92,8 +133,9 @@ export function createGameSocket(opts: SocketOptions): GameSocket {
     },
     close() {
       closed = true;
-      if (retry) clearTimeout(retry);
-      if (ping) clearInterval(ping);
+      stopTimers();
+      window.removeEventListener("online", wake);
+      document.removeEventListener("visibilitychange", wake);
       ws?.close();
       status("closed");
     },

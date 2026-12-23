@@ -17,7 +17,8 @@
     "switchTo": "Switch to {lang}",
     "account": "Account {username}",
     "signIn": "Sign in",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "profile": "My profile"
   },
   "Modes": {
     "1v1": "1 vs 1",
@@ -51,7 +52,8 @@
     "network": "Can't reach the server. Try again.",
     "unknown": "Something went wrong. Try again.",
     "internal": "Something went wrong. Please try again.",
-    "user_not_found": "No such player."
+    "user_not_found": "No such player.",
+    "player_offline": "One of the players is offline. Wait until they are back."
   },
   "Home": {
     "hello": "Hi, <b>{username}</b>",
@@ -166,34 +168,47 @@
       "placeholder": "Write a message",
       "send": "Send",
       "empty": "No messages yet.",
-      "spectatorHint": "Spectators can only read the chat.",
-      "unavailable": "Chat is not available yet: the server does not accept it. The game goes on as usual."
+      "spectatorHint": "Spectators can only read the chat."
     },
     "resign": "Resign",
     "resignConfirm": "Resign this game?",
     "resignYes": "Yes, resign",
     "resignNo": "No",
     "over": {
-      "title": "Game over",
-      "place": "Place",
+      "place": "Your place: {n}",
       "player": "Player",
       "points": "Points",
       "rating": "Rating",
       "again": "Play again",
       "toBoard": "View the board",
-      "you": "Your place: {n}",
       "winner": "Winner: {name}",
       "show": "Results",
       "aborted": "Game cancelled",
-      "abortedText": "No first move within 30 seconds. Ratings do not change."
+      "abortedText": "No first move within 30 seconds. Ratings do not change.",
+      "win": "You won!",
+      "loss": "You lost",
+      "draw": "Draw",
+      "team": "Team {n} won",
+      "replay": "Replay",
+      "placeCol": "Place",
+      "drawBy": {
+        "stalemate": "Stalemate: no legal move, and no check.",
+        "threefold": "The same position came up three times.",
+        "fivefold": "The same position came up five times.",
+        "fifty_moves": "50 moves without a capture or a pawn move.",
+        "seventy_five_moves": "75 moves without a capture or a pawn move.",
+        "insufficient_material": "Not enough pieces left to give mate.",
+        "flag_no_material": "Time ran out, but the opponent had nothing to mate with."
+      }
     },
     "loading": "Loading the game…",
-    "notFound": "Game not found.",
     "demoTitle": "Demo games",
     "demoNote": "Run on mocks, no server needed.",
     "spectatingShort": "Spectator",
-    "firstMove": "Make your first move — your clock starts after it.",
-    "firstMoveAbort": "Make your first move within {s} s, or the game is cancelled."
+    "firstMoveAbort": "Make your first move within {s} s, or the game is cancelled.",
+    "firstMoveOut": "Make your first move within {s} s or you are out. Your clock starts after it.",
+    "boardError": "Couldn't load the board",
+    "retry": "Try again"
   },
   "Play": {
     "title": "New game",

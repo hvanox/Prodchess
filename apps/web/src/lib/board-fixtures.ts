@@ -1,7 +1,6 @@
 /**
- * The only place the web app imports board-geometry fixtures (mock API, showcase, tests).
- * After merging the backend branch the poly fixtures are renamed to poly.n4.json / poly.n8.json
- * (real generator output): update the two poly imports below and re-run `vitest -u` for board snapshots.
+ * Board geometry from the contract fixtures (real generator output) for the mock API, the dev showcase and
+ * tests. Pages ask the server instead: it has a board for every number of players.
  */
 import { BoardGeometry } from "@prod-chess/contracts";
 import classicJson from "@prod-chess/contracts/fixtures/board/classic.json";

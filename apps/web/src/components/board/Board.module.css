@@ -5,7 +5,8 @@
   aspect-ratio: 1;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
+  /* the page still scrolls under a finger that is not on a piece of yours */
+  touch-action: manipulation;
 }
 
 .svg {
@@ -46,6 +47,7 @@
 }
 .cell[data-movable] {
   cursor: grab;
+  touch-action: none;
 }
 .cell[data-movable]:hover {
   filter: brightness(1.25);

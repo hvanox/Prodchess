@@ -1,23 +1,25 @@
 "use client";
 
 import { Flag, Trophy, WifiOff } from "lucide-react";
+import { FIRST_MOVE_SEC, GameRecord } from "@prod-chess/contracts";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Board } from "@/components/board/Board";
 import { Button } from "@/components/ui/Button";
-import { geometryFor } from "@/lib/boards";
-import { clockFor, viewPieces } from "@/lib/game/reducer";
+import { Gone, LoadError } from "@/components/records/Status";
+import { useRouter } from "@/i18n/navigation";
+import { useBoard } from "@/lib/boards";
+import { verdictFor } from "@/lib/game/outcome";
+import { checkCells, clockFor, viewPieces } from "@/lib/game/reducer";
 import { useGame, useNow } from "@/lib/game/useGame";
 import { CLASSIC_COLORS, PLAYER_COLORS } from "@/lib/players";
+import { useApi } from "@/lib/useApi";
 import { Chat } from "./Chat";
 import { EventFeed } from "./EventFeed";
 import { Results } from "./Results";
 import { SeatList } from "./SeatList";
 import styles from "./Game.module.css";
-
-/** B6: a 1v1 is cancelled when a player makes no first move within 30 s of their turn (counted on the client). */
-const FIRST_MOVE_MS = 30_000;
 
 export function GameView() {
   const { id } = useParams<{ id: string }>();
@@ -37,31 +39,44 @@ export function GameView() {
     return () => clearTimeout(timer);
   }, [state.error, dismissError]);
 
-  const geometry = useMemo(() => (g ? geometryFor(g.mode, g.n) : null), [g]);
+  const board = useBoard(g);
+  const you = g?.yourSeat ?? null;
+  const spectator = you == null;
+  const yourTurn = !!g && !spectator && g.turnSeat === you && g.seats[you].status === "alive" && !state.results;
+
+  // People wait for their turn in another tab: say so in the tab's title.
+  useEffect(() => {
+    if (!yourTurn) return;
+    const before = document.title;
+    document.title = `● ${t("yourTurn")} · PRODchess`;
+    return () => {
+      document.title = before;
+    };
+  }, [yourTurn, t]);
+
   const colors = g?.mode === "1v1" ? CLASSIC_COLORS : PLAYER_COLORS;
 
-  if (!g || !geometry) {
-    const notFound = state.error === "game_not_found";
+  if (!g && state.missing) return <NotRunning id={id} />;
+  if (board.status === "error") {
     return (
-      <div className={`wrap ${styles.loading}`} aria-busy={!notFound}>
-        <p>{notFound ? t("notFound") : t("loading")}</p>
+      <div className={`wrap ${styles.loading}`}>
+        <LoadError title={t("boardError")} error={board.error} onRetry={board.retry} retryLabel={t("retry")} />
+      </div>
+    );
+  }
+  if (!g || board.status !== "ready") {
+    return (
+      <div className={`wrap ${styles.loading}`} aria-busy>
+        <p role="status">{status === "reconnecting" ? t("status.reconnecting") : t("loading")}</p>
       </div>
     );
   }
 
-  const you = g.yourSeat;
-  const spectator = you == null;
-  const yourTurn = !spectator && g.turnSeat === you && g.seats[you].status === "alive" && !state.results;
   const offline = status !== "open";
   const turnName = g.seats[g.turnSeat]?.user.username ?? "";
-  const winner = state.results?.find((r) => r.place === 1);
-  const mine = state.results && you != null ? state.results.find((r) => r.seat === you) : null;
-  const headline = state.results
-    ? state.aborted
-      ? t("over.aborted")
-      : mine
-      ? t("over.you", { n: mine.place })
-        : t("over.winner", { name: (winner && g.seats[winner.seat]?.user.username) ?? "—" })
+  const verdict = state.results && verdictFor(g, state.results, state.aborted);
+  const headline = verdict
+    ? t(`over.${verdict.kind}`, "n" in verdict ? { n: verdict.n } : "name" in verdict ? { name: verdict.name } : {})
     : yourTurn
       ? t("yourTurn")
       : t("turnOf", { name: turnName });
@@ -71,11 +86,12 @@ export function GameView() {
       <div className={styles.stage}>
         <div className={styles.boardWrap} data-your-turn={yourTurn ? "" : undefined}>
           <Board
-            geometry={geometry}
+            geometry={board.data}
             pieces={viewPieces(state)}
             legalMoves={yourTurn && !state.pending && !offline ? g.legalMoves : []}
             seat={you}
             lastMove={state.pending ? { from: state.pending.from, to: state.pending.to } : state.lastMove}
+            checkCells={checkCells(state)}
             interactive={!spectator}
             onMove={move}
             colors={colors}
@@ -86,7 +102,9 @@ export function GameView() {
           {state.results && showResults && (
             <Results
               results={state.results}
+              title={headline}
               aborted={state.aborted}
+              draw={state.draw}
               game={g}
               colors={colors}
               onClose={() => {
@@ -147,9 +165,9 @@ export function GameView() {
           </div>
           {yourTurn && g.round === 1 && (
             <p className={styles.firstMove}>
-              {g.mode === "1v1"
-                ? t("firstMoveAbort", { s: Math.max(0, Math.ceil((FIRST_MOVE_MS - (now - state.clock.at)) / 1000)) })
-                : t("firstMove")}
+              {t(g.mode === "1v1" ? "firstMoveAbort" : "firstMoveOut", {
+                s: Math.max(0, Math.ceil(FIRST_MOVE_SEC - (now - state.clock.at) / 1000)),
+              })}
             </p>
           )}
           <div className={styles.toast} role="alert">
@@ -161,8 +179,28 @@ export function GameView() {
 
         <EventFeed log={state.log} game={g} colors={colors} />
         <Chat entries={state.chat} colors={colors} canWrite={!spectator} error={state.chatError} onSend={chat} />
-
       </aside>
     </div>
   );
+}
+
+/** The server is not running this game: it ended a while ago (then its replay is there) or never existed. */
+function NotRunning({ id }: { id: string }) {
+  const t = useTranslations("Replay");
+  const tg = useTranslations("Game");
+  const router = useRouter();
+  const rec = useApi(`/games/${encodeURIComponent(id)}`, GameRecord);
+  const over = rec.data?.summary.status === "finished";
+  useEffect(() => {
+    if (over) router.replace(`/replay/${encodeURIComponent(id)}`);
+  }, [over, id, router]);
+
+  if (rec.status === "loading" || over) {
+    return (
+      <div className={`wrap ${styles.loading}`} aria-busy>
+        <p role="status">{tg("loading")}</p>
+      </div>
+    );
+  }
+  return <Gone title={t("notFoundTitle")} text={t("notFoundText")} back={{ href: "/live", label: t("toLive") }} />;
 }

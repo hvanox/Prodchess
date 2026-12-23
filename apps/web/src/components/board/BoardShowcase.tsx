@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "@/lib/board-fixtures";
 import { CLASSIC_COLORS, PLAYER_COLORS } from "@/lib/players";
 import { Board } from "./Board";
-import { applyMove, demoMoves, startingPieces } from "./demo";
+import { applyMove, startingPieces } from "@/lib/game/position";
+import { demoMoves } from "./demo";
 import styles from "./BoardShowcase.module.css";
 
 const BOARDS = {

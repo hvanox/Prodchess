@@ -1,54 +1,55 @@
 "use client";
 
-import type { ClientMessage, LegalMove } from "@prod-chess/contracts";
-import type { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
+import { GameRecord, type LegalMove } from "@prod-chess/contracts";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { createGameSocket, defaultSocketUrl, type GameSocket, type SocketStatus } from "@/lib/ws/socket";
+import { api } from "@/lib/api";
+import { useSocket } from "@/lib/ws/useSocket";
 import { CHAT_RID, gameReducer, initialGameState } from "./reducer";
 
 let ridSeq = 0;
 const rid = (prefix = "r") => `${prefix}${++ridSeq}`;
 
-/** One game over the shared contract: real /ws, or the fixture mock when NEXT_PUBLIC_API_MOCK=1. */
+/** One live game: subscribes on every (re)connect, applies frames, sends moves. */
 export function useGame(gameId: string) {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
-  const [status, setStatus] = useState<SocketStatus>("connecting");
-  const sock = useRef<GameSocket | null>(null);
   const latest = useRef(state);
   useEffect(() => {
     latest.current = state;
   }, [state]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const opts = {
-      onMessage: (msg: IncomingMessage) => dispatch({ type: "server", msg, at: Date.now() }),
-      onStatus: setStatus,
-      onOpen: () => sock.current?.send({ t: "game.watch", d: { gameId } }),
-    };
-    if (process.env.NEXT_PUBLIC_API_MOCK === "1") {
-      void import("@/lib/ws/mock-server").then(({ createMockGameSocket }) => {
-        if (!cancelled) sock.current = createMockGameSocket(opts);
-      });
-    } else {
-      sock.current = createGameSocket({ url: defaultSocketUrl(), ...opts });
-    }
-    return () => {
-      cancelled = true;
-      sock.current?.send({ t: "game.unwatch", d: { gameId } });
-      sock.current?.close();
-      sock.current = null;
-    };
-  }, [gameId]);
+  const { status, send } = useSocket({
+    onMessage: (msg) => dispatch({ type: "server", msg, at: Date.now() }),
+    onOpen: () => send({ t: "game.watch", d: { gameId } }),
+    onBeforeClose: (last) => last({ t: "game.unwatch", d: { gameId } }),
+  });
 
   // A missed frame or a stale move: ask for a fresh snapshot.
   useEffect(() => {
     if (!state.needsResync) return;
-    sock.current?.send({ t: "game.watch", d: { gameId } });
+    send({ t: "game.watch", d: { gameId } });
     dispatch({ type: "resynced" });
-  }, [state.needsResync, gameId]);
+  }, [state.needsResync, gameId, send]);
 
-  const send = useCallback((m: ClientMessage) => sock.current?.send(m), []);
+  // The snapshot has the position but not what was said before it: fill that in after every (re)connect.
+  const joined = status === "open" && state.game !== null;
+  useEffect(() => {
+    if (!joined) return;
+    const ctrl = new AbortController();
+    api(`/games/${encodeURIComponent(gameId)}`, GameRecord, { signal: ctrl.signal })
+      .then((r) => {
+        const last = r.moves.at(-1);
+        dispatch({
+          type: "history",
+          gameId,
+          startedAt: r.summary.startedAt,
+          chat: r.chat,
+          plies: r.moves.length,
+          lastMove: last ? { from: last.from, to: last.to } : null,
+        });
+      })
+      .catch(() => undefined); // the game itself does not depend on it
+    return () => ctrl.abort();
+  }, [joined, gameId]);
 
   const move = useCallback(
     (m: LegalMove) => {

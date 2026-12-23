@@ -5,7 +5,7 @@ import { ArrowUpRight, RotateCw } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/Avatar";
 import { Link } from "@/i18n/navigation";
-import { playerColor } from "@/lib/players";
+import { CLASSIC_COLORS, playerColor, seatChipStyle } from "@/lib/players";
 import { useApi, type ApiState } from "@/lib/useApi";
 import styles from "./Home.module.css";
 
@@ -67,7 +67,7 @@ export function LivePanel() {
               <Link href={`/game/${g.id}`} className={styles.row}>
                 <span className={styles.seatDots} aria-hidden>
                   {g.players.map((p) => (
-                    <i key={p.seat} style={{ background: playerColor(p.seat) }} />
+                    <i key={p.seat} style={seatChipStyle(g.mode === "1v1" ? CLASSIC_COLORS[p.seat] : playerColor(p.seat))} />
                   ))}
                 </span>
                 <span className={styles.rowMain}>

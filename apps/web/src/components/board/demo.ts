@@ -1,34 +1,10 @@
 /**
- * Dev showcase only: a starting position and a few pseudo-legal moves so the board can be clicked through
+ * Dev showcase and mock server only: a few pseudo-legal moves so the board can be clicked through
  * before the backend exists. Real games always use the server's legalMoves.
  */
-import type { BoardGeometry, CellId, LegalMove, Piece, PieceType } from "@prod-chess/contracts";
+import type { BoardGeometry, CellId, LegalMove, Piece } from "@prod-chess/contracts";
 
-const BACK: PieceType[] = ["R", "N", "B", "Q", "K", "B", "N", "R"];
-/** Poly back rank by column c2..c9, as the server sets it (king c5, queen c6). */
-const POLY_BACK: PieceType[] = ["R", "N", "B", "K", "Q", "B", "N", "R"];
 const FILES = "abcdefgh";
-
-/** The starting layout, the same as the server's (replays rebuild positions from it). */
-export function startingPieces(g: BoardGeometry): Piece[] {
-  const out: Piece[] = [];
-  if (g.variant === "classic") {
-    for (let f = 0; f < 8; f++) {
-      out.push({ cell: `${FILES[f]}1`, type: BACK[f], seat: 0, dead: false });
-      out.push({ cell: `${FILES[f]}2`, type: "P", seat: 0, dead: false });
-      out.push({ cell: `${FILES[f]}7`, type: "P", seat: 1, dead: false });
-      out.push({ cell: `${FILES[f]}8`, type: BACK[f], seat: 1, dead: false });
-    }
-    return out;
-  }
-  for (let s = 0; s < g.n; s++) {
-    for (let c = 2; c <= 9; c++) {
-      out.push({ cell: `s${s}r1c${c}`, type: POLY_BACK[c - 2], seat: s, dead: false });
-      out.push({ cell: `s${s}r2c${c}`, type: "P", seat: s, dead: false });
-    }
-  }
-  return out;
-}
 
 function classicMoves(pieces: Piece[], seat: number): LegalMove[] {
   const at = new Map(pieces.map((p) => [p.cell, p]));
@@ -85,10 +61,4 @@ function polyMoves(pieces: Piece[], seat: number): LegalMove[] {
 export function demoMoves(g: BoardGeometry, pieces: Piece[], seat: number | null): LegalMove[] {
   if (seat == null) return [];
   return g.variant === "classic" ? classicMoves(pieces, seat) : polyMoves(pieces, seat);
-}
-
-export function applyMove(pieces: Piece[], m: LegalMove): Piece[] {
-  return pieces
-    .filter((p) => p.cell !== m.to)
-    .map((p) => (p.cell === m.from ? { ...p, cell: m.to, type: m.promo ?? p.type } : p));
 }

@@ -103,6 +103,34 @@ describe("createGameSocket", () => {
   });
 });
 
+describe("a connection that died without closing", () => {
+  it("dials again when a ping goes unanswered", () => {
+    const { ws, onOpen } = setup();
+    ws().open();
+    vi.advanceTimersByTime(20_000);
+    ws().recv(pong);
+    vi.advanceTimersByTime(20_000);
+    expect(FakeWS.instances).toHaveLength(1); // the first ping was answered
+    vi.advanceTimersByTime(20_001);
+    expect(FakeWS.instances).toHaveLength(2);
+    ws().open();
+    expect(onOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it("dials at once when the browser is back online, instead of waiting out the backoff", () => {
+    const { sock, ws } = setup();
+    ws().open();
+    ws().close();
+    window.dispatchEvent(new Event("online"));
+    vi.advanceTimersByTime(0);
+    expect(FakeWS.instances).toHaveLength(2);
+    sock.close();
+    window.dispatchEvent(new Event("online"));
+    vi.advanceTimersByTime(60_000);
+    expect(FakeWS.instances).toHaveLength(2);
+  });
+});
+
 describe("backoffMs", () => {
   it("grows and is capped at 8 s", () => {
     const r = () => 0.5;

@@ -17,7 +17,8 @@ import {
 } from "@prod-chess/contracts";
 import snapshotFixture from "@prod-chess/contracts/fixtures/ws/s2c/game.snapshot.ffa8.json";
 import { CLASSIC_BOARD, POLY_N4_BOARD, POLY_N8_BOARD } from "@/lib/board-fixtures";
-import { applyMove, demoMoves, startingPieces } from "@/components/board/demo";
+import { demoMoves } from "@/components/board/demo";
+import { applyMove, startingPieces } from "@/lib/game/position";
 import { ServerMessage as IncomingMessage } from "@prod-chess/contracts";
 import type { GameSocket, SocketOptions } from "./socket";
 import { createMockMatchmaking } from "./mock-matchmaking";

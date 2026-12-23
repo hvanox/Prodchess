@@ -64,6 +64,8 @@ export function Board({
   const [promo, setPromo] = useState<{ from: CellId; to: CellId; options: PieceType[] } | null>(null);
   const drag = useRef<{ from: CellId; el: SVGGElement; x0: number; y0: number; moved: boolean } | null>(null);
   const dropped = useRef<CellId | null>(null);
+  /** a drag also ends in a click: that one is not a selection */
+  const suppressClick = useRef(false);
 
   const withLabels = seatLabels && geometry.variant === "poly";
   const laid = useMemo(() => {
@@ -139,7 +141,8 @@ export function Board({
     return (hit as SVGElement | undefined)?.dataset.cell ?? null;
   }
   function onPointerDown(e: React.PointerEvent<SVGSVGElement>) {
-    if (!active || e.button !== 0) return;
+    suppressClick.current = false;
+    if (!active || e.button !== 0 || drag.current) return;
     const id = cellFromEvent(e);
     if (!id || !movables.has(id)) return;
     const el = svgRef.current?.querySelector<SVGGElement>(`[data-piece-cell="${id}"] > g`);
@@ -163,6 +166,14 @@ export function Board({
     d.el.classList.add(styles.dragging);
     gsap.set(d.el, { x: dx, y: dy });
   }
+  /** The browser took the gesture over (a scroll, a system swipe): put the piece back, never play a move. */
+  function onPointerCancel() {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    d.el.classList.remove(styles.dragging);
+    gsap.set(d.el, { x: 0, y: 0 });
+  }
   function onPointerUp(e: React.PointerEvent<SVGSVGElement>) {
     const d = drag.current;
     drag.current = null;
@@ -180,10 +191,8 @@ export function Board({
     }
     suppressClick.current = true;
   }
-  const suppressClick = useRef(false);
-
   const pieceName = (p: Piece) =>
-    `${t(`pieces.${p.type}`)}, ${p.dead ? t("dead") : t("seat", { n: p.seat + 1 })}`;
+    `${t(`pieces.${p.type}`)}, ${t("seat", { n: p.seat + 1 })}${p.dead ? `, ${t("dead")}` : ""}`;
 
   function cellLabel(c: LaidCell): string {
     const p = pieceAt.get(c.id);
@@ -192,7 +201,8 @@ export function Board({
   }
 
   const [vx, vy, vw, vh] = laid.viewBox;
-  const promoCell = promo ? laid.byId.get(promo.to) : null;
+  // The choice goes away with the turn: time ran out, or the server moved on.
+  const promoCell = promo && active ? laid.byId.get(promo.to) : null;
 
   return (
     <div className={`${styles.board} ${className ?? ""}`} data-variant={geometry.variant}>
@@ -205,7 +215,7 @@ export function Board({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerCancel={onPointerCancel}
         onClick={(e) => {
           if (suppressClick.current) {
             suppressClick.current = false;
@@ -374,6 +384,11 @@ export function Board({
           className={styles.promo}
           role="dialog"
           aria-label={t("promote")}
+          onKeyDown={(e) => {
+            if (e.key !== "Escape") return;
+            e.stopPropagation();
+            setPromo(null);
+          }}
           style={{
             left: `${((promoCell.c[0] - vx) / vw) * 100}%`,
             top: `${((promoCell.c[1] - vy) / vh) * 100}%`,

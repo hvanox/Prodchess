@@ -1,18 +1,17 @@
 "use client";
 
-import type { Piece } from "@prod-chess/contracts";
+import { type BoardGeometry, GameRecord as ReplayRecord } from "@prod-chess/contracts";
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Board } from "@/components/board/Board";
-import { startingPieces } from "@/components/board/demo";
+import { startingPieces } from "@/lib/game/position";
 import { Avatar } from "@/components/ui/Avatar";
 import { Link } from "@/i18n/navigation";
-import { geometryFor } from "@/lib/boards";
+import { useBoard } from "@/lib/boards";
 import { formatElapsed } from "@/lib/game/format";
 import { CLASSIC_COLORS, PLAYER_COLORS, seatChipStyle, seatTextColor } from "@/lib/players";
-import { GameRecord as ReplayRecord } from "@prod-chess/contracts";
 import { timeAt } from "@/lib/replay/time";
 import { describeMove, positionsFor } from "@/lib/replay/replay";
 import { useApi } from "@/lib/useApi";
@@ -25,17 +24,20 @@ export function ReplayView() {
   const { id } = useParams<{ id: string }>();
   const rec = useApi(`/games/${encodeURIComponent(id)}`, ReplayRecord);
 
+  const board = useBoard(rec.data?.summary ?? null);
+
   if (rec.status === "error" && rec.error === "game_not_found") {
     return <Gone title={t("notFoundTitle")} text={t("notFoundText")} back={{ href: "/live", label: t("toLive") }} />;
   }
-  if (rec.status === "error") {
+  const failed = rec.status === "error" ? rec : board.status === "error" ? board : null;
+  if (failed) {
     return (
       <div className={`wrap ${styles.page}`}>
-        <LoadError title={t("loadError")} error={rec.error} onRetry={rec.retry} retryLabel={t("retry")} />
+        <LoadError title={t("loadError")} error={failed.error} onRetry={failed.retry} retryLabel={t("retry")} />
       </div>
     );
   }
-  if (rec.status === "loading") {
+  if (rec.status !== "ready" || board.status !== "ready") {
     return (
       <div className={`wrap ${styles.page}`} aria-busy>
         <p className={styles.muted}>{t("loading")}</p>
@@ -43,24 +45,17 @@ export function ReplayView() {
       </div>
     );
   }
-  return <Replay record={rec.data} />;
+  return <Replay record={rec.data} geometry={board.data} />;
 }
 
-/** Seats whose every piece is greyed out at this point of the game. */
-function outSeats(pieces: readonly Piece[]): number[] {
-  const seats = new Map<number, boolean>();
-  for (const p of pieces) seats.set(p.seat, (seats.get(p.seat) ?? true) && p.dead);
-  return [...seats].filter(([, dead]) => dead).map(([seat]) => seat);
-}
-
-function Replay({ record }: { record: ReplayRecord }) {
+function Replay({ record, geometry }: { record: ReplayRecord; geometry: BoardGeometry }) {
   const t = useTranslations("Replay");
   const tm = useTranslations("Modes");
   const tp = useTranslations("Board.pieces");
+  const te = useTranslations("Game.events");
   const format = useFormatter();
   const { summary, moves } = record;
-  const geometry = useMemo(() => geometryFor(summary.mode, summary.n), [summary.mode, summary.n]);
-  const positions = useMemo(() => positionsFor(startingPieces(geometry), moves), [geometry, moves]);
+  const positions = useMemo(() => positionsFor(startingPieces(geometry), moves, record.outs), [geometry, moves, record.outs]);
   const total = moves.length;
   // Open at the end: people mostly come to see how it finished.
   const [ply, setPly] = useState(total);
@@ -103,6 +98,17 @@ function Replay({ record }: { record: ReplayRecord }) {
     if (box) box.scrollTop = box.scrollHeight;
   }, [said.length, pane]);
 
+  /** Who left the game right after that many moves: "misshanya resigns" between the moves. */
+  const outsAt = (n: number) =>
+    record.outs
+      .filter((o) => o.ply === n)
+      .map((o) => (
+        <li key={`out-${o.seat}`} className={r.out}>
+          <i style={seatChipStyle(colors[o.seat])} aria-hidden />
+          <span>{te(o.reason, { seat: name(o.seat) })}</span>
+        </li>
+      ));
+
   const last = ply > 0 ? moves[ply - 1] : null;
   const pieces = positions[ply];
   const results = [...(record.results ?? [])].sort((a, b) => a.place - b.place);
@@ -119,7 +125,7 @@ function Replay({ record }: { record: ReplayRecord }) {
             interactive={false}
             colors={colors}
             seatLabels
-            outSeats={outSeats(pieces)}
+            outSeats={record.outs.filter((o) => o.ply <= ply).map((o) => o.seat)}
           />
         </div>
       </div>
@@ -189,10 +195,12 @@ function Replay({ record }: { record: ReplayRecord }) {
             <p className={styles.muted}>{t("noMoves")}</p>
           ) : (
             <ol ref={list} id="pane-moves" role="tabpanel" aria-labelledby="tab-moves" className={r.moves}>
+              {outsAt(0)}
               {moves.map((m, i) => {
                 const f = describeMove(positions[i], m);
                 return (
-                  <li key={m.ply}>
+                  <Fragment key={m.ply}>
+                  <li>
                     <button type="button" className={r.move} onClick={() => go(i + 1)} aria-current={i + 1 === ply ? "step" : undefined}>
                       <span className={`num ${r.moveNo}`}>{i + 1}</span>
                       <i style={seatChipStyle(colors[m.seat])} aria-hidden />
@@ -212,6 +220,8 @@ function Replay({ record }: { record: ReplayRecord }) {
                       <span className={`num ${r.moveAt}`}>{formatElapsed(m.atMs)}</span>
                     </button>
                   </li>
+                  {outsAt(i + 1)}
+                  </Fragment>
                 );
               })}
             </ol>
