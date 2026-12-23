@@ -52,6 +52,7 @@
     "ply": 1,
     "round": 1,
     "legalMoves": [],
-    "yourSeat": null
+    "yourSeat": null,
+    "firstMoveMs": 21500
   }
 }

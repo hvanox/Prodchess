@@ -20,6 +20,8 @@ export type GameState = {
   /** optimistic move awaiting the server's game.moved */
   pending: { from: CellId; to: CellId; ply: number; promo?: LegalMove["promo"] } | null;
   lastMove: { from: CellId; to: CellId } | null;
+  /** the window for the first move of the side to move: ms left when received; null once it has moved */
+  firstMove: { ms: number; at: number } | null;
   /** who is in check, and from whom */
   checks: { seat: number; by: number[] }[];
   log: LogEntry[];
@@ -52,6 +54,7 @@ export const initialGameState: GameState = {
   game: null,
   pending: null,
   lastMove: null,
+  firstMove: null,
   checks: [],
   log: [],
   chat: [],
@@ -120,6 +123,8 @@ export function checkCells(state: GameState): CellId[] {
   return g.pieces.filter((p) => p.type === "K" && seats.has(p.seat)).map((p) => p.cell);
 }
 
+const windowOf = (ms: number | undefined, at: number) => (ms == null ? null : { ms, at });
+
 function frozenClock(state: GameState, at: number): GameState["clock"] {
   const g = state.game;
   if (!g || !state.clock.running) return state.clock;
@@ -138,7 +143,9 @@ function onServer(state: GameState, msg: IncomingMessage, at: number): GameState
         // unknown after a gap; the same position again keeps them
         checks: state.game?.gameId === g.gameId && state.game.ply === g.ply ? state.checks : [],
         lastMove: state.game?.gameId === g.gameId && state.game.ply === g.ply ? state.lastMove : null,
+        missing: false,
         needsResync: false,
+        firstMove: windowOf(g.firstMoveMs, at),
         clock: { ms: g.seats.map((s) => s.clockMs), at, running: !state.results },
       };
     }
@@ -163,6 +170,7 @@ function onServer(state: GameState, msg: IncomingMessage, at: number): GameState
         game: applyEvents(moved, d.events),
         pending: null,
         lastMove: { from: d.move.from, to: d.move.to },
+        firstMove: windowOf(d.firstMoveMs, at),
         checks: checksAfter(state.checks, d.events, true),
         log,
         clock: { ms: d.clocksMs, at, running: true },
@@ -189,6 +197,7 @@ function onServer(state: GameState, msg: IncomingMessage, at: number): GameState
         game: applyEvents(updated, d.events),
         // an optimistic move made for a turn that just moved on can no longer be accepted
         pending: turnChanged ? null : state.pending,
+        firstMove: windowOf(d.firstMoveMs, at),
         checks: checksAfter(state.checks, d.events, false),
         log,
         clock: { ms: d.clocksMs, at, running: !state.results },
@@ -268,7 +277,7 @@ export function viewPieces(state: GameState): Piece[] {
 export function clockFor(state: GameState, seat: number, now: number): number {
   const base = state.clock.ms[seat] ?? 0;
   const g = state.game;
-  // a seat's clock starts only after its own first move, i.e. it never runs in round 1 (B6)
-  if (!g || !state.clock.running || g.turnSeat !== seat || g.round === 1) return base;
+  // a seat's clock starts only after its own first move
+  if (!g || !state.clock.running || g.turnSeat !== seat || state.firstMove) return base;
   return Math.max(0, base - (now - state.clock.at));
 }

@@ -23,6 +23,7 @@ type actor struct {
 	discoAt   []time.Time // disconnect deadline per seat, zero if online
 	// firstMoved: the seat has made its first move, so its clock and disconnect timer run.
 	firstMoved []bool
+	stopped    bool // the server is going down: leave the game as journaled
 	aborted    bool // 1v1 cancelled: a player never made a first move
 	seq        int
 	overAt     time.Time
@@ -69,6 +70,10 @@ func (a *actor) run() {
 		case f := <-a.cmds:
 			a.tick()
 			f()
+			if a.stopped {
+				close(a.quit)
+				return
+			}
 		case <-a.timer():
 			a.tick()
 		}
@@ -154,6 +159,14 @@ func (a *actor) remaining(seat int, now time.Time) int64 {
 		return max(0, a.clocks[seat]-ms(now.Sub(a.turnStart)))
 	}
 	return a.clocks[seat]
+}
+
+// firstMoveLeft is what remains of the first-move window of the seat to move, nil when none runs.
+func (a *actor) firstMoveLeft(now time.Time) *int64 {
+	if a.eng.Over() || a.firstMoved[a.eng.Turn()] {
+		return nil
+	}
+	return ptr(max(0, ms(a.turnStart.Add(a.m.FirstMoveTimeout).Sub(now))))
 }
 
 func (a *actor) clocksAt(now time.Time) []int64 {
@@ -339,17 +352,17 @@ func (a *actor) broadcast(now time.Time, mv *contracts.MovedMove, ev []contracts
 	if !a.eng.Over() {
 		legal = a.eng.LegalMoves()
 	}
-	clocks := a.clocksAt(now)
+	clocks, first := a.clocksAt(now), a.firstMoveLeft(now)
 	for s, seat := range a.subs {
 		var lm []contracts.LegalMove
 		if seat == turn && legal != nil {
 			lm = legal
 		}
 		if mv != nil {
-			_ = s.Send("game.moved", contracts.GameMoved{GameID: a.id, Ply: a.eng.Ply(), Move: *mv, ClocksMs: clocks,
+			_ = s.Send("game.moved", contracts.GameMoved{GameID: a.id, Ply: a.eng.Ply(), Move: *mv, ClocksMs: clocks, FirstMoveMs: first,
 				TurnSeat: turn, Round: a.eng.Round(), LegalMoves: lm, Events: ev})
 		} else {
-			_ = s.Send("game.update", contracts.GameUpdate{GameID: a.id, Ply: a.eng.Ply(), ClocksMs: clocks,
+			_ = s.Send("game.update", contracts.GameUpdate{GameID: a.id, Ply: a.eng.Ply(), ClocksMs: clocks, FirstMoveMs: first,
 				TurnSeat: turn, Round: a.eng.Round(), LegalMoves: lm, Events: ev})
 		}
 	}
@@ -360,7 +373,7 @@ func (a *actor) snapshot(seat int) contracts.GameSnapshot {
 	snap := contracts.GameSnapshot{
 		GameID: a.id, Mode: a.spec.Mode, N: a.spec.N, TimeControl: a.spec.TimeControl,
 		Pieces: a.eng.Pieces(), TurnSeat: a.eng.Turn(), Ply: a.eng.Ply(), Round: a.eng.Round(),
-		LegalMoves: []contracts.LegalMove{},
+		LegalMoves: []contracts.LegalMove{}, FirstMoveMs: a.firstMoveLeft(now),
 	}
 	if snap.Pieces == nil {
 		snap.Pieces = []contracts.Piece{}

@@ -380,3 +380,21 @@ func TestJournalKeepsMates(t *testing.T) {
 		t.Fatalf("outs %+v", o)
 	}
 }
+
+func TestStopKeepsGamesForTheNextServer(t *testing.T) {
+	e := newEnv(t, "1v1", 2, blitz)
+	if err := e.move(0, 0, "e2", "e4"); err != nil {
+		t.Fatal(err)
+	}
+	e.m.Stop()
+	if err := e.move(1, 1, "e7", "e5"); err != ErrNotFound {
+		t.Fatalf("move after stop: %v", err)
+	}
+	m := NewManager(e.store, e.clock)
+	if n, err := m.Recover(context.Background()); n != 1 || err != nil {
+		t.Fatalf("recovered %d, %v", n, err)
+	}
+	if err := m.Move(&e.users[1], contracts.GameMove{GameID: e.id, From: "e7", To: "e5", Ply: 1}); err != nil {
+		t.Fatalf("move on the next server: %v", err)
+	}
+}

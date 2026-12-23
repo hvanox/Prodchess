@@ -117,8 +117,8 @@ func TestWSRateLimit(t *testing.T) {
 	c, ctx := dial(t, NewHub())
 	limited := false
 	for range rateBurst + 40 {
-		if got := roundTrip(t, ctx, c, `{"t":"ping","d":{},"rid":"x"}`); strings.Contains(got, "rate_limited") {
-			if got != `{"t":"error","d":{"code":"rate_limited"},"rid":"x"}` {
+		if got := roundTrip(t, ctx, c, `not even json`); strings.Contains(got, "rate_limited") {
+			if got != `{"t":"error","d":{"code":"rate_limited"}}` {
 				t.Fatalf("got %s", got)
 			}
 			limited = true

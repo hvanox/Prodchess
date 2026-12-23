@@ -134,7 +134,14 @@ func TestFirstMoveWindowOnlyRestartsWithTheTurn(t *testing.T) {
 	if err := e.m.Resign(&e.users[2], e.id); err != nil {
 		t.Fatal(err)
 	}
-	e.clock.Advance(11 * time.Second)
+	if up := last[contracts.GameUpdate](t, w, "game.update"); up.FirstMoveMs == nil || *up.FirstMoveMs != 10_000 {
+		t.Fatalf("after the resignation: first-move window %v", up.FirstMoveMs)
+	}
+	e.clock.Advance(5 * time.Second)
+	if snap := last[contracts.GameSnapshot](t, e.watch(t, 0), "game.snapshot"); *snap.FirstMoveMs != 5_000 {
+		t.Fatalf("a reload shows %d ms", *snap.FirstMoveMs)
+	}
+	e.clock.Advance(6 * time.Second)
 	e.watch(t, -1)
 	up := last[contracts.GameUpdate](t, w, "game.update")
 	if up.Events[0].Seat != 0 || *up.Events[0].Reason != "no_first_move" || up.TurnSeat != 1 {

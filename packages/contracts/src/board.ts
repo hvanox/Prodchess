@@ -46,8 +46,6 @@ export type TimeControl = z.infer<typeof TimeControl>;
 
 /** Default time control for multiplayer modes (spec §3.2). */
 export const DEFAULT_MULTIPLAYER_TIME_CONTROL: TimeControl = { initialSec: 180, incrementSec: 5 };
-/** How long a player may take over their first move; the clock starts after it. */
-export const FIRST_MOVE_SEC = 30;
 /** FFA round limit (spec §3.2). */
 export const FFA_ROUND_LIMIT = 150;
 /** Points per captured piece, mate/king capture, stalemate and last survivor (spec §3.2). */

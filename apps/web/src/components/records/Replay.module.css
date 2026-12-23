@@ -204,7 +204,7 @@
   background: var(--surface-hover);
   color: var(--ink);
 }
-.move[aria-current] .out {
+.out {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -219,7 +219,7 @@
   height: 8px;
   border-radius: 2px;
 }
-.moveNo {
+.move[aria-current] .moveNo {
   color: var(--lime);
 }
 .move i {

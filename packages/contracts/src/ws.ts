@@ -31,6 +31,9 @@ export const SeatState = z.strictObject({
 });
 export type SeatState = z.infer<typeof SeatState>;
 
+/** what is left of the first-move window of the seat to move (30 s in all); absent once it has made a move */
+const FirstMoveMs = z.number().int().min(0).optional();
+
 export const GameSnapshot = z.strictObject({
   gameId: z.string().min(1),
   mode: Mode,
@@ -46,6 +49,7 @@ export const GameSnapshot = z.strictObject({
   legalMoves: z.array(LegalMove),
   /** receiver's seat, null for spectators */
   yourSeat: Seat.nullable(),
+  firstMoveMs: FirstMoveMs,
 });
 export type GameSnapshot = z.infer<typeof GameSnapshot>;
 
@@ -98,6 +102,7 @@ export const GameMoved = env(
     /** present only in the frame sent to the player whose turn it now is */
     legalMoves: z.array(LegalMove).optional(),
     events: z.array(GameEvent),
+    firstMoveMs: FirstMoveMs,
   }),
 );
 /**
@@ -115,6 +120,7 @@ export const GameUpdate = env(
     /** present only in the frame sent to the player whose turn it now is */
     legalMoves: z.array(LegalMove).optional(),
     events: z.array(GameEvent),
+    firstMoveMs: FirstMoveMs,
   }),
 );
 /** Why a 1v1 game was drawn. flag_no_material: time ran out, but the opponent had nothing to mate with. */

@@ -173,8 +173,8 @@ describe("clockFor", () => {
     expect(clockFor(s, 1, 4000)).toBe(176000);
     expect(clockFor(s, 0, 1_000_000)).toBe(0);
   });
-  it("does not run a clock before that seat's first move (round 1)", () => {
-    const first = snap.t === "game.snapshot" ? { ...snap, d: { ...snap.d, round: 1 } } : snap;
+  it("does not run a clock before that seat's first move", () => {
+    const first = snap.t === "game.snapshot" ? { ...snap, d: { ...snap.d, firstMoveMs: 30_000 } } : snap;
     const s = gameReducer(initialGameState, { type: "server", msg: first, at: 1000 });
     expect(clockFor(s, 0, 9000)).toBe(s.clock.ms[0]);
   });

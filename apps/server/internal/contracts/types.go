@@ -237,6 +237,8 @@ type GameSnapshot struct {
 	Round       int         `json:"round"`
 	LegalMoves  []LegalMove `json:"legalMoves"`
 	YourSeat    *int        `json:"yourSeat"`
+	// FirstMoveMs is left of the first-move window of the seat to move; absent once it has moved.
+	FirstMoveMs *int64 `json:"firstMoveMs,omitempty"`
 }
 
 // GameEvent is a flat union keyed by K ("check" | "capture" | "out" | "promote").
@@ -303,6 +305,8 @@ type GameMoved struct {
 	Round      int         `json:"round"`
 	LegalMoves []LegalMove `json:"legalMoves,omitempty"`
 	Events     []GameEvent `json:"events"`
+	// FirstMoveMs is left of the first-move window of the seat to move; absent once it has moved.
+	FirstMoveMs *int64 `json:"firstMoveMs,omitempty"`
 }
 
 // GameUpdate is a state change without a move (resign, flag, disconnect).
@@ -314,6 +318,8 @@ type GameUpdate struct {
 	Round      int         `json:"round"`
 	LegalMoves []LegalMove `json:"legalMoves,omitempty"`
 	Events     []GameEvent `json:"events"`
+	// FirstMoveMs is left of the first-move window of the seat to move; absent once it has moved.
+	FirstMoveMs *int64 `json:"firstMoveMs,omitempty"`
 }
 
 type GameOver struct {

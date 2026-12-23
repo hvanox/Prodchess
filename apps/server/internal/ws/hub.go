@@ -41,6 +41,7 @@ type HandlerFunc func(c *Conn, d json.RawMessage) error
 type Hub struct {
 	mu       sync.RWMutex
 	handlers map[string]HandlerFunc
+	conns    map[*Conn]struct{}
 	// OriginPatterns are host patterns allowed for cross-origin upgrades (e.g. "localhost:3000").
 	OriginPatterns []string
 	// Auth resolves the socket's user from the upgrade request (session cookie); nil result
@@ -49,7 +50,7 @@ type Hub struct {
 }
 
 func NewHub() *Hub {
-	h := &Hub{handlers: map[string]HandlerFunc{}}
+	h := &Hub{handlers: map[string]HandlerFunc{}, conns: map[*Conn]struct{}{}}
 	h.Register("ping", func(c *Conn, _ json.RawMessage) error { return c.Send("pong", contracts.Empty{}) })
 	return h
 }
@@ -66,6 +67,25 @@ func (h *Hub) handler(t string) (HandlerFunc, bool) {
 	defer h.mu.RUnlock()
 	fn, ok := h.handlers[t]
 	return fn, ok
+}
+
+// Close drops every socket: clients reconnect on their own, to the next server.
+func (h *Hub) Close() {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	for c := range h.conns {
+		c.close()
+	}
+}
+
+func (h *Hub) track(c *Conn, on bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if on {
+		h.conns[c] = struct{}{}
+	} else {
+		delete(h.conns, c)
+	}
 }
 
 // Conn is one client socket. Send is safe for concurrent use.
@@ -128,6 +148,8 @@ func Handler(h *Hub) http.Handler {
 		if h.Auth != nil {
 			c.user = h.Auth(r)
 		}
+		h.track(c, true)
+		defer h.track(c, false)
 		go c.writeLoop(ws, cancel)
 		go keepAlive(ctx, ws, pingEvery, pingTimeout)
 		h.readLoop(ctx, ws, c)
@@ -200,6 +222,10 @@ func (h *Hub) readLoop(ctx context.Context, ws *websocket.Conn, c *Conn) {
 		if err != nil {
 			return
 		}
+		if !limit.take(time.Now()) { // refused unread, whatever it was
+			c.sendError("rate_limited", nil)
+			continue
+		}
 		if typ != websocket.MessageText {
 			c.sendError("bad_message", nil)
 			continue
@@ -209,10 +235,6 @@ func (h *Hub) readLoop(ctx context.Context, ws *websocket.Conn, c *Conn) {
 		dec.DisallowUnknownFields()
 		if err := dec.Decode(&env); err != nil || env.T == "" {
 			c.sendError("bad_message", env.RID)
-			continue
-		}
-		if !limit.take(time.Now()) {
-			c.sendError("rate_limited", env.RID)
 			continue
 		}
 		fn, ok := h.handler(env.T)

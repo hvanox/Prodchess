@@ -1,7 +1,7 @@
 "use client";
 
 import { Flag, Trophy, WifiOff } from "lucide-react";
-import { FIRST_MOVE_SEC, GameRecord } from "@prod-chess/contracts";
+import { GameRecord } from "@prod-chess/contracts";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -50,7 +50,8 @@ export function GameView() {
 
   const colors = g?.mode === "1v1" ? CLASSIC_COLORS : PLAYER_COLORS;
 
-  if (!g && state.missing) return <NotRunning id={id} />;
+  // also when it ended while we were offline: the board on screen is stale, its replay is not
+  if (state.missing && !state.results) return <NotRunning id={id} />;
   if (board.status === "error") {
     return (
       <div className={`wrap ${styles.loading}`}>
@@ -157,10 +158,10 @@ export function GameView() {
               </Button>
             )}
           </div>
-          {yourTurn && g.round === 1 && (
+          {yourTurn && state.firstMove && (
             <p className={styles.firstMove}>
               {t(g.mode === "1v1" ? "firstMoveAbort" : "firstMoveOut", {
-                s: Math.max(0, Math.ceil(FIRST_MOVE_SEC - (now - state.clock.at) / 1000)),
+                s: Math.max(0, Math.ceil((state.firstMove.ms - (now - state.firstMove.at)) / 1000)),
               })}
             </p>
           )}
