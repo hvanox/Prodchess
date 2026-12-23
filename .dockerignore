@@ -1,0 +1,8 @@
+# Built and installed inside the images; copying the host's would be slow and wrong for the platform.
+**/node_modules
+**/.next
+.git
+.env
+.superpowers
+docs
+*.log

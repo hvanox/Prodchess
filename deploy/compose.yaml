@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: prodchess
       POSTGRES_DB: prodchess
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"] # this machine only: the password is a default one
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U prodchess -d prodchess"]
@@ -18,7 +18,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports: ["6379:6379"]
+    ports: ["127.0.0.1:6379:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 2s
@@ -31,7 +31,6 @@ services:
       ADDR: ":8080"
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: ${REDIS_URL}
-      SESSION_SECRET: ${SESSION_SECRET}
       WS_ORIGINS: "localhost:3000"
       DEV_ENDPOINTS: "1" # dev-only routes under /api/v1/dev; never set in production
     ports: ["8080:8080"]
