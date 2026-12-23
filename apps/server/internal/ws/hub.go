@@ -20,6 +20,13 @@ const (
 	maxMessageBytes = 16 << 10 // 16 KiB
 	sendBuffer      = 64
 	writeTimeout    = 5 * time.Second
+	// A peer that vanished without closing (phone off the network) is noticed by an unanswered
+	// ping. Browsers answer by themselves, also in throttled background tabs.
+	pingEvery   = 20 * time.Second
+	pingTimeout = 10 * time.Second
+	// Client frames: rateBurst at once, then ratePerSec. Far above what play needs.
+	ratePerSec = 20
+	rateBurst  = 60
 )
 
 // CodeError is returned by handlers to reply with error{code}.
@@ -122,6 +129,7 @@ func Handler(h *Hub) http.Handler {
 			c.user = h.Auth(r)
 		}
 		go c.writeLoop(ws, cancel)
+		go keepAlive(ctx, ws, pingEvery, pingTimeout)
 		h.readLoop(ctx, ws, c)
 		c.close()
 		ws.CloseNow()
@@ -149,7 +157,44 @@ func (c *Conn) writeLoop(ws *websocket.Conn, cancel context.CancelFunc) {
 	}
 }
 
+// keepAlive closes the socket when a ping goes unanswered; the read loop then ends.
+func keepAlive(ctx context.Context, ws *websocket.Conn, every, timeout time.Duration) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			pctx, cancel := context.WithTimeout(ctx, timeout)
+			err := ws.Ping(pctx)
+			cancel()
+			if err != nil {
+				ws.CloseNow()
+				return
+			}
+		}
+	}
+}
+
+// bucket is a token bucket for one socket's incoming frames.
+type bucket struct {
+	tokens float64
+	at     time.Time
+}
+
+func (b *bucket) take(now time.Time) bool {
+	b.tokens = min(rateBurst, b.tokens+now.Sub(b.at).Seconds()*ratePerSec)
+	b.at = now
+	if b.tokens < 1 {
+		return false
+	}
+	b.tokens--
+	return true
+}
+
 func (h *Hub) readLoop(ctx context.Context, ws *websocket.Conn, c *Conn) {
+	limit := bucket{tokens: rateBurst, at: time.Now()}
 	for {
 		typ, data, err := ws.Read(ctx)
 		if err != nil {
@@ -164,6 +209,10 @@ func (h *Hub) readLoop(ctx context.Context, ws *websocket.Conn, c *Conn) {
 		dec.DisallowUnknownFields()
 		if err := dec.Decode(&env); err != nil || env.T == "" {
 			c.sendError("bad_message", env.RID)
+			continue
+		}
+		if !limit.take(time.Now()) {
+			c.sendError("rate_limited", env.RID)
 			continue
 		}
 		fn, ok := h.handler(env.T)
