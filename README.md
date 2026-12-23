@@ -26,12 +26,7 @@ make test
 
 `.env` создаётся из `.env.example` при первом запуске. Перед `make dev` один раз выполни `pnpm install`.
 
-Тесты сервера, которым нужна база, без `TEST_DATABASE_URL` пропускаются. Чтобы запустить их так же, как CI:
-
-```bash
-make deps
-TEST_DATABASE_URL='postgres://prodchess:prodchess@localhost:5432/prodchess?sslmode=disable' make test
-```
+Тестам сервера нужна база: подними её через `make deps`, иначе эти тесты молча пропустятся. С заданной `TEST_DATABASE_URL`, как в CI, недоступная база считается ошибкой.
 
 Только веб, без сервера, на данных из фикстур: `NEXT_PUBLIC_API_MOCK=1 pnpm dev`.
 
